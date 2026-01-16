@@ -46,13 +46,13 @@ import { Card, CardGrid, LinkButton } from '@astrojs/starlight/components';
 
 <CardGrid>
     <Card title='Desarrollo Web' icon='laptop'> 
-        APIs y servidores web altamente escalables y rápidos. Utlizanmdo frameworks como Gin, Echo o Fiver.
+        APIs y servidores web altamente escalables y rápidos. Utlizanmdo librerias estandar como `net/http` o frameworks como Gin, Echo o Fiver.
         <LinkButton href="https://go.dev/solutions/webdev" variant="minimal" target={'_blank'}>
             Leer más 
         </LinkButton>
     </Card>
-    <Card title='Herramientas de línea de comandos (CLI)' icon='seti:powershell'> 
-        Debido a su eficiencia, Go se usa para crear utilidades de sistema y herramientas de administración.
+    <Card title='CLI' icon='seti:powershell'> 
+        Herramientas de línea de comandos (CLI).Debido a su eficiencia, Go se usa para crear utilidades de sistema y herramientas de administración.
         <LinkButton href="https://go.dev/solutions/clis" variant="minimal" target={'_blank'}>
             Leer más 
         </LinkButton>
@@ -74,34 +74,6 @@ import { Card, CardGrid, LinkButton } from '@astrojs/starlight/components';
 En su página oficial, Go se describe como "un lenguaje que hace fácil construir software simple, confiable y eficiente". Esto lo convierte en una excelente opción para una amplia gama de aplicaciones modernas.
 
 Explora más en [la página oficial de Go](https://go.dev/solutions/use-cases).
-
-## ¿Cómo funciona Go? Proceso de creación y compilación
-
-El proceso de desarrollo con Go sigue estos pasos:
-
-<Steps>
-    1. **Escribir el código fuente**: Los desarrolladores escriben su código en archivos con la extensión `.go`.
-        ```go
-        // hola.go
-        package main
-
-        import "fmt"
-
-        func main() {
-            fmt.Println("¡Hola Mundo!")
-        }
-        ```
-    2. **Compilación**: Go toma el código fuente y lo compila en un archivo binario ejecutable. Esto se realiza utilizando el comando `go build`, lo que traduce el código Go a código máquina optimizado para tu sistema operativo y arquitectura.
-        ```sh
-        go build hola.go
-        ```
-
-    3. **Ejecución**: Una vez compilado, el binario puede ejecutarse directamente, lo que hace que el proceso sea muy rápido y eficiente.
-        ```sh
-        ./hola
-        ```
-    
-</Steps>
 
 ## ¿Por qué muchas empresas usan Go?
 
