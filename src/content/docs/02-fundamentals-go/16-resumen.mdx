@@ -1,0 +1,159 @@
+---
+title: Resumen
+description: Repaso de los conceptos fundamentales sobre variables, tipos de datos y operaciones en Go.
+---
+
+import { Aside, Card, CardGrid, Steps } from '@astrojs/starlight/components';
+
+¡Felicidades! 🎉 Has completado la segunda sección del curso de Go. En esta sección, has aprendido los fundamentos esenciales para trabajar con datos en Go.
+
+## Temas cubiertos
+
+Durante esta sección, has explorado los siguientes conceptos clave:
+
+<Steps>
+
+1. **Declaración de variables**  
+   Aprendiste las diferentes formas de declarar variables en Go: usando `var`, inferencia de tipos, y la sintaxis corta `:=` para variables locales dentro de funciones.
+
+2. **Constantes**  
+   Descubriste cómo definir valores inmutables con `const` y cómo trabajar con constantes numéricas en diferentes bases (binario, octal, hexadecimal).
+
+3. **Tipos de datos básicos**  
+   Conociste los tipos fundamentales de Go: enteros con y sin signo (`int`, `uint`), números de punto flotante (`float32`, `float64`), booleanos (`bool`) y cadenas (`string`).
+
+4. **Valores predeterminados (valores cero)**  
+   Comprendiste que todas las variables en Go tienen un valor inicial seguro: `0` para números, `false` para booleanos, `""` para cadenas, y `nil` para tipos de referencia.
+
+5. **Conversiones de tipos**  
+   Aprendiste que Go requiere conversiones explícitas entre tipos para evitar errores, y cómo usar el paquete `strconv` para convertir entre números y cadenas.
+
+6. **El paquete fmt**  
+   Dominaste las funciones de entrada/salida: `Print`, `Println`, `Printf`, y los verbos de formato como `%d`, `%s`, `%f`, `%T` para formatear diferentes tipos de datos.
+
+7. **Operadores aritméticos**  
+   Exploraste los operadores matemáticos básicos (`+`, `-`, `*`, `/`, `%`), operadores de incremento/decremento (`++`, `--`), y operadores de asignación compuesta (`+=`, `-=`, etc.).
+
+8. **El paquete math**  
+   Conociste funciones matemáticas avanzadas como `math.Sqrt()`, `math.Pow()`, `math.Round()`, y constantes como `math.Pi` y `math.E`.
+
+9. **Práctica con ejercicio**  
+   Aplicaste todos estos conocimientos en un ejercicio práctico calculando el área y perímetro de un triángulo.
+
+</Steps>
+
+## Lo que ahora eres capaz de hacer
+
+<Aside type="tip" title="Conocimientos adquiridos">
+
+Al completar esta sección, ahora puedes:
+
+- Declarar variables usando múltiples sintaxis (`var`, `:=`, inferencia de tipos)
+- Crear constantes inmutables para valores que no deben cambiar
+- Elegir el tipo de dato apropiado según tus necesidades (int, float, bool, string)
+- Comprender y aprovechar los valores cero de Go
+- Realizar conversiones de tipos de forma segura y explícita
+- Formatear salidas en consola con `fmt.Printf` y verbos de formato
+- Ejecutar operaciones matemáticas básicas y avanzadas
+- Usar el paquete `math` para cálculos científicos
+- Aplicar estos conceptos en programas reales
+
+</Aside>
+
+## Conceptos clave para recordar
+
+<CardGrid>
+
+<Card title="Tipado estático con inferencia" icon="seti:go">
+Go es un lenguaje de tipado estático, pero puede inferir tipos automáticamente. Una vez declarada, una variable no puede cambiar de tipo.
+
+```go
+var edad int = 25      // Tipo explícito
+nombre := "Alex"       // Tipo inferido (string)
+```
+</Card>
+
+<Card title="Valores cero garantizados" icon="approve-check">
+Todas las variables tienen un valor inicial seguro, nunca valores aleatorios.
+
+```go
+var contador int       // 0
+var activo bool        // false
+var nombre string      // ""
+```
+</Card>
+
+<Card title="Conversiones explícitas" icon="right-arrow">
+Go requiere conversiones explícitas para evitar errores sutiles.
+
+```go
+var a int = 10
+var b float64 = float64(a)  // Conversión explícita
+```
+</Card>
+
+<Card title="Constantes en tiempo de compilación" icon="setting">
+Las constantes se evalúan en tiempo de compilación y no ocupan memoria en ejecución.
+
+```go
+const Pi = 3.14159
+const MaxUsers = 1000
+```
+</Card>
+
+</CardGrid>
+
+## Buenas prácticas aprendidas
+
+<Aside type="note" title="Recomendaciones">
+
+**Nomenclatura de variables:**
+- Usa `camelCase` para variables y funciones: `firstName`, `calculateArea`
+- Usa `PascalCase` para nombres exportados: `MaxRetries`
+- Usa nombres descriptivos: `userAge` en lugar de `ua`
+
+**Tipos de datos:**
+- Usa `int` y `float64` como tipos predeterminados
+- Usa tipos específicos (`int32`, `float32`) solo cuando sea necesario
+- Prefiere `string` sobre arreglos de bytes para texto
+
+**Conversiones:**
+- Siempre realiza conversiones explícitas
+- Maneja errores al convertir strings a números con `strconv`
+- Cuidado con la pérdida de precisión al convertir float a int
+
+</Aside>
+
+## Siguiente paso
+
+<Aside type="tip" title="Próxima sección: Estructuras de control">
+
+En la **próxima sección**, aprenderás sobre:
+
+- **Condicionales**: if, else, else if, switch
+- **Bucles**: for (el único bucle en Go, pero muy versátil)
+- **Arrays y Slices**: Colecciones de datos
+- **Maps**: Estructuras de datos clave-valor
+- **Control de flujo**: break, continue, goto
+
+Estos conocimientos te permitirán crear programas más complejos con lógica condicional y repetitiva.
+
+¡Estás listo para seguir avanzando! 🚀
+
+</Aside>
+
+## Recursos adicionales
+
+Para profundizar en los temas de esta sección, consulta:
+
+📚 [Documentación oficial: Variables](https://go.dev/tour/basics/8)
+
+📚 [Documentación oficial: Tipos](https://go.dev/tour/basics/11)
+
+📚 [Documentación del paquete fmt](https://pkg.go.dev/fmt)
+
+📚 [Documentación del paquete math](https://pkg.go.dev/math)
+
+📚 [Documentación del paquete strconv](https://pkg.go.dev/strconv)
+
+¡Continúa con tu aprendizaje y nos vemos en la siguiente sección! 💪

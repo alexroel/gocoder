@@ -1,0 +1,127 @@
+---
+title: "Funciones anónimas"
+description: Aprende a crear y utilizar funciones anónimas en Go para escribir código más conciso.
+---
+
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+## Funciones anónimas
+
+Las funciones anónimas son funciones que **no tienen un nombre identificador** y que pueden ser definidas en el lugar donde son necesitadas, en lugar de ser definidas globalmente.
+
+### Sintaxis básica
+
+En Go, las funciones anónimas se crean utilizando la palabra clave `func` seguida de los parámetros y el cuerpo de la función:
+
+```go
+salud := func(name string) {
+    fmt.Printf("Hola, %s!\n", name)
+}
+salud("Alex")
+```
+
+<Aside type="note">
+La función anónima se asigna a la variable `salud`, que luego puede ser llamada como cualquier otra función.
+</Aside>
+
+---
+
+## Funciones como valores
+
+En Go, las funciones son **ciudadanos de primera clase**, lo que significa que pueden ser asignadas a variables, pasadas como argumentos y devueltas como resultados.
+
+### Pasando funciones como argumentos
+
+```go
+// Función que recibe otra función como argumento
+func saludar(name string, f func(string)) {
+    f(name)
+}
+
+func main() {
+    salud := func(name string) {
+        fmt.Printf("Hola, %s!\n", name)
+    }
+    salud("Alex")
+    saludar("Roel", salud)
+}
+```
+
+<CardGrid>
+
+<Card title="Flexibilidad" icon="puzzle">
+Puedes cambiar el comportamiento pasando diferentes funciones
+</Card>
+
+<Card title="Reutilización" icon="rocket">
+La misma función puede usarse con diferentes comportamientos
+</Card>
+
+</CardGrid>
+
+---
+
+## Ejemplo práctico: Aplicar operaciones
+
+```go
+func duplicar(n int) int {
+    return n * 2
+}
+
+func triplicar(n int) int {
+    return n * 3
+}
+
+func aplicar(f func(int) int, n int) int {
+    return f(n)
+}
+
+func main() {
+    resultado1 := aplicar(duplicar, 5)  // resultado1 = 10
+    resultado2 := aplicar(triplicar, 5) // resultado2 = 15
+
+    fmt.Println(resultado1, resultado2)
+}
+```
+
+### Explicación
+
+1. Se definen dos funciones `duplicar` y `triplicar` que multiplican por 2 y 3 respectivamente
+2. La función `aplicar` toma una función `f` y un número `n` como argumentos
+3. `aplicar` llama a la función `f` pasando el argumento `n`
+4. El resultado depende de qué función se pase
+
+---
+
+## Ejecución inmediata
+
+Las funciones anónimas también pueden ejecutarse inmediatamente después de definirse:
+
+```go
+func main() {
+    resultado := func(a, b int) int {
+        return a + b
+    }(3, 4) // Se ejecuta inmediatamente con argumentos 3 y 4
+    
+    fmt.Println(resultado) // Output: 7
+}
+```
+
+<Aside type="tip">
+Esta técnica es útil para encapsular lógica que solo necesitas ejecutar una vez, manteniendo el código organizado.
+</Aside>
+
+---
+
+## Casos de uso comunes
+
+| Caso de uso | Descripción |
+|-------------|-------------|
+| **Callbacks** | Pasar comportamiento a funciones |
+| **Goroutines** | `go func() { ... }()` |
+| **Handlers HTTP** | Manejar rutas en servidores web |
+| **Ordenamiento** | Funciones de comparación personalizadas |
+
+---
+
+**¡Continuemos con las funciones de orden superior!** 🚀

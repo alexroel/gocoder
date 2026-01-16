@@ -1,0 +1,130 @@
+---
+title: "¿Qué es net/http en Go?"
+description: Aprende sobre el paquete net/http en Go y cómo se utiliza para construir aplicaciones web.
+---
+
+Perfecto 👍
+Aquí tienes el contenido **solo enfocado en `net/http`**, pensado como **guía informativa** para estudiantes que recién empiezan con Go y backend.
+
+---
+
+# 🐹 Primer servidor HTTP en Go
+
+## Enfocado en `net/http`
+
+![Image](https://baoqger.github.io/images/socket_network.png)
+
+![Image](https://codegangsta.gitbooks.io/building-web-apps-with-go/content/http_basics/http_diagram.png)
+
+![Image](https://media2.dev.to/dynamic/image/width%3D1000%2Cheight%3D420%2Cfit%3Dcover%2Cgravity%3Dauto%2Cformat%3Dauto/https%3A%2F%2Fdev-to-uploads.s3.amazonaws.com%2Fuploads%2Farticles%2Frvflp1r160mmwqkeoifc.png)
+
+![Image](https://outcomeschool.com/static/images/blog/go-backend-arch-diagram.png)
+
+---
+
+## 📌 ¿Qué es `net/http` en Go?
+
+`net/http` es el **paquete estándar de Go** para trabajar con **HTTP**.
+
+👉 Viene incluido con Go
+👉 No necesitas instalar nada
+👉 Es estable, rápido y muy usado en producción
+
+En términos simples:
+
+> **`net/http` es la base para crear servidores web y APIs en Go.**
+
+---
+
+## 🧠 ¿Por qué `net/http` es tan importante?
+
+Porque **todo backend en Go pasa por aquí**.
+
+* Frameworks como Gin, Fiber o Echo
+* APIs REST
+* Microservicios
+* Servidores web
+* Gateways
+* Servicios internos
+
+👉 **Todos usan `net/http` directa o indirectamente**
+
+---
+
+## 🧱 ¿Qué puedes hacer con `net/http`?
+
+Con `net/http` puedes:
+
+### ✅ Crear servidores HTTP
+
+* Escuchar peticiones
+* Exponer endpoints
+* Servir APIs REST
+
+---
+
+### ✅ Manejar requests HTTP
+
+* Leer método (`GET`, `POST`, etc.)
+* Leer headers
+* Leer parámetros
+* Leer body (JSON)
+
+---
+
+### ✅ Enviar responses HTTP
+
+* Enviar status codes
+* Enviar JSON
+* Enviar texto
+* Enviar headers
+
+---
+
+### ✅ Crear APIs REST completas
+
+* CRUD
+* Autenticación
+* Autorización
+* Versionado
+* Middlewares
+
+---
+
+### ✅ Construir microservicios
+
+* Servicios pequeños y rápidos
+* Comunicación HTTP entre servicios
+* Escalables y livianos
+
+---
+
+## 🔁 ¿Cómo funciona internamente `net/http`?
+
+El flujo mental es siempre el mismo:
+
+1. Llega una **request HTTP**
+2. `net/http` la recibe
+3. Busca un **handler**
+4. Ejecuta el handler
+5. El handler escribe la **response**
+6. La respuesta vuelve al cliente
+
+👉 Todo se basa en **handlers**
+
+---
+
+## 🧩 El concepto clave: Handler
+
+Un **handler** es una función (o estructura) que sabe responder HTTP.
+
+Forma básica:
+
+```go
+func(w http.ResponseWriter, r *http.Request)
+```
+
+Esto significa:
+
+* `w` → para responder
+* `r` → información de la petición

@@ -1,0 +1,184 @@
+---
+title: "Closures en Go"
+description: Aprende a crear closures que capturan y mantienen estado en Go.
+---
+
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+## Closures en Go
+
+Un **closure** (o clausura) es una función anónima que se define dentro de otra función y que puede **acceder y modificar variables** definidas en el ámbito de la función externa.
+
+<Aside type="note">
+Un closure puede "recordar" el valor de las variables del ámbito de la función en el momento en que se define y utilizarlas en cualquier momento posterior.
+</Aside>
+
+---
+
+## Ejemplo básico: Incrementador
+
+```go
+func incrementer() func() int {
+    i := 0
+    return func() int {
+        i++
+        return i
+    }
+}
+```
+
+### Explicación
+
+1. La función `incrementer` devuelve una función anónima
+2. La función anónima tiene acceso a la variable local `i`
+3. Cada vez que se llama, incrementa `i` en uno y devuelve el valor actual
+4. La variable `i` **persiste** entre llamadas
+
+---
+
+## Uso del closure
+
+```go
+func main() {
+    nextInt := incrementer()
+
+    fmt.Println(nextInt()) // Output: 1
+    fmt.Println(nextInt()) // Output: 2
+    fmt.Println(nextInt()) // Output: 3
+}
+```
+
+<CardGrid>
+
+<Card title="Estado encapsulado" icon="seti:lock">
+La variable `i` está oculta del exterior
+</Card>
+
+<Card title="Persistencia" icon="seti:db">
+El valor se mantiene entre llamadas
+</Card>
+
+</CardGrid>
+
+---
+
+## Múltiples instancias independientes
+
+Cada llamada a `incrementer()` crea un **closure independiente** con su propia variable `i`:
+
+```go
+func main() {
+    contador1 := incrementer()
+    contador2 := incrementer()
+
+    fmt.Println(contador1()) // Output: 1
+    fmt.Println(contador1()) // Output: 2
+    fmt.Println(contador2()) // Output: 1 (independiente)
+    fmt.Println(contador1()) // Output: 3
+    fmt.Println(contador2()) // Output: 2
+}
+```
+
+<Aside type="tip">
+Cada closure mantiene su propio estado, lo que permite crear múltiples contadores independientes.
+</Aside>
+
+---
+
+## Ejemplo práctico: Generador de IDs
+
+```go
+func generadorID(prefijo string) func() string {
+    id := 0
+    return func() string {
+        id++
+        return fmt.Sprintf("%s-%d", prefijo, id)
+    }
+}
+
+func main() {
+    userID := generadorID("USER")
+    orderID := generadorID("ORDER")
+
+    fmt.Println(userID())  // Output: USER-1
+    fmt.Println(userID())  // Output: USER-2
+    fmt.Println(orderID()) // Output: ORDER-1
+    fmt.Println(userID())  // Output: USER-3
+}
+```
+
+---
+
+## Ejemplo: Contador con operaciones
+
+```go
+func nuevoContador() (func() int, func() int, func() int) {
+    count := 0
+    
+    incrementar := func() int {
+        count++
+        return count
+    }
+    
+    decrementar := func() int {
+        count--
+        return count
+    }
+    
+    obtener := func() int {
+        return count
+    }
+    
+    return incrementar, decrementar, obtener
+}
+
+func main() {
+    inc, dec, get := nuevoContador()
+    
+    fmt.Println(inc()) // 1
+    fmt.Println(inc()) // 2
+    fmt.Println(inc()) // 3
+    fmt.Println(dec()) // 2
+    fmt.Println(get()) // 2
+}
+```
+
+---
+
+## Casos de uso de closures
+
+| Caso de uso | Descripción |
+|-------------|-------------|
+| **Contadores** | Mantener un contador privado |
+| **Generadores** | Crear secuencias de valores |
+| **Configuración** | Capturar configuración para uso posterior |
+| **Callbacks** | Mantener contexto en operaciones asíncronas |
+| **Memoización** | Cachear resultados de funciones |
+
+<Aside type="caution">
+Ten cuidado con los closures en bucles. La variable capturada puede tener un valor inesperado si no se maneja correctamente.
+</Aside>
+
+---
+
+## Closures en bucles (Cuidado)
+
+```go
+// ⚠️ Problema común
+for i := 0; i < 3; i++ {
+    go func() {
+        fmt.Println(i) // Puede imprimir 3, 3, 3
+    }()
+}
+
+// ✅ Solución: pasar como parámetro
+for i := 0; i < 3; i++ {
+    go func(n int) {
+        fmt.Println(n) // Imprime 0, 1, 2
+    }(i)
+}
+```
+
+---
+
+**¡Veamos el resumen final de la sección!** 🚀

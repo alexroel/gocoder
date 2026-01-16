@@ -1,0 +1,322 @@
+---
+title: Funciones
+description: Aprende a crear funciones en Go para organizar y reutilizar código.
+---
+
+import { Aside, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Las funciones son bloques de código reutilizables que realizan una tarea específica. Te permiten organizar tu código de manera modular y evitar la repetición.
+
+## Sintaxis básica
+
+```go
+func nombreFuncion(parametros) tipoRetorno {
+	// Código de la función
+	return valor
+}
+```
+
+### Componentes de una función
+
+<Steps>
+
+1. **`func`**: Palabra clave para declarar una función
+2. **`nombreFuncion`**: Nombre que identifica la función
+3. **`(parametros)`**: Lista de parámetros que recibe (opcional)
+4. **`tipoRetorno`**: Tipo de dato que devuelve (opcional)
+5. **`return`**: Devuelve un valor (si la función tiene tipo de retorno)
+
+</Steps>
+
+## Función sin parámetros ni retorno
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func saludar() {
+	fmt.Println("¡Hola, mundo!")
+}
+
+func main() {
+	saludar()
+	saludar()
+}
+```
+
+**Salida:**
+```
+¡Hola, mundo!
+¡Hola, mundo!
+```
+
+## Función con parámetros
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func saludarPersona(nombre string) {
+	fmt.Printf("¡Hola, %s!\n", nombre)
+}
+
+func main() {
+	saludarPersona("Alex")
+	saludarPersona("María")
+}
+```
+
+**Salida:**
+```
+¡Hola, Alex!
+¡Hola, María!
+```
+
+### Múltiples parámetros
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func suma(a int, b int) {
+	resultado := a + b
+	fmt.Printf("%d + %d = %d\n", a, b, resultado)
+}
+
+func main() {
+	suma(5, 3)
+	suma(10, 20)
+}
+```
+
+<Aside type="tip">
+Si varios parámetros consecutivos son del mismo tipo, puedes declararlo una sola vez:
+```go
+func suma(a, b int) {  // En lugar de (a int, b int)
+	// ...
+}
+```
+</Aside>
+
+## Función con retorno
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func sumar(a, b int) int {
+	return a + b
+}
+
+func main() {
+	resultado := sumar(5, 3)
+	fmt.Println("Resultado:", resultado)
+	
+	// También puedes usar el valor directamente
+	fmt.Println("10 + 20 =", sumar(10, 20))
+}
+```
+
+**Salida:**
+```
+Resultado: 8
+10 + 20 = 30
+```
+
+## Múltiples valores de retorno
+
+Una característica poderosa de Go es que las funciones pueden devolver múltiples valores:
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func calcular(a, b int) (int, int) {
+	suma := a + b
+	multiplicacion := a * b
+	return suma, multiplicacion
+}
+
+func main() {
+	s, m := calcular(5, 3)
+	fmt.Printf("Suma: %d, Multiplicación: %d\n", s, m)
+}
+```
+
+**Salida:**
+```
+Suma: 8, Multiplicación: 15
+```
+
+### Nombres en valores de retorno
+
+Puedes nombrar los valores de retorno para mayor claridad:
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func calcular(a, b int) (suma, multiplicacion int) {
+	suma = a + b
+	multiplicacion = a * b
+	return // Return "desnudo" - devuelve las variables nombradas
+}
+
+func main() {
+	s, m := calcular(5, 3)
+	fmt.Printf("Suma: %d, Multiplicación: %d\n", s, m)
+}
+```
+
+<Aside type="note">
+Cuando usas valores de retorno nombrados, puedes usar `return` sin especificar los valores. Go devolverá automáticamente las variables con esos nombres.
+</Aside>
+
+## Ignorar valores de retorno
+
+Si no necesitas todos los valores devueltos, usa el identificador en blanco `_`:
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func calcular(a, b int) (int, int) {
+	return a + b, a * b
+}
+
+func main() {
+	// Solo necesito la suma, ignoro la multiplicación
+	suma, _ := calcular(5, 3)
+	fmt.Println("Suma:", suma)
+}
+```
+
+## Ejemplos prácticos
+
+### Ejemplo 1: Función que verifica números primos
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func esPrimo(numero int) bool {
+	if numero <= 1 {
+		return false
+	}
+	
+	for i := 2; i < numero; i++ {
+		if numero%i == 0 {
+			return false
+		}
+	}
+	
+	return true
+}
+
+func main() {
+	fmt.Println("Números primos del 1 al 20:")
+	
+	for i := 1; i <= 20; i++ {
+		if esPrimo(i) {
+			fmt.Print(i, " ")
+		}
+	}
+	fmt.Println()
+}
+```
+
+**Salida:**
+```
+Números primos del 1 al 20:
+2 3 5 7 11 13 17 19
+```
+
+### Ejemplo 2: Área y perímetro
+
+```go title="main.go"
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+func calcularCirculo(radio float64) (area, perimetro float64) {
+	area = math.Pi * math.Pow(radio, 2)
+	perimetro = 2 * math.Pi * radio
+	return
+}
+
+func main() {
+	var radio float64
+	fmt.Print("Ingresa el radio del círculo: ")
+	fmt.Scanln(&radio)
+
+	area, perimetro := calcularCirculo(radio)
+	
+	fmt.Printf("Área: %.2f\n", area)
+	fmt.Printf("Perímetro: %.2f\n", perimetro)
+}
+```
+
+## Buenas prácticas
+
+<Aside type="tip" title="Recomendaciones">
+
+1. **Nombres descriptivos**: Usa verbos que describan la acción
+   ```go
+   func calcularTotal() { }
+   func validarEmail() { }
+   func obtenerUsuario() { }
+   ```
+
+2. **Una responsabilidad por función**: Cada función debe hacer una cosa bien
+   ```go
+   // Bien
+   func validarEmail(email string) bool { }
+   func enviarEmail(destinatario, mensaje string) error { }
+   
+   // Mal: hace demasiado
+   func validarYEnviarEmail(email, mensaje string) error { }
+   ```
+
+3. **Retorna errores cuando sea apropiado**: Usa múltiples retornos para manejo de errores
+   ```go
+   func dividir(a, b float64) (float64, error) {
+       if b == 0 {
+           return 0, fmt.Errorf("división por cero")
+       }
+       return a / b, nil
+   }
+   ```
+
+4. **Mantén funciones cortas**: Si una función tiene más de 50 líneas, considera dividirla
+
+5. **Usa parámetros nombrados para claridad**
+   ```go
+   func crearUsuario(nombre, apellido, email string, edad int) { }
+   ```
+
+</Aside>
+
+## Resumen
+
+- ✅ Las funciones organizan código en bloques reutilizables
+- ✅ Pueden recibir parámetros y devolver valores
+- ✅ Go permite múltiples valores de retorno
+- ✅ Los valores de retorno pueden tener nombres
+- ✅ Usa `_` para ignorar valores de retorno no necesarios
+- ✅ Las funciones pueden pasarse como parámetros
+- ✅ Las funciones anónimas son útiles para operaciones inline
+
+<Aside type="note">
+Las funciones son fundamentales para escribir código limpio, modular y mantenible. Aprende a descomponer problemas complejos en funciones más pequeñas y específicas.
+</Aside>

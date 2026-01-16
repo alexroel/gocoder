@@ -1,0 +1,285 @@
+---
+title: El paquete fmt
+description: Domina las funciones del paquete fmt para entrada/salida en Go.
+---
+
+import { Aside, TabItem, Tabs } from '@astrojs/starlight/components';
+
+El paquete `fmt` es uno de los paquetes más utilizados en Go. Proporciona funciones para imprimir y formatear la salida en la consola, así como para leer la entrada del usuario.
+
+## Funciones principales de salida
+
+**Print, Println y Printf**
+
+<Tabs>
+  <TabItem label="Print">
+    Imprime los argumentos sin agregar un salto de línea al final.
+
+    ```go
+    fmt.Print("Hola")
+    fmt.Print(" ")
+    fmt.Print("Mundo")
+    // Salida: Hola Mundo
+    ```
+  </TabItem>
+  
+  <TabItem label="Println">
+    Imprime los argumentos y agrega un salto de línea al final.
+
+    ```go
+    fmt.Println("Hola")
+    fmt.Println("Mundo")
+    // Salida:
+    // Hola
+    // Mundo
+    ```
+  </TabItem>
+  
+  <TabItem label="Printf">
+    Imprime con formato especificado usando verbos de formato.
+
+    ```go
+    name := "Alex"
+    age := 27
+    fmt.Printf("Hola, soy %s y tengo %d años\n", name, age)
+    // Salida: Hola, soy Alex y tengo 27 años
+    ```
+  </TabItem>
+</Tabs>
+
+## Verbos de formato
+
+Los verbos de formato se utilizan con `Printf` para controlar cómo se imprimen los valores:
+
+| Verbo | Descripción | Ejemplo |
+|-------|-------------|---------|
+| `%v` | Valor en formato predeterminado | `fmt.Printf("%v", 42)` → `42` |
+| `%+v` | Valor con nombres de campos (structs) | Para estructuras |
+| `%#v` | Representación en sintaxis Go | `fmt.Printf("%#v", "texto")` → `"texto"` |
+| `%T` | Tipo del valor | `fmt.Printf("%T", 42)` → `int` |
+| `%t` | Booleano | `fmt.Printf("%t", true)` → `true` |
+| `%d` | Entero en base 10 | `fmt.Printf("%d", 42)` → `42` |
+| `%b` | Entero en binario | `fmt.Printf("%b", 5)` → `101` |
+| `%o` | Entero en octal | `fmt.Printf("%o", 8)` → `10` |
+| `%x` | Entero en hexadecimal | `fmt.Printf("%x", 255)` → `ff` |
+| `%f` | Número flotante | `fmt.Printf("%f", 3.14)` → `3.140000` |
+| `%.2f` | Flotante con 2 decimales | `fmt.Printf("%.2f", 3.14159)` → `3.14` |
+| `%s` | String | `fmt.Printf("%s", "hola")` → `hola` |
+| `%q` | String entre comillas | `fmt.Printf("%q", "hola")` → `"hola"` |
+| `%p` | Puntero | Dirección de memoria |
+
+### Ejemplo práctico con verbos
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	name := "Alex"
+	age := 27
+	height := 1.75
+	isStudent := false
+
+	fmt.Printf("Nombre: %s\n", name)
+	fmt.Printf("Edad: %d años\n", age)
+	fmt.Printf("Altura: %.2f metros\n", height)
+	fmt.Printf("Estudiante: %t\n", isStudent)
+	fmt.Printf("Tipo de name: %T\n", name)
+}
+```
+
+**Salida:**
+```
+Nombre: Alex
+Edad: 27 años
+Altura: 1.75 metros
+Estudiante: false
+Tipo de name: string
+```
+
+## Función Sprintf
+
+La función `Sprintf` es similar a `Printf`, pero en lugar de imprimir, **devuelve la cadena formateada**.
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	name := "Alex"
+	age := 27
+
+	// Printf imprime directamente
+	fmt.Printf("Hola, me llamo %s y tengo %d años.\n", name, age)
+
+	// Sprintf devuelve un string
+	greeting := fmt.Sprintf("Hola, me llamo %s y tengo %d años.", name, age)
+	fmt.Println(greeting)
+	
+	// Útil para concatenar o guardar
+	message := fmt.Sprintf("Usuario: %s, ID: %d", name, 12345)
+	fmt.Println(message)
+}
+```
+
+**Salida:**
+```
+Hola, me llamo Alex y tengo 27 años.
+Hola, me llamo Alex y tengo 27 años.
+Usuario: Alex, ID: 12345
+```
+
+<Aside type="tip" title="¿Sabías que?">
+`Sprintf` es muy útil cuando necesitas construir cadenas formateadas para guardar en variables, logs, o enviar a APIs, en lugar de imprimirlas directamente.
+</Aside>
+
+## Funciones de entrada
+
+**Scan, Scanf y Scanln**
+
+<Tabs>
+  <TabItem label="Scanln">
+    Lee la entrada del usuario hasta encontrar un salto de línea.
+
+    ```go title="main.go"
+    package main
+
+    import "fmt"
+
+    func main() {
+        var name string
+        var age int
+
+        fmt.Print("Ingresa tu nombre: ")
+        fmt.Scanln(&name)
+
+        fmt.Print("Ingresa tu edad: ")
+        fmt.Scanln(&age)
+
+        fmt.Printf("Hola %s, tienes %d años\n", name, age)
+    }
+    ```
+  </TabItem>
+  
+  <TabItem label="Scanf">
+    Lee la entrada con un formato específico.
+
+    ```go title="main.go"
+    package main
+
+    import "fmt"
+
+    func main() {
+        var name string
+        var age int
+
+        fmt.Print("Ingresa nombre y edad (Ej: Alex 27): ")
+        fmt.Scanf("%s %d", &name, &age)
+
+        fmt.Printf("Hola %s, tienes %d años\n", name, age)
+    }
+    ```
+  </TabItem>
+  
+  <TabItem label="Scan">
+    Lee valores separados por espacios.
+
+    ```go title="main.go"
+    package main
+
+    import "fmt"
+
+    func main() {
+        var a, b int
+
+        fmt.Print("Ingresa dos números: ")
+        fmt.Scan(&a, &b)
+
+        fmt.Printf("Suma: %d\n", a+b)
+    }
+    ```
+  </TabItem>
+</Tabs>
+
+<Aside type="caution" title="Importante">
+Al usar funciones de entrada como `Scanln` o `Scanf`, siempre pasa la **dirección de la variable** usando el operador `&`, no la variable directamente.
+</Aside>
+
+## Obtener el tipo de una variable
+
+Puedes usar el verbo `%T` para obtener el tipo de cualquier variable:
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	name := "Alex"
+	age := 27
+	height := 1.75
+	
+	fmt.Printf("El tipo de name es: %T\n", name)
+	fmt.Printf("El tipo de age es: %T\n", age)
+	fmt.Printf("El tipo de height es: %T\n", height)
+}
+```
+
+**Salida:**
+```
+El tipo de name es: string
+El tipo de age es: int
+El tipo de height es: float64
+```
+
+## Ejemplo completo interactivo
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	var nombre string
+	var edad int
+	var altura float64
+
+	fmt.Println("=== Registro de Usuario ===")
+	
+	fmt.Print("Nombre: ")
+	fmt.Scanln(&nombre)
+	
+	fmt.Print("Edad: ")
+	fmt.Scanln(&edad)
+	
+	fmt.Print("Altura (metros): ")
+	fmt.Scanln(&altura)
+
+	// Construir mensaje con Sprintf
+	mensaje := fmt.Sprintf(
+		"\n✅ Usuario registrado:\n   Nombre: %s\n   Edad: %d años\n   Altura: %.2f m",
+		nombre, edad, altura,
+	)
+	
+	fmt.Println(mensaje)
+}
+```
+
+**Ejemplo de ejecución:**
+```
+=== Registro de Usuario ===
+Nombre: Alex
+Edad: 27
+Altura (metros): 1.75
+
+✅ Usuario registrado:
+   Nombre: Alex
+   Edad: 27 años
+   Altura: 1.75 m
+```
+
+<Aside type="note">
+El paquete `fmt` es esencial para la interacción básica con el usuario y para debugging. Dominar sus funciones te permitirá crear programas más interactivos y diagnósticos efectivos.
+</Aside>

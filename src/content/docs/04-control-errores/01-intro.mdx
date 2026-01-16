@@ -1,0 +1,145 @@
+---
+title: "Introducción"
+description: Aprende sobre el control de errores en Go y su importancia en aplicaciones robustas.
+---
+
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+## Control de Errores en Go
+Manejo robusto de situaciones inesperadas ⚠️
+
+<Aside type="tip">
+Hay ocasiones en las que los programas no se comportan de la manera esperada. A veces, hay factores externos que no podemos controlar: otros procesos bloquean un archivo, intentos de acceder a memoria no disponible, o conexiones de red que fallan. Los errores son simplemente otro tipo de comportamiento que los programas pueden tener. Es mejor anticiparse a esos errores para poder solucionar los problemas cuando se produzcan.
+</Aside>
+
+### ¿Qué aprenderás?
+
+En esta sección, exploraremos el manejo de errores en Go, un aspecto fundamental para crear aplicaciones confiables y resistentes.
+
+<CardGrid>
+
+<Card title="Manejo de errores" icon="error">
+Sintaxis `if err != nil` y mejores prácticas para devolver y manejar errores
+</Card>
+
+<Card title="Filosofía de Go" icon="open-book">
+La visión única de Go sobre errores como valores, no excepciones
+</Card>
+
+<Card title="Ejemplos prácticos" icon="document">
+Implementación real del manejo de errores en aplicaciones
+</Card>
+
+<Card title="Defer" icon="seti:clock">
+Asegurar operaciones de limpieza antes de salir de funciones
+</Card>
+
+<Card title="Panic y Recover" icon="warning">
+Manejar situaciones excepcionales y errores graves
+</Card>
+
+<Card title="Registro de errores" icon="seti:log">
+Técnicas de logging para diagnóstico y debugging
+</Card>
+
+</CardGrid>
+
+### Ruta de aprendizaje
+
+**Primero**, aprenderemos sobre el **manejo de errores** en Go. Veremos cómo utilizar la sintaxis `if err != nil` para verificar y manejar errores de manera concisa y eficiente. También exploraremos las mejores prácticas para devolver y manejar errores adecuadamente en nuestras funciones.
+
+**Luego**, comprenderemos la **filosofía de Go** sobre el manejo de errores. A diferencia de otros lenguajes que usan excepciones, Go trata los errores como valores ordinarios, promoviendo un código más explícito y predecible.
+
+**A continuación**, profundizaremos en **ejemplos prácticos** de manejo de errores. Mediante escenarios reales, analizaremos cómo implementar el manejo de errores en una aplicación. Exploraremos técnicas como el uso de variables de error, el registro de errores y la propagación adecuada en diferentes capas de la aplicación.
+
+**Después**, descubriremos el uso de la declaración **defer**. Aprenderemos cómo usar `defer` para asegurarnos de que ciertas operaciones se realicen antes de salir de una función, incluso en caso de error. Veremos ejemplos prácticos que demuestran cómo `defer` facilita el manejo de tareas como la liberación de recursos o el cierre adecuado de archivos.
+
+**También** estudiaremos el uso de **panic y recover**. Aprenderemos cómo utilizar estas dos funciones para manejar situaciones excepcionales y errores graves. Exploraremos cómo `panic` puede interrumpir el flujo normal del programa y cómo `recover` nos permite recuperarnos de dichos errores y continuar la ejecución de manera controlada.
+
+**Además**, exploraremos el **registro de errores** usando el paquete `log`. Aprenderemos cómo registrar información útil para debugging y diagnóstico de problemas en producción.
+
+**Finalmente**, en el **proyecto de esta sección**, crearemos un gestor de contactos utilizando Go. A través de este proyecto, aplicaremos todos los conceptos aprendidos sobre manejo de errores. Implementaremos una funcionalidad robusta para agregar, mostrar y almacenar contactos, asegurándonos de manejar los posibles errores que puedan ocurrir durante el proceso.
+
+### ¿Por qué es importante?
+
+El manejo adecuado de errores es crucial porque:
+
+1. **Robustez**: Aplicaciones que no fallan inesperadamente
+2. **Confiabilidad**: Comportamiento predecible en situaciones adversas
+3. **Mantenibilidad**: Código más fácil de depurar y mantener
+4. **Experiencia de usuario**: Mensajes claros y acciones apropiadas ante errores
+5. **Producción**: Aplicaciones listas para entornos reales
+
+### Comparación con otros lenguajes
+
+<div style="overflow-x: auto;">
+
+| Aspecto | Go | Java/Python | JavaScript |
+|---------|----|--------------|-|
+| **Mecanismo** | Valores de error | Excepciones | Try-catch/Promises |
+| **Explícito** | Sí | No (try-catch oculto) | No (async/await oculta) |
+| **Control de flujo** | Normal | Desenrollado de pila | Cadenas de promesas |
+| **Verbosidad** | Alta | Media | Media |
+| **Predecibilidad** | Alta | Media | Baja |
+
+</div>
+
+<Aside type="note">
+Go adoptó un enfoque diferente al manejo de errores. En lugar de usar excepciones que pueden interrumpir el flujo del programa en lugares inesperados, Go hace que los errores sean valores explícitos que deben ser verificados y manejados.
+</Aside>
+
+### Conceptos previos necesarios
+
+<Aside type="note">
+Antes de comenzar con el control de errores, asegúrate de tener conocimientos sobre:
+
+- ✅ Tipos de datos y valores cero
+- ✅ Funciones y retornos múltiples
+- ✅ Interfaces básicas
+- ✅ Control de flujo (if, for)
+- ✅ Punteros (útil pero no esencial)
+
+Si necesitas repasar estos conceptos, revisa las secciones anteriores del curso.
+</Aside>
+
+### Preparación
+
+<CardGrid>
+
+<Card title="Entorno listo" icon="seti:config">
+Asegúrate de tener Go instalado y tu editor configurado
+</Card>
+
+<Card title="Mente abierta" icon="open-book">
+El enfoque de Go es diferente, requiere un cambio de mentalidad
+</Card>
+
+<Card title="Práctica constante" icon="rocket">
+Cada concepto incluye ejemplos para experimentar
+</Card>
+
+</CardGrid>
+
+## ¿Listo para comenzar?
+
+<Aside type="tip">
+¡Únete a esta sección del curso y domina el arte del manejo de errores en Go! Estarás preparado para crear aplicaciones confiables y resistentes que sepan manejar adecuadamente situaciones inesperadas.
+
+Al final de la sección, construirás un **Gestor de Contactos** completo que integra todos los conceptos de manejo de errores.
+</Aside>
+
+### Proyecto final de la sección
+
+Al completar esta sección, desarrollarás un **Gestor de Contactos** que:
+
+- 📝 Agrega contactos con validación
+- 📋 Muestra todos los contactos almacenados
+- 💾 Guarda contactos en formato JSON
+- ⚠️ Maneja errores de archivo y formato
+- 🔍 Implementa logging para debugging
+
+Este proyecto integrará `error handling`, `defer`, registro de errores y persistencia de datos en un programa CLI interactivo.
+
+---
+
+**¡Comencemos explorando la filosofía de Go sobre el manejo de errores!** 🚀

@@ -1,0 +1,30 @@
+---
+title: Response HTTP en Go
+description: Aprende a manejar respuestas HTTP en Go utilizando el paquete net/http.
+---
+
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+
+
+<CardGrid>
+  <Card title="w.Header()" icon="list">
+    Establece y modifica headers HTTP de la respuesta
+  </Card>
+  
+  <Card title="w.WriteHeader()" icon="pencil">
+    Envía el código de estado HTTP (200, 404, 500, etc.)
+  </Card>
+  
+  <Card title="w.Write()" icon="document">
+    Escribe el cuerpo de la respuesta como bytes
+  </Card>
+  
+  <Card title="http.Error()" icon="error">
+    Atajo para enviar respuestas de error con mensaje
+  </Card>
+</CardGrid>
+
+<Aside type="tip">
+Dominar `http.ResponseWriter` es esencial para construir APIs profesionales. Recuerda siempre el orden: Headers → WriteHeader → Write.
+</Aside>

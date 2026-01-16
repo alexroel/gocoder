@@ -1,0 +1,112 @@
+---
+title: "Funciones variádicas"
+description: Aprende a crear funciones que aceptan un número variable de argumentos en Go.
+---
+
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+## Funciones variádicas
+
+En Go, las funciones variádicas son aquellas que pueden tomar un **número variable de argumentos**. Esto se logra utilizando la sintaxis `...tipo` después del tipo del último argumento de la función.
+
+### Sintaxis básica
+
+```go
+func suma(nums ...int) int {
+    total := 0
+    for _, num := range nums {
+        total += num
+    }
+    return total
+}
+```
+
+<Aside type="note">
+En la declaración de la función, el parámetro `nums` es de tipo `...int`, lo que indica que puede tomar cualquier número de argumentos de tipo `int`.
+</Aside>
+
+### Cómo funciona
+
+1. Se inicializa una variable `total` en 0
+2. Se recorren todos los elementos del slice de argumentos `nums` utilizando el bucle `range`
+3. En cada iteración, se suma el elemento actual al total
+4. Se devuelve el valor total
+
+### Uso de la función
+
+La función `suma` se puede llamar con cualquier número de argumentos de tipo `int`:
+
+```go
+fmt.Println(suma(1, 2, 3))       // Output: 6
+fmt.Println(suma(4, 5, 6, 7, 8)) // Output: 30
+fmt.Println(suma())              // Output: 0
+```
+
+---
+
+## Combinando parámetros fijos y variádicos
+
+Puedes combinar parámetros regulares con parámetros variádicos:
+
+```go
+func suma(nombre string, nums ...int) int {
+    total := 0
+    for _, num := range nums {
+        total += num
+    }
+    fmt.Printf("Hola %s, la suma es: %d\n", nombre, total)
+    return total
+}
+```
+
+<Aside type="caution">
+El parámetro variádico siempre debe ser el **último** en la lista de parámetros.
+</Aside>
+
+---
+
+## Funciones variádicas con diferentes tipos
+
+En Go, las funciones variádicas también pueden aceptar **diferentes tipos de datos** usando `interface{}`:
+
+```go
+func imprimirDatos(datos ...interface{}) {
+    for _, dato := range datos {
+        fmt.Printf("%T - %v\n", dato, dato)
+    }
+}
+```
+
+<CardGrid>
+
+<Card title="Tipo vacío" icon="puzzle">
+`interface{}` acepta cualquier tipo de argumento
+</Card>
+
+<Card title="Reflexión" icon="seti:search">
+`%T` imprime el tipo del valor
+</Card>
+
+</CardGrid>
+
+### Ejemplo de uso
+
+```go
+imprimirDatos("Hola", 42, true, 3.14)
+```
+
+**Salida:**
+```
+string - Hola
+int - 42
+bool - true
+float64 - 3.14
+```
+
+<Aside type="tip">
+Esta característica es muy útil cuando necesitas crear funciones genéricas que puedan trabajar con múltiples tipos de datos.
+</Aside>
+
+---
+
+**¡Continuemos con las funciones recursivas!** 🚀

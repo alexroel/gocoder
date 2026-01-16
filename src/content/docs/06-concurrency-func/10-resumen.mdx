@@ -1,0 +1,157 @@
+---
+title: "Resumen"
+description: Recapitulación de concurrencia y funciones avanzadas en Go.
+---
+
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+## Resumen
+
+En esta sección del curso de Go, exploramos dos temas fundamentales: **Concurrencia** y **Funciones Avanzadas**.
+
+---
+
+## Parte 1: Concurrencia
+
+Exploramos cómo Go maneja la concurrencia de manera efectiva mediante **goroutines** y **canales**.
+
+<CardGrid>
+
+<Card title="Goroutines" icon="rocket">
+Funciones independientes y ligeras que se ejecutan concurrentemente
+</Card>
+
+<Card title="Canales" icon="seti:pipeline">
+Comunicación segura y sincronización entre goroutines
+</Card>
+
+</CardGrid>
+
+### Código de referencia
+
+```go
+// Crear goroutines
+go miFuncion()
+
+// Usar canales
+ch := make(chan string)
+ch <- "mensaje"    // Enviar
+msg := <-ch        // Recibir
+```
+
+---
+
+## Parte 2: Funciones Avanzadas
+
+Exploramos conceptos poderosos que amplían nuestras capacidades como programadores.
+
+### Funciones variádicas
+
+Funciones que aceptan un número variable de argumentos:
+
+```go
+func suma(nums ...int) int {
+    total := 0
+    for _, num := range nums {
+        total += num
+    }
+    return total
+}
+```
+
+### Funciones recursivas
+
+Funciones que se llaman a sí mismas para resolver problemas:
+
+```go
+func factorial(n int) int {
+    if n == 0 {
+        return 1
+    }
+    return n * factorial(n-1)
+}
+```
+
+### Funciones anónimas
+
+Funciones sin nombre que pueden asignarse a variables:
+
+```go
+salud := func(name string) {
+    fmt.Printf("Hola, %s!\n", name)
+}
+```
+
+### Funciones de orden superior
+
+Funciones que toman otras funciones como argumentos:
+
+```go
+func aplicar(f func(int) int, n int) int {
+    return f(n)
+}
+```
+
+### Closures
+
+Funciones que capturan y mantienen estado:
+
+```go
+func incrementer() func() int {
+    i := 0
+    return func() int {
+        i++
+        return i
+    }
+}
+```
+
+---
+
+## Conceptos clave
+
+<div style="overflow-x: auto;">
+
+| Concepto | Descripción |
+|----------|-------------|
+| **Goroutine** | Función ligera ejecutada concurrentemente |
+| **Canal** | Conducto para comunicar goroutines |
+| **Variádica** | Función con argumentos variables (`...tipo`) |
+| **Recursiva** | Función que se llama a sí misma |
+| **Anónima** | Función sin nombre, asignable a variables |
+| **Orden superior** | Función que opera con otras funciones |
+| **Closure** | Función que captura variables de su ámbito |
+
+</div>
+
+---
+
+## Lo que aprendiste
+
+<CardGrid>
+
+<Card title="Concurrencia eficiente" icon="rocket">
+Escribir programas que aprovechan múltiples núcleos
+</Card>
+
+<Card title="Código modular" icon="puzzle">
+Crear funciones flexibles y reutilizables
+</Card>
+
+<Card title="Patrones avanzados" icon="star">
+Implementar map, filter y otros patrones funcionales
+</Card>
+
+<Card title="Estado encapsulado" icon="seti:lock">
+Usar closures para mantener estado privado
+</Card>
+
+</CardGrid>
+
+<Aside type="tip">
+¡Felicitaciones! Has completado la sección de Concurrencia y Funciones Avanzadas. Ahora tienes herramientas poderosas para escribir código Go más eficiente, modular y elegante.
+</Aside>
+
+---
+
+**¡Continúa aprendiendo con la siguiente sección del curso!** 🚀

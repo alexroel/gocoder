@@ -1,0 +1,676 @@
+---
+title: "Rebanadas (Slices)"
+description: Aprende sobre slices en Go, colecciones dinámicas y flexibles.
+---
+
+import { Aside, Card, CardGrid, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+
+## Rebanadas en Go
+Colecciones dinámicas y flexibles 🔪
+
+En Go, una "rebanada" o "slice" es un tipo de datos que representa una sección contigua de un array. Las rebanadas proporcionan una forma conveniente y flexible de trabajar con partes de un array, ya que permiten acceder a elementos específicos y también agregar o eliminar elementos de manera dinámica.
+
+<Aside type="tip">
+Los **slices** son una de las estructuras de datos más utilizadas en Go. A diferencia de los arrays, los slices tienen tamaño dinámico y son mucho más flexibles para trabajar con colecciones de datos.
+</Aside>
+
+### Características clave
+
+<CardGrid>
+
+<Card title="Tamaño dinámico" icon="rocket">
+Pueden crecer o reducirse durante la ejecución del programa
+</Card>
+
+<Card title="Referencia a array" icon="seti:config">
+Son vistas sobre un array subyacente, no copian datos
+</Card>
+
+<Card title="Tres componentes" icon="list-format">
+Puntero, longitud y capacidad definen un slice
+</Card>
+
+<Card title="Flexible" icon="approve-check">
+Fácil agregar, quitar y manipular elementos
+</Card>
+
+</CardGrid>
+
+## Declaración e inicialización
+
+### Declaración básica
+
+La declaración de un slice es similar a la de un array, pero sin especificar el tamaño:
+
+```go
+var nombre []tipo
+```
+
+<Tabs>
+<TabItem label="Declaración vacía">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    // Slice vacío (nil)
+    var numeros []int
+    
+    fmt.Println(numeros)        // []
+    fmt.Println(numeros == nil) // true
+    fmt.Println(len(numeros))   // 0
+    fmt.Println(cap(numeros))   // 0
+}
+```
+
+</TabItem>
+<TabItem label="Inicialización con valores">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    // Declaración e inicialización
+    diasSemana := []string{
+        "Domingo", "Lunes", "Martes", "Miércoles",
+        "Jueves", "Viernes", "Sábado",
+    }
+    
+    fmt.Println(diasSemana)
+    fmt.Println("Longitud:", len(diasSemana))
+    fmt.Println("Capacidad:", cap(diasSemana))
+}
+```
+
+</TabItem>
+<TabItem label="Con make()">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    // Crear slice con make (longitud 5, capacidad 10)
+    numeros := make([]int, 5, 10)
+    
+    fmt.Println(numeros)            // [0 0 0 0 0]
+    fmt.Println("Longitud:", len(numeros))   // 5
+    fmt.Println("Capacidad:", cap(numeros))  // 10
+}
+```
+
+</TabItem>
+</Tabs>
+
+### Crear slice a partir de un array
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    // Array completo
+    meses := [12]string{
+        "Enero", "Febrero", "Marzo", "Abril",
+        "Mayo", "Junio", "Julio", "Agosto",
+        "Septiembre", "Octubre", "Noviembre", "Diciembre",
+    }
+    
+    // Crear slices del array
+    primerTrimestre := meses[0:3]   // [Enero Febrero Marzo]
+    segundoTrimestre := meses[3:6]  // [Abril Mayo Junio]
+    verano := meses[5:8]            // [Junio Julio Agosto]
+    
+    fmt.Println("Primer trimestre:", primerTrimestre)
+    fmt.Println("Segundo trimestre:", segundoTrimestre)
+    fmt.Println("Verano:", verano)
+}
+```
+
+### Sintaxis de slicing
+
+```go
+slice[inicio:fin]       // Desde inicio hasta fin-1
+slice[inicio:]          // Desde inicio hasta el final
+slice[:fin]             // Desde el principio hasta fin-1
+slice[:]                // Todo el slice
+```
+
+<Aside type="note">
+**Importante**: El índice `fin` es **exclusivo**. `slice[0:3]` incluye los elementos en índices 0, 1 y 2, pero **no** el 3.
+</Aside>
+
+### Ejemplo de slicing
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    diasSemana := []string{
+        "Domingo", "Lunes", "Martes", "Miércoles",
+        "Jueves", "Viernes", "Sábado",
+    }
+    
+    // Diferentes formas de crear sub-slices
+    fmt.Println("Completo:", diasSemana[:])           // Todos
+    fmt.Println("Primeros 3:", diasSemana[:3])        // [Domingo Lunes Martes]
+    fmt.Println("Del 2 al 5:", diasSemana[2:5])       // [Martes Miércoles Jueves]
+    fmt.Println("Últimos 2:", diasSemana[5:])         // [Viernes Sábado]
+    fmt.Println("Días laborales:", diasSemana[1:6])   // [Lunes ... Viernes]
+}
+```
+
+## Longitud y capacidad
+
+Los slices tienen dos propiedades importantes:
+
+- **Longitud** (`len`): Número de elementos en el slice
+- **Capacidad** (`cap`): Número de elementos en el array subyacente desde el primer elemento del slice
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    frutas := []string{"Manzana", "Banana", "Naranja", "Pera", "Uva"}
+    
+    fmt.Printf("Original - len: %d, cap: %d, %v\n", 
+        len(frutas), cap(frutas), frutas)
+    
+    // Crear sub-slice
+    algunasFrutas := frutas[1:3]
+    fmt.Printf("Sub-slice - len: %d, cap: %d, %v\n", 
+        len(algunasFrutas), cap(algunasFrutas), algunasFrutas)
+    
+    // Extender el sub-slice dentro de su capacidad
+    masFrutas := algunasFrutas[:4]
+    fmt.Printf("Extendido - len: %d, cap: %d, %v\n", 
+        len(masFrutas), cap(masFrutas), masFrutas)
+}
+```
+
+**Salida:**
+```
+Original - len: 5, cap: 5, [Manzana Banana Naranja Pera Uva]
+Sub-slice - len: 2, cap: 4, [Banana Naranja]
+Extendido - len: 4, cap: 4, [Banana Naranja Pera Uva]
+```
+
+<Aside type="caution">
+Cuando creas un sub-slice, comparte el array subyacente con el slice original. Modificar elementos en uno afectará al otro.
+</Aside>
+
+## Anexión de elementos con append()
+
+`append()` es una función incorporada que agrega elementos al final de un slice. Si la capacidad no es suficiente, `append()` crea un nuevo array con mayor capacidad.
+
+<Tabs>
+<TabItem label="Agregar un elemento">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    numeros := []int{1, 2, 3}
+    fmt.Println("Original:", numeros)
+    
+    // Agregar un elemento
+    numeros = append(numeros, 4)
+    fmt.Println("Con 4:", numeros)
+    
+    numeros = append(numeros, 5)
+    fmt.Println("Con 5:", numeros)
+}
+```
+
+</TabItem>
+<TabItem label="Agregar múltiples">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    numeros := []int{1, 2, 3}
+    fmt.Println("Original:", numeros)
+    
+    // Agregar varios elementos
+    numeros = append(numeros, 4, 5, 6)
+    fmt.Println("Con 4, 5, 6:", numeros)
+}
+```
+
+</TabItem>
+<TabItem label="Agregar otro slice">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    slice1 := []int{1, 2, 3}
+    slice2 := []int{4, 5, 6}
+    
+    // Agregar todos los elementos de slice2 a slice1
+    slice1 = append(slice1, slice2...)
+    
+    fmt.Println("Combinado:", slice1)
+}
+```
+
+</TabItem>
+</Tabs>
+
+<Aside type="tip">
+El operador `...` desempaqueta los elementos de un slice para pasarlos como argumentos individuales a `append()`.
+</Aside>
+
+### Ejemplo práctico con append()
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    // Lista de compras
+    compras := []string{"Leche", "Pan"}
+    fmt.Println("Lista inicial:", compras)
+    fmt.Printf("Longitud: %d, Capacidad: %d\n\n", len(compras), cap(compras))
+    
+    // Agregar más items
+    compras = append(compras, "Huevos")
+    fmt.Println("Después de agregar Huevos:", compras)
+    fmt.Printf("Longitud: %d, Capacidad: %d\n\n", len(compras), cap(compras))
+    
+    // Agregar varios items
+    compras = append(compras, "Mantequilla", "Queso", "Yogurt")
+    fmt.Println("Después de agregar más:", compras)
+    fmt.Printf("Longitud: %d, Capacidad: %d\n", len(compras), cap(compras))
+}
+```
+
+## Quitar elementos
+
+Go no tiene una función incorporada para eliminar elementos, pero puedes usar slicing y `append()`:
+
+<Tabs>
+<TabItem label="Quitar por índice">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    numeros := []int{10, 20, 30, 40, 50}
+    fmt.Println("Original:", numeros)
+    
+    // Quitar el elemento en índice 2 (valor 30)
+    indice := 2
+    numeros = append(numeros[:indice], numeros[indice+1:]...)
+    
+    fmt.Println("Sin índice 2:", numeros)
+}
+```
+
+</TabItem>
+<TabItem label="Quitar primero">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    frutas := []string{"Manzana", "Banana", "Naranja", "Pera"}
+    fmt.Println("Original:", frutas)
+    
+    // Quitar el primer elemento
+    frutas = frutas[1:]
+    
+    fmt.Println("Sin el primero:", frutas)
+}
+```
+
+</TabItem>
+<TabItem label="Quitar último">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    colores := []string{"Rojo", "Verde", "Azul", "Amarillo"}
+    fmt.Println("Original:", colores)
+    
+    // Quitar el último elemento
+    colores = colores[:len(colores)-1]
+    
+    fmt.Println("Sin el último:", colores)
+}
+```
+
+</TabItem>
+</Tabs>
+
+### Función helper para quitar elementos
+
+```go
+package main
+
+import "fmt"
+
+// Función para quitar elemento en índice específico
+func quitar(slice []int, indice int) []int {
+    return append(slice[:indice], slice[indice+1:]...)
+}
+
+func main() {
+    numeros := []int{10, 20, 30, 40, 50, 60}
+    fmt.Println("Original:", numeros)
+    
+    // Quitar elemento en índice 3 (valor 40)
+    numeros = quitar(numeros, 3)
+    fmt.Println("Sin índice 3:", numeros)
+}
+```
+
+## Función make()
+
+`make()` crea un slice con longitud y capacidad especificadas:
+
+```go
+make([]Tipo, longitud, capacidad)
+```
+
+Si omites la capacidad, será igual a la longitud.
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    // Slice con longitud 5 y capacidad 10
+    slice1 := make([]int, 5, 10)
+    fmt.Printf("slice1: %v, len: %d, cap: %d\n", 
+        slice1, len(slice1), cap(slice1))
+    
+    // Slice con longitud y capacidad 5
+    slice2 := make([]int, 5)
+    fmt.Printf("slice2: %v, len: %d, cap: %d\n", 
+        slice2, len(slice2), cap(slice2))
+    
+    // Slice vacío con capacidad 10
+    slice3 := make([]int, 0, 10)
+    fmt.Printf("slice3: %v, len: %d, cap: %d\n", 
+        slice3, len(slice3), cap(slice3))
+}
+```
+
+<Aside type="tip">
+Usa `make([]tipo, 0, capacidad)` cuando sabes cuántos elementos agregarás eventualmente. Esto evita múltiples reasignaciones de memoria.
+</Aside>
+
+## Función copy()
+
+`copy()` copia elementos de un slice origen a un slice destino:
+
+```go
+copy(destino []Tipo, origen []Tipo)
+```
+
+Retorna el número de elementos copiados (el mínimo entre `len(destino)` y `len(origen)`).
+
+<Tabs>
+<TabItem label="Copia básica">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    origen := []int{1, 2, 3, 4, 5}
+    destino := make([]int, 5)
+    
+    elementosCopiados := copy(destino, origen)
+    
+    fmt.Println("Origen:", origen)
+    fmt.Println("Destino:", destino)
+    fmt.Println("Elementos copiados:", elementosCopiados)
+}
+```
+
+</TabItem>
+<TabItem label="Destino más pequeño">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    origen := []int{1, 2, 3, 4, 5}
+    destino := make([]int, 3) // Más pequeño
+    
+    copiados := copy(destino, origen)
+    
+    fmt.Println("Origen:", origen)
+    fmt.Println("Destino:", destino)  // Solo primeros 3
+    fmt.Println("Copiados:", copiados) // 3
+}
+```
+
+</TabItem>
+<TabItem label="Copia parcial">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    origen := []int{1, 2, 3, 4, 5}
+    destino := make([]int, 10)
+    
+    // Copiar solo elementos 1-3 del origen
+    copiados := copy(destino, origen[1:4])
+    
+    fmt.Println("Origen:", origen)
+    fmt.Println("Destino:", destino)
+    fmt.Println("Copiados:", copiados)
+}
+```
+
+</TabItem>
+</Tabs>
+
+<Aside type="note">
+A diferencia de la asignación simple, `copy()` crea una copia independiente de los datos. Modificar el destino no afecta al origen.
+</Aside>
+
+## Slices multidimensionales
+
+Puedes crear slices de slices para estructuras bidimensionales:
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    // Crear matriz 3x3 usando slices
+    matriz := [][]int{
+        {1, 2, 3},
+        {4, 5, 6},
+        {7, 8, 9},
+    }
+    
+    fmt.Println("Matriz completa:")
+    for i, fila := range matriz {
+        fmt.Printf("Fila %d: %v\n", i, fila)
+    }
+    
+    // Acceder a elemento específico
+    fmt.Printf("\nElemento [1][2]: %d\n", matriz[1][2])
+}
+```
+
+### Ejemplo: Tabla de calificaciones
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    // Calificaciones de 3 estudiantes en 4 materias
+    calificaciones := [][]float64{
+        {8.5, 9.0, 7.5, 8.0}, // Estudiante 1
+        {9.5, 8.5, 9.0, 9.5}, // Estudiante 2
+        {7.0, 7.5, 8.0, 7.5}, // Estudiante 3
+    }
+    
+    materias := []string{"Matemáticas", "Física", "Química", "Biología"}
+    
+    // Mostrar calificaciones
+    for i, calif := range calificaciones {
+        var promedio float64
+        fmt.Printf("\nEstudiante %d:\n", i+1)
+        for j, nota := range calif {
+            fmt.Printf("  %s: %.2f\n", materias[j], nota)
+            promedio += nota
+        }
+        promedio /= float64(len(calif))
+        fmt.Printf("  Promedio: %.2f\n", promedio)
+    }
+}
+```
+
+## Ejemplos prácticos
+
+### 1. Filtrar elementos
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    numeros := []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
+    
+    // Filtrar solo números pares
+    var pares []int
+    for _, num := range numeros {
+        if num%2 == 0 {
+            pares = append(pares, num)
+        }
+    }
+    
+    fmt.Println("Números originales:", numeros)
+    fmt.Println("Solo pares:", pares)
+}
+```
+
+### 2. Invertir un slice
+
+```go
+package main
+
+import "fmt"
+
+func invertir(slice []int) []int {
+    for i, j := 0, len(slice)-1; i < j; i, j = i+1, j-1 {
+        slice[i], slice[j] = slice[j], slice[i]
+    }
+    return slice
+}
+
+func main() {
+    numeros := []int{1, 2, 3, 4, 5}
+    fmt.Println("Original:", numeros)
+    
+    invertir(numeros)
+    fmt.Println("Invertido:", numeros)
+}
+```
+
+### 3. Verificar si contiene un elemento
+
+```go
+package main
+
+import "fmt"
+
+func contiene(slice []string, elemento string) bool {
+    for _, item := range slice {
+        if item == elemento {
+            return true
+        }
+    }
+    return false
+}
+
+func main() {
+    frutas := []string{"Manzana", "Banana", "Naranja"}
+    
+    fmt.Println("Contiene 'Banana':", contiene(frutas, "Banana"))   // true
+    fmt.Println("Contiene 'Pera':", contiene(frutas, "Pera"))       // false
+}
+```
+
+## Mejores prácticas
+
+<Steps>
+
+1. **Usa slices en lugar de arrays**
+   Los slices son más flexibles y se usan casi siempre en código Go idiomático
+
+2. **Pre-aloca capacidad cuando sepas el tamaño**
+   Usa `make([]tipo, 0, capacidad)` para evitar reasignaciones
+
+3. **Recuerda que slices son referencias**
+   Compartir el array subyacente puede causar efectos inesperados
+
+4. **Reasigna el resultado de append()**
+   Siempre haz `slice = append(slice, elemento)`, no solo `append(slice, elemento)`
+
+5. **Verifica longitud antes de acceder**
+   Previene panics por índice fuera de rango
+
+6. **Usa copy() para duplicados independientes**
+   Cuando necesites modificar un slice sin afectar el original
+
+</Steps>
+
+## Resumen
+
+Has aprendido sobre slices en Go:
+
+- ✅ Declarar e inicializar slices
+- ✅ Crear slices a partir de arrays
+- ✅ Entender longitud y capacidad
+- ✅ Usar `append()` para agregar elementos
+- ✅ Quitar elementos con slicing
+- ✅ Usar `make()` para crear slices con capacidad específica
+- ✅ Copiar slices con `copy()`
+- ✅ Trabajar con slices multidimensionales
+- ✅ Aplicar operaciones comunes (filtrar, invertir, buscar)
+
+Los slices son fundamentales en Go y los usarás constantemente. En la próxima lección, aprenderemos sobre **mapas**, otra estructura de datos muy poderosa.

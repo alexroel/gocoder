@@ -1,0 +1,158 @@
+---
+title: Agregar una prueba
+description: Implementa pruebas unitarias para tu módulo Go
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import { FileTree } from '@astrojs/starlight/components';
+import { Code } from '@astrojs/starlight/components';
+
+## Agregar una prueba
+
+Ahora que has llevado tu código a un estado estable (¡buen trabajo, por cierto!), es hora de agregar una prueba. Probar tu código durante el desarrollo puede revelar errores que se cuelan mientras realizas cambios.
+
+:::tip[Testing en Go]
+El soporte integrado de Go para pruebas unitarias facilita la prueba a medida que avanzas. Utilizando convenciones de nomenclatura, el paquete `testing` de Go y el comando `go test`, puedes escribir y ejecutar rápidamente pruebas.
+:::
+
+## Estructura de archivos de prueba
+
+<FileTree>
+- greetings/
+  - greetings.go
+  - greetings_test.go ← Archivo de prueba
+  - go.mod
+</FileTree>
+
+:::note[Convención de nomenclatura]
+Al finalizar el nombre de un archivo con `_test.go`, le indica al comando `go test` que este archivo contiene funciones de prueba.
+:::
+
+## Implementación de pruebas
+
+<Steps>
+
+1. **Crea el archivo de prueba**
+
+   En el directorio `greetings`, crea un archivo llamado `greetings_test.go` con el siguiente código:
+
+   <Code code={`package greetings
+
+    import (
+        "testing"
+        "regexp"
+    )
+
+    // TestHelloName llama a greetings.Hello con un nombre y verifica
+    // que se retorne un valor válido.
+    func TestHelloName(t *testing.T) {
+        nombre := "Gladys"
+        want := regexp.MustCompile(\`\\b\`+nombre+\`\\b\`)
+        msg, err := Hello("Gladys")
+        if !want.MatchString(msg) || err != nil {
+            t.Fatalf(\`Hello("Gladys") = %q, %v, quiere coincidencia para %#q, nil\`, msg, err, want)
+        }
+    }
+
+    // TestHelloEmpty llama a greetings.Hello con una cadena vacía
+    // y verifica que se retorne un error.
+    func TestHelloEmpty(t *testing.T) {
+        msg, err := Hello("")
+        if msg != "" || err == nil {
+            t.Fatalf(\`Hello("") = %q, %v, quiere "", error\`, msg, err)
+        }
+    }`} lang="go" title="greetings_test.go" />
+
+   :::note[Estructura de las pruebas]
+   - **Mismo paquete**: Las funciones de prueba están en el mismo paquete que el código que prueban
+   - **Nomenclatura**: Los nombres tienen la forma `TestNombre`, donde `Nombre` describe la prueba
+   - **Parámetro**: Reciben un puntero al tipo `testing.T` para informar y registrar resultados
+   - **t.Fatalf()**: Imprime un mensaje y finaliza la ejecución si la prueba falla
+   :::
+
+   **Pruebas implementadas:**
+
+   - **TestHelloName**: Verifica que `Hello` devuelva un mensaje válido que incluya el nombre
+   - **TestHelloEmpty**: Confirma que el manejo de errores funciona con cadenas vacías
+
+2. **Ejecuta las pruebas**
+
+   En la línea de comandos, en el directorio `greetings`, ejecuta:
+
+   ```bash
+   go test
+   ```
+
+   **Salida esperada:**
+   ```
+   PASS
+   ok      example.com/greetings   0.364s
+   ```
+
+   :::tip[Salida detallada]
+   Agrega la bandera `-v` para obtener una salida detallada que liste todas las pruebas:
+   ```bash
+   go test -v
+   ```
+   :::
+
+   **Salida con -v:**
+   ```
+   === RUN   TestHelloName
+   --- PASS: TestHelloName (0.00s)
+   === RUN   TestHelloEmpty
+   --- PASS: TestHelloEmpty (0.00s)
+   PASS
+   ok      example.com/greetings   0.372s
+   ```
+
+3. **Prueba una falla (opcional)**
+
+   Para ver cómo se ve una prueba fallida, modifica temporalmente la función `Hello` en `greetings/greetings.go`:
+
+   <Code code={`// Hello devuelve un saludo para la persona especificada.
+    func Hello(name string) (string, error) {
+        // Si no se proporcionó ningún nombre, devuelve un error con un mensaje.
+        if name == "" {
+            return name, errors.New("nombre vacío")
+        }
+        // Crea un mensaje usando un formato aleatorio.
+        // message := fmt.Sprintf(randomFormat(), name)
+        message := fmt.Sprint(randomFormat())  // ← Error intencional
+        return message, nil
+    }`} lang="go" title="greetings/greetings.go (con error)" />
+
+   Ejecuta las pruebas nuevamente:
+
+   ```bash
+   go test
+   ```
+
+   **Salida esperada:**
+   ```
+   --- FAIL: TestHelloName (0.00s)
+       greetings_test.go:15: Hello("Gladys") = "Hail, %v! Well met!", <nil>, want match for `\bGladys\b`, nil
+   FAIL
+   exit status 1
+   FAIL    example.com/greetings   0.182s
+   ```
+
+   :::caution[Restaura el código]
+   Recuerda restaurar la función `Hello` a su estado correcto después de esta prueba.
+   :::
+
+</Steps>
+
+## Resumen
+
+:::note[Conceptos aprendidos]
+- ✅ Convención `_test.go` para archivos de prueba
+- ✅ Funciones de prueba con prefijo `Test`
+- ✅ Uso del paquete `testing` y tipo `testing.T`
+- ✅ Comandos `go test` y `go test -v`
+- ✅ Pruebas tanto de casos exitosos como de errores
+:::
+
+:::tip[Próximo paso]
+En el próximo tema, verás cómo compilar e instalar tu código para ejecutarlo localmente.
+:::

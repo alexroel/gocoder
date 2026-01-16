@@ -1,0 +1,114 @@
+---
+title: "Funciones recursivas"
+description: Aprende a crear y utilizar funciones recursivas en Go de manera efectiva.
+---
+
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+## Funciones recursivas
+
+La **recursión** es un concepto en programación en el que una función se llama a sí misma de manera repetitiva hasta que se cumple una determinada condición de salida.
+
+### ¿Qué es una función recursiva?
+
+Una función recursiva es una función que contiene una **llamada a sí misma** dentro de su definición.
+
+<CardGrid>
+
+<Card title="Caso base" icon="approve-check">
+Condición que detiene la recursión
+</Card>
+
+<Card title="Caso recursivo" icon="seti:folder">
+Llamada a sí misma con datos modificados
+</Card>
+
+</CardGrid>
+
+---
+
+## Ejemplo: Factorial
+
+A continuación se muestra una función recursiva que calcula el factorial de un número entero:
+
+```go
+func factorial(n int) int {
+    if n == 0 {
+        return 1
+    }
+    return n * factorial(n-1)
+}
+```
+
+### Explicación
+
+- La función `factorial` toma un parámetro entero `n` y devuelve el factorial de `n`
+- El factorial de un número entero `n` se define como `n * (n-1) * (n-2) * ... * 1`
+
+### Flujo de ejecución
+
+| Llamada | n | Retorno |
+|---------|---|---------|
+| `factorial(4)` | 4 | `4 * factorial(3)` → `4 * 6` = 24 |
+| `factorial(3)` | 3 | `3 * factorial(2)` → `3 * 2` = 6 |
+| `factorial(2)` | 2 | `2 * factorial(1)` → `2 * 1` = 2 |
+| `factorial(1)` | 1 | `1 * factorial(0)` → `1 * 1` = 1 |
+| `factorial(0)` | 0 | `1` (caso base) |
+
+---
+
+## Anatomía de la recursión
+
+```go
+func factorial(n int) int {
+    // Caso base: condición de salida
+    if n == 0 {
+        return 1
+    }
+    // Caso recursivo: llamada a sí misma
+    return n * factorial(n-1)
+}
+```
+
+<Aside type="caution">
+**¡Cuidado con la recursión infinita!** Siempre asegúrate de que:
+- Haya una condición de salida clara (caso base)
+- Cada llamada recursiva se acerque al caso base
+</Aside>
+
+---
+
+## Otro ejemplo: Fibonacci
+
+```go
+func fibonacci(n int) int {
+    if n <= 1 {
+        return n
+    }
+    return fibonacci(n-1) + fibonacci(n-2)
+}
+```
+
+### Uso
+
+```go
+fmt.Println(fibonacci(10)) // Output: 55
+```
+
+<Aside type="caution">
+Las funciones recursivas pueden ser **ineficientes** y consumir mucha memoria si se usan de manera inadecuada. Para casos como Fibonacci, considera usar programación dinámica o memoización para mejor rendimiento.
+</Aside>
+
+---
+
+## Cuándo usar recursión
+
+| Usar recursión ✅ | Evitar recursión ❌ |
+|------------------|---------------------|
+| Problemas que se dividen naturalmente | Iteraciones simples |
+| Estructuras de datos recursivas (árboles) | Cuando la pila puede desbordarse |
+| Algoritmos divide y vencerás | Cuando existe solución iterativa más eficiente |
+
+---
+
+**¡Continuemos con las funciones anónimas!** 🚀

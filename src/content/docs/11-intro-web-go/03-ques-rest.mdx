@@ -1,0 +1,208 @@
+---
+title: ¿Qué es REST?
+description: Aprende los conceptos básicos de REST y cómo se aplica en el desarrollo web con Go.
+---
+
+Perfecto 👍
+Continuamos con el **segundo pilar** de la guía.
+
+---
+
+# 🔗 ¿Qué es REST?
+
+![Image](https://kajabi-storefronts-production.kajabi-cdn.com/kajabi-storefronts-production/file-uploads/blogs/2147485434/images/7d8522f-3343-70d6-3234-7d8ea88ce2_rest-api-model-http-request-response.webp)
+
+![Image](https://images.ctfassets.net/vwq10xzbe6iz/5sBH4Agl614xM7exeLsTo7/9e84dce01735f155911e611c42c9793f/rest-api.png)
+
+![Image](https://kajabi-storefronts-production.kajabi-cdn.com/kajabi-storefronts-production/file-uploads/blogs/2147485434/images/315487-7af3-d17-c8af-0b4d8af188db_rest-api-model-diagram.png)
+
+![Image](https://media.licdn.com/dms/image/v2/D4D12AQHxG4Prn4ZrBQ/article-cover_image-shrink_600_2000/article-cover_image-shrink_600_2000/0/1718998421506?e=2147483647\&t=-2LQBR1-lDFdKqTy66DNfGm4cTz7xy27k8-QYYsYaio\&v=beta)
+
+## 📌 Definición simple
+
+**REST** significa **Representational State Transfer**.
+
+👉 **REST NO es un lenguaje ni un framework**
+👉 **REST es un estilo de arquitectura** para construir **APIs sobre HTTP**
+
+En palabras simples:
+
+> **REST es una forma ordenada y estándar de usar HTTP para crear APIs claras, predecibles y fáciles de usar.**
+
+---
+
+## 🧠 Idea clave (para grabar)
+
+> **HTTP es el idioma, REST son las reglas para hablar bien ese idioma.**
+
+---
+
+## 🧩 ¿Por qué nació REST?
+
+Antes de REST:
+
+* Cada API tenía reglas distintas
+* Rutas confusas
+* Métodos mal usados
+* Difícil de mantener
+
+REST propone:
+
+* Reglas claras
+* Convenciones
+* Uso correcto de HTTP
+
+Resultado 👉 **APIs más limpias y profesionales**
+
+---
+
+## 📦 Concepto central de REST: Recursos
+
+En REST **todo es un recurso**.
+
+Ejemplos de recursos:
+
+* Usuarios
+* Posts
+* Productos
+* Tareas
+
+Cada recurso se representa con una **URL**
+
+```text
+/posts
+/users
+/products
+```
+
+---
+
+## 🔁 REST + HTTP = Convención perfecta
+
+REST usa los **métodos HTTP** para definir acciones sobre recursos:
+
+| Método HTTP | Acción REST | Ejemplo         |
+| ----------- | ----------- | --------------- |
+| GET         | Obtener     | GET /posts      |
+| GET         | Obtener uno | GET /posts/1    |
+| POST        | Crear       | POST /posts     |
+| PUT         | Actualizar  | PUT /posts/1    |
+| DELETE      | Eliminar    | DELETE /posts/1 |
+
+👉 **La URL representa el recurso**
+👉 **El método representa la acción**
+
+---
+
+## ❌ Ejemplo NO REST (mal diseño)
+
+```text
+/getPosts
+/createPost
+/deletePost?id=1
+```
+
+Problemas:
+
+* Acción en la URL ❌
+* No aprovecha HTTP ❌
+* Difícil de escalar ❌
+
+---
+
+## ✅ Ejemplo REST (buen diseño)
+
+```text
+GET    /posts
+POST   /posts
+GET    /posts/1
+PUT    /posts/1
+DELETE /posts/1
+```
+
+Claro, limpio y estándar ✔️
+
+---
+
+## 📩 ¿Qué devuelve una API REST?
+
+Normalmente devuelve **JSON**
+
+Ejemplo de response REST:
+
+```json
+{
+  "id": 1,
+  "title": "Aprendiendo REST",
+  "content": "REST sobre HTTP con Go"
+}
+```
+
+---
+
+## ⚠️ Principios importantes de REST
+
+### 1️⃣ Stateless
+
+* Cada request es independiente
+* No se guarda estado en el servidor
+
+---
+
+### 2️⃣ Cliente-Servidor
+
+* Frontend y Backend separados
+* Pueden evolucionar independientemente
+
+---
+
+### 3️⃣ Uso correcto de HTTP
+
+* Métodos correctos
+* Status codes correctos
+* Headers correctos
+
+---
+
+### 4️⃣ Recursos bien definidos
+
+* URLs claras
+* Jerarquía lógica
+
+---
+
+## 🧠 REST en la práctica (mentalidad backend)
+
+Cuando diseñes una API REST, pregúntate:
+
+* ❓ ¿Cuál es el recurso?
+* ❓ ¿Qué acción quiero hacer?
+* ❓ ¿Qué método HTTP corresponde?
+* ❓ ¿Qué status code debo devolver?
+
+---
+
+## 📌 REST + Go
+
+Go es ideal para REST porque:
+
+* `net/http` es simple y poderoso
+* Alto rendimiento
+* Fácil de escalar
+* Perfecto para APIs y microservicios
+
+👉 En el siguiente bloque veremos esto **en código real**
+
+---
+
+## 🧠 Resumen rápido
+
+* REST es un **estilo de arquitectura**
+* Usa HTTP de forma correcta
+* Todo gira en torno a **recursos**
+* Métodos HTTP = acciones
+* URLs limpias = buen diseño
+* JSON = formato más común
+
+
+

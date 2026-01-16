@@ -1,0 +1,520 @@
+---
+title: "Estructuras (Structs)"
+description: Aprende sobre structs en Go, tipos de datos personalizados que agrupan diferentes valores.
+---
+
+import { Aside, Card, CardGrid, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+
+## Estructuras en Go
+Tipos de datos personalizados 📦
+
+En Go, un **struct** es una estructura de datos que permite definir un tipo de datos personalizado compuesto por diferentes campos con nombres y tipos específicos. Los structs son la forma principal de agrupar datos relacionados en Go.
+
+<Aside type="tip">
+Los structs son similares a las clases en otros lenguajes, pero sin herencia. Son perfectos para modelar entidades del mundo real como personas, productos, vehículos, etc.
+</Aside>
+
+### Características clave
+
+<CardGrid>
+
+<Card title="Agrupación de datos" icon="seti:todo">
+Combina diferentes tipos de datos en una sola unidad
+</Card>
+
+<Card title="Campos nombrados" icon="seti:config">
+Cada campo tiene un nombre descriptivo y un tipo específico
+</Card>
+
+<Card title="Valores, no referencias" icon="approve-check">
+Los structs son tipos por valor (se copian al asignar)
+</Card>
+
+<Card title="Flexibles" icon="puzzle">
+Pueden contener cualquier tipo: básicos, slices, maps, otros structs
+</Card>
+
+</CardGrid>
+
+## Definición de estructuras
+
+La sintaxis para definir un struct es:
+
+```go
+type NombreStruct struct {
+    campo1 tipo1
+    campo2 tipo2
+    ...
+}
+```
+
+### Ejemplo básico
+
+```go
+package main
+
+import "fmt"
+
+// Definir struct Persona
+type Persona struct {
+    Nombre            string
+    Edad              int
+    CorreoElectronico string
+}
+
+func main() {
+    // Crear una instancia
+    var p Persona
+    fmt.Println(p) // { 0 } (valores cero)
+}
+```
+
+<Aside type="note">
+Por convención, los nombres de structs comienzan con **mayúscula** si quieres que sean exportables (accesibles desde otros paquetes). Los campos también siguen esta regla.
+</Aside>
+
+## Crear e inicializar structs
+
+<Tabs>
+<TabItem label="Asignación por campo">
+
+```go
+package main
+
+import "fmt"
+
+type Persona struct {
+    Nombre string
+    Edad   int
+    Email  string
+}
+
+func main() {
+    // Crear y asignar campo por campo
+    var p Persona
+    p.Nombre = "Juan"
+    p.Edad = 30
+    p.Email = "juan@example.com"
+    
+    fmt.Printf("%+v\n", p)
+}
+```
+
+</TabItem>
+<TabItem label="Literal por posición">
+
+```go
+package main
+
+import "fmt"
+
+type Persona struct {
+    Nombre string
+    Edad   int
+    Email  string
+}
+
+func main() {
+    // Inicializar con valores posicionales
+    p := Persona{"Ana", 25, "ana@example.com"}
+    
+    fmt.Printf("%+v\n", p)
+}
+```
+
+</TabItem>
+<TabItem label="Literal por nombre (recomendado)">
+
+```go
+package main
+
+import "fmt"
+
+type Persona struct {
+    Nombre string
+    Edad   int
+    Email  string
+}
+
+func main() {
+    // Inicializar especificando nombres (más claro)
+    p := Persona{
+        Nombre: "Luis",
+        Edad:   28,
+        Email:  "luis@example.com",
+    }
+    
+    fmt.Printf("%+v\n", p)
+}
+```
+
+</TabItem>
+<TabItem label="Inicialización parcial">
+
+```go
+package main
+
+import "fmt"
+
+type Persona struct {
+    Nombre string
+    Edad   int
+    Email  string
+}
+
+func main() {
+    // Solo algunos campos (resto son valor cero)
+    p := Persona{
+        Nombre: "María",
+        Edad:   32,
+        // Email tomará valor cero: ""
+    }
+    
+    fmt.Printf("%+v\n", p)
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Acceder y modificar campos
+
+Usa la notación de punto para acceder o modificar campos:
+
+```go
+package main
+
+import "fmt"
+
+type Producto struct {
+    Nombre string
+    Precio float64
+    Stock  int
+}
+
+func main() {
+    producto := Producto{
+        Nombre: "Laptop",
+        Precio: 999.99,
+        Stock:  10,
+    }
+    
+    // Acceder a campos
+    fmt.Println("Producto:", producto.Nombre)
+    fmt.Println("Precio: $", producto.Precio)
+    
+    // Modificar campos
+    producto.Stock = 8
+    producto.Precio = 899.99
+    
+    fmt.Printf("Actualizado: %+v\n", producto)
+}
+```
+
+## Structs anidados
+
+Los structs pueden contener otros structs:
+
+```go
+package main
+
+import "fmt"
+
+type Direccion struct {
+    Calle  string
+    Ciudad string
+    CP     string
+}
+
+type Persona struct {
+    Nombre    string
+    Edad      int
+    Direccion Direccion // Struct anidado
+}
+
+func main() {
+    persona := Persona{
+        Nombre: "Carlos",
+        Edad:   35,
+        Direccion: Direccion{
+            Calle:  "Av. Principal 123",
+            Ciudad: "México",
+            CP:     "01234",
+        },
+    }
+    
+    fmt.Printf("%+v\n", persona)
+    fmt.Println("Ciudad:", persona.Direccion.Ciudad)
+}
+```
+
+### Campos embebidos (composición)
+
+Go permite "embeber" structs sin darles un nombre:
+
+```go
+package main
+
+import "fmt"
+
+type Direccion struct {
+    Calle  string
+    Ciudad string
+}
+
+type Persona struct {
+    Nombre string
+    Edad   int
+    Direccion // Campo embebido (sin nombre)
+}
+
+func main() {
+    p := Persona{
+        Nombre: "Ana",
+        Edad:   28,
+        Direccion: Direccion{
+            Calle:  "Calle 5",
+            Ciudad: "Guadalajara",
+        },
+    }
+    
+    // Acceso directo a campos embebidos
+    fmt.Println("Ciudad:", p.Ciudad) // En lugar de p.Direccion.Ciudad
+}
+```
+
+<Aside type="tip">
+Los campos embebidos promueven la composición sobre herencia, un principio fundamental en Go.
+</Aside>
+
+## Structs anónimos
+
+Puedes crear structs sin definir un tipo nombrado:
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    // Struct anónimo
+    persona := struct {
+        Nombre string
+        Edad   int
+    }{
+        Nombre: "Pedro",
+        Edad:   40,
+    }
+    
+    fmt.Printf("%+v\n", persona)
+}
+```
+
+**Útil para:**
+- Datos temporales
+- Respuestas JSON
+- Testing
+
+## Punteros a structs
+
+Los punteros a structs son comunes para evitar copias y permitir modificaciones:
+
+```go
+package main
+
+import "fmt"
+
+type Persona struct {
+    Nombre string
+    Edad   int
+}
+
+func cumplirAnios(p *Persona) {
+    p.Edad++ // Go permite acceso directo sin desreferenciar
+}
+
+func main() {
+    persona := Persona{Nombre: "Laura", Edad: 25}
+    fmt.Println("Antes:", persona)
+    
+    cumplirAnios(&persona)
+    fmt.Println("Después:", persona)
+}
+```
+
+<Aside type="note">
+Go permite acceder a campos de un struct a través de un puntero sin desreferenciar explícitamente. `p.Edad` funciona tanto si `p` es un struct como si es un puntero a struct.
+</Aside>
+
+## Comparación de structs
+
+Los structs se pueden comparar con `==` si todos sus campos son comparables:
+
+```go
+package main
+
+import "fmt"
+
+type Punto struct {
+    X, Y int
+}
+
+func main() {
+    p1 := Punto{X: 1, Y: 2}
+    p2 := Punto{X: 1, Y: 2}
+    p3 := Punto{X: 2, Y: 3}
+    
+    fmt.Println("p1 == p2:", p1 == p2) // true
+    fmt.Println("p1 == p3:", p1 == p3) // false
+}
+```
+
+<Aside type="caution">
+Los structs que contienen slices, maps o funciones **no** son comparables con `==`.
+</Aside>
+
+## Ejemplo práctico: Sistema de biblioteca
+
+```go
+package main
+
+import "fmt"
+
+type Libro struct {
+    Titulo    string
+    Autor     string
+    Anio      int
+    Prestado  bool
+}
+
+type Biblioteca struct {
+    Nombre string
+    Libros []Libro
+}
+
+func (b *Biblioteca) AgregarLibro(libro Libro) {
+    b.Libros = append(b.Libros, libro)
+}
+
+func (b *Biblioteca) PrestarLibro(titulo string) bool {
+    for i := range b.Libros {
+        if b.Libros[i].Titulo == titulo && !b.Libros[i].Prestado {
+            b.Libros[i].Prestado = true
+            return true
+        }
+    }
+    return false
+}
+
+func (b *Biblioteca) LibrosDisponibles() []Libro {
+    var disponibles []Libro
+    for _, libro := range b.Libros {
+        if !libro.Prestado {
+            disponibles = append(disponibles, libro)
+        }
+    }
+    return disponibles
+}
+
+func main() {
+    biblioteca := Biblioteca{
+        Nombre: "Biblioteca Municipal",
+    }
+    
+    // Agregar libros
+    biblioteca.AgregarLibro(Libro{
+        Titulo: "Don Quijote",
+        Autor:  "Cervantes",
+        Anio:   1605,
+    })
+    biblioteca.AgregarLibro(Libro{
+        Titulo: "Cien Años de Soledad",
+        Autor:  "García Márquez",
+        Anio:   1967,
+    })
+    
+    // Prestar un libro
+    if biblioteca.PrestarLibro("Don Quijote") {
+        fmt.Println("Libro prestado exitosamente")
+    }
+    
+    // Ver libros disponibles
+    fmt.Println("\nLibros disponibles:")
+    for _, libro := range biblioteca.LibrosDisponibles() {
+        fmt.Printf("- %s (%s, %d)\n", libro.Titulo, libro.Autor, libro.Anio)
+    }
+}
+```
+
+## Tags en structs
+
+Los tags son metadatos que se pueden agregar a campos:
+
+```go
+package main
+
+import (
+    "encoding/json"
+    "fmt"
+)
+
+type Usuario struct {
+    Nombre   string `json:"nombre"`
+    Email    string `json:"email"`
+    Edad     int    `json:"edad,omitempty"`
+    Password string `json:"-"` // No se exporta a JSON
+}
+
+func main() {
+    user := Usuario{
+        Nombre:   "Ana",
+        Email:    "ana@example.com",
+        Edad:     0,
+        Password: "secreta123",
+    }
+    
+    // Convertir a JSON
+    jsonData, _ := json.Marshal(user)
+    fmt.Println(string(jsonData))
+    // {"nombre":"Ana","email":"ana@example.com"}
+}
+```
+
+## Mejores prácticas
+
+<Steps>
+
+1. **Usa nombres descriptivos**
+   Los campos deben indicar claramente qué representan
+
+2. **Prefiere inicialización por nombre**
+   Más claro y resistente a cambios en el orden de campos
+
+3. **Considera punteros para structs grandes**
+   Evita copias costosas al pasar a funciones
+
+4. **Usa composición en lugar de herencia**
+   Embebe structs para compartir funcionalidad
+
+5. **Documenta structs públicos**
+   Agrega comentarios para structs y campos exportados
+
+6. **Agrupa campos relacionados**
+   Organiza campos lógicamente dentro del struct
+
+</Steps>
+
+## Resumen
+
+Has aprendido sobre structs en Go:
+
+- ✅ Definir tipos personalizados con structs
+- ✅ Crear e inicializar structs de múltiples formas
+- ✅ Acceder y modificar campos
+- ✅ Trabajar con structs anidados y embebidos
+- ✅ Usar punteros a structs
+- ✅ Comparar structs
+- ✅ Aplicar tags para metadatos
+- ✅ Implementar ejemplos prácticos
+
+En la próxima lección, aprenderemos sobre **punteros y métodos**, que nos permiten agregar comportamiento a nuestros structs.

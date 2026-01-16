@@ -1,0 +1,159 @@
+---
+title: Devolver saludos para varias personas
+description: Usa maps en Go para manejar múltiples valores
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import { Code } from '@astrojs/starlight/components';
+
+## Devolver saludos para varias personas
+
+En los últimos cambios que harás en el código de tu módulo, agregarás soporte para obtener saludos para múltiples personas en una sola solicitud. En otras palabras, manejarás una entrada de múltiples valores y luego emparejarás esos valores de entrada con una salida de múltiples valores.
+
+:::caution[Compatibilidad hacia atrás]
+Cambiar el parámetro de la función `Hello` de un solo nombre a un conjunto de nombres cambiaría la firma de la función. Si ya hubieras publicado el módulo y los usuarios ya hubieran escrito código que llama a `Hello`, ese cambio **rompería sus programas**.
+
+**Solución**: Escribir una nueva función con un nombre diferente. Esto preservará la antigua función para mantener la compatibilidad hacia atrás.
+:::
+
+## Implementación
+
+<Steps>
+
+1. **Agrega la nueva función Hellos**
+
+   En `greetings/greetings.go`, agrega la nueva función `Hellos`:
+
+   <Code code={`package greetings
+
+    import (
+        "errors"
+        "fmt"
+        "math/rand"
+    )
+
+    // Hello devuelve un saludo para la persona especificada.
+    func Hello(name string) (string, error) {
+        // Si no se proporcionó ningún nombre, devuelve un error con un mensaje.
+        if name == "" {
+            return name, errors.New("nombre vacío")
+        }
+        // Crea un mensaje utilizando un formato aleatorio.
+        message := fmt.Sprintf(randomFormat(), name)
+        return message, nil
+    }
+
+    // Hellos devuelve un mapa que asocia cada una de las personas nombradas
+    // con un mensaje de saludo.
+    func Hellos(names []string) (map[string]string, error) {
+        // Un mapa para asociar nombres con mensajes.
+        messages := make(map[string]string)
+        // Recorre el slice de nombres recibido, llamando
+        // a la función Hello para obtener un mensaje para cada nombre.
+        for _, name := range names {
+            message, err := Hello(name)
+            if err != nil {
+                return nil, err
+            }
+            // En el mapa, asocia el mensaje recuperado con
+            // el nombre.
+            messages[name] = message
+        }
+        return messages, nil
+    }
+
+    // randomFormat devuelve uno de varios formatos de mensajes de saludo.
+    // El mensaje devuelto se selecciona de forma aleatoria.
+    func randomFormat() string {
+        // Un slice de formatos de mensajes.
+        formats := []string{
+            "¡Hola, %v! ¡Bienvenido!",
+            "¡Qué bueno verte, %v!",
+            "¡Saludos, %v! ¡Encantado de conocerte!",
+        }
+
+        // Devuelve un formato de mensaje seleccionado aleatoriamente.
+        return formats[rand.Intn(len(formats))]
+    }`} lang="go" title="greetings/greetings.go" />
+
+   :::note[Características de la función Hellos]
+   - **Parámetro**: Recibe un slice de nombres (`[]string`) en lugar de un solo nombre
+   - **Retorno**: Devuelve un `map[string]string` para asociar nombres con mensajes
+   - **Reutilización**: Llama a la función `Hello` existente, reduciendo duplicación
+   - **Inicialización de map**: Usa `make(map[key-type]value-type)` para crear el mapa
+   :::
+
+   :::tip[Range en Go]
+   En el bucle `for`, `range` devuelve dos valores:
+   - El **índice** del elemento actual
+   - Una **copia** del valor del elemento
+   
+   Usamos el identificador en blanco `_` para ignorar el índice cuando no lo necesitamos.
+   :::
+
+2. **Actualiza el código llamador**
+
+   En `hello/hello.go`, actualiza el código para usar la nueva función:
+
+   <Code code={`package main
+
+    import (
+        "fmt"
+        "log"
+
+        "example.com/greetings"
+    )
+
+    func main() {
+        // Establece las propiedades del Logger predefinido, incluyendo
+        // el prefijo de las entradas de registro y una bandera para desactivar
+        // la impresión del tiempo, el archivo fuente y el número de línea.
+        log.SetPrefix("greetings: ")
+        log.SetFlags(0)
+
+        // Un slice de nombres.
+        names := []string{"Gladys", "Samantha", "Darrin"}
+
+        // Solicita mensajes de saludo para los nombres.
+        messages, err := greetings.Hellos(names)
+        if err != nil {
+            log.Fatal(err)
+        }
+        // Si no se devolvió ningún error, imprime el mapa de
+        // mensajes devuelto en la consola.
+        fmt.Println(messages)
+    }`} lang="go" title="hello/hello.go" />
+
+   :::note[Cambios realizados]
+   - Se crea la variable `names` como un slice que contiene tres nombres
+   - Se pasa la variable `names` como argumento a la función `Hellos`
+   - Se imprime el mapa completo de nombres y mensajes
+   :::
+
+3. **Prueba el código**
+
+   En la línea de comandos, ve al directorio `hello` y ejecuta:
+
+   ```bash
+   go run .
+   ```
+
+   **Salida esperada** (los mensajes variarán por la aleatoriedad):
+   ```
+   map[Darrin:¡Saludos, Darrin! ¡Encantado de conocerte! Gladys:¡Hola, Gladys! ¡Bienvenido! Samantha:¡Qué bueno verte, Samantha!]
+   ```
+
+</Steps>
+
+## Conceptos aprendidos
+
+:::note[Resumen]
+- ✅ Uso de **maps** para representar pares clave/valor
+- ✅ Preservación de **compatibilidad hacia atrás** con nuevas funciones
+- ✅ Iteración sobre slices con `for range`
+- ✅ Uso del **identificador en blanco** `_` para ignorar valores
+:::
+
+:::tip[Próximo paso]
+A continuación, utilizarás las características integradas de Go para crear una prueba unitaria para tu código.
+:::

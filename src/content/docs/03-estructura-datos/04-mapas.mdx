@@ -1,0 +1,716 @@
+---
+title: "Mapas (Maps)"
+description: Aprende sobre mapas en Go, estructuras clave-valor para almacenar datos asociados.
+---
+
+import { Aside, Card, CardGrid, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+
+## Mapas en Go
+Estructuras clave-valor eficientes 🗺️
+
+En Go, los mapas son una estructura de datos que permiten almacenar y recuperar pares **clave-valor** de manera eficiente. Los mapas proporcionan búsquedas rápidas y son ideales cuando necesitas asociar datos entre sí.
+
+<Aside type="tip">
+Los mapas en Go son similares a diccionarios en Python, objetos en JavaScript, o HashMaps en Java. Son una de las estructuras de datos más utilizadas para búsquedas eficientes.
+</Aside>
+
+### Características clave
+
+<CardGrid>
+
+<Card title="Pares clave-valor" icon="puzzle">
+Cada elemento tiene una clave única y un valor asociado
+</Card>
+
+<Card title="Búsqueda rápida" icon="rocket">
+Acceso a valores en tiempo constante O(1)
+</Card>
+
+<Card title="Dinámico" icon="seti:config">
+Tamaño crece automáticamente al agregar elementos
+</Card>
+
+<Card title="Sin orden" icon="random">
+Los elementos no mantienen un orden específico
+</Card>
+
+</CardGrid>
+
+## Sintaxis básica
+
+Los mapas se declaran con la siguiente sintaxis:
+
+```go
+map[tipoClave]tipoValor
+```
+
+Donde:
+- `tipoClave`: Tipo de dato para las claves (debe ser comparable)
+- `tipoValor`: Tipo de dato para los valores (puede ser cualquier tipo)
+
+### Tipos de claves permitidos
+
+<Aside type="note">
+Las claves en un mapa deben ser de un tipo **comparable**. Tipos permitidos:
+
+✅ Strings, números, booleanos, punteros, canales, interfaces, structs, arrays
+
+❌ Slices, mapas, funciones (no son comparables)
+</Aside>
+
+## Declaración e inicialización
+
+<Tabs>
+<TabItem label="Inicialización con valores">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    // Declaración e inicialización con valores
+    colores := map[string]string{
+        "rojo":     "#FF0000",
+        "verde":    "#00FF00",
+        "azul":     "#0000FF",
+        "amarillo": "#FFFF00",
+    }
+    
+    fmt.Println(colores)
+}
+```
+
+</TabItem>
+<TabItem label="Con make()">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    // Crear mapa vacío con make
+    edades := make(map[string]int)
+    
+    // Agregar elementos
+    edades["Ana"] = 25
+    edades["Luis"] = 30
+    edades["María"] = 28
+    
+    fmt.Println(edades)
+}
+```
+
+</TabItem>
+<TabItem label="Declaración vacía">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    // Declaración sin inicializar (nil map)
+    var capitales map[string]string
+    
+    fmt.Println(capitales)        // map[]
+    fmt.Println(capitales == nil) // true
+    
+    // IMPORTANTE: No puedes agregar a un nil map
+    // capitales["México"] = "CDMX" // ❌ panic!
+    
+    // Primero debes inicializarlo
+    capitales = make(map[string]string)
+    capitales["México"] = "CDMX" // ✅ Ahora sí funciona
+    
+    fmt.Println(capitales)
+}
+```
+
+</TabItem>
+</Tabs>
+
+<Aside type="caution">
+Un mapa declarado pero no inicializado es `nil`. **No puedes agregar elementos a un nil map**. Usa `make()` para inicializarlo primero.
+</Aside>
+
+## Operaciones básicas
+
+### Agregar o actualizar elementos
+
+```go
+mapa[clave] = valor
+```
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    precios := make(map[string]float64)
+    
+    // Agregar elementos
+    precios["manzana"] = 1.50
+    precios["banana"] = 0.75
+    precios["naranja"] = 1.25
+    
+    fmt.Println(precios)
+    
+    // Actualizar un elemento
+    precios["manzana"] = 1.75
+    fmt.Println("Después de actualizar:", precios)
+}
+```
+
+### Acceder a elementos
+
+```go
+valor := mapa[clave]
+```
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    colores := map[string]string{
+        "rojo":  "#FF0000",
+        "verde": "#00FF00",
+        "azul":  "#0000FF",
+    }
+    
+    // Acceder a un valor
+    codigoRojo := colores["rojo"]
+    fmt.Println("Código del rojo:", codigoRojo)
+    
+    // Acceder a clave que no existe
+    codigoNegro := colores["negro"]
+    fmt.Println("Código del negro:", codigoNegro) // "" (valor cero)
+}
+```
+
+<Aside type="note">
+Si accedes a una clave que no existe, obtienes el **valor cero** del tipo de valor del mapa (0 para números, "" para strings, false para bool, etc.).
+</Aside>
+
+### Verificar si una clave existe
+
+Usa la sintaxis de dos valores para verificar si una clave existe:
+
+```go
+valor, existe := mapa[clave]
+```
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    colores := map[string]string{
+        "rojo":  "#FF0000",
+        "verde": "#00FF00",
+        "azul":  "#0000FF",
+    }
+    
+    // Verificar si existe la clave
+    valor, existe := colores["rojo"]
+    if existe {
+        fmt.Println("Rojo existe. Código:", valor)
+    } else {
+        fmt.Println("Rojo no existe")
+    }
+    
+    // Verificar clave que no existe
+    valor, existe = colores["negro"]
+    if existe {
+        fmt.Println("Negro existe. Código:", valor)
+    } else {
+        fmt.Println("Negro no existe en el mapa")
+    }
+}
+```
+
+### Patrón idiomático de verificación
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    edades := map[string]int{
+        "Ana":   25,
+        "Luis":  30,
+        "María": 28,
+    }
+    
+    // Patrón común: verificar y usar en una línea
+    if edad, existe := edades["Ana"]; existe {
+        fmt.Printf("Ana tiene %d años\n", edad)
+    } else {
+        fmt.Println("Ana no está en el mapa")
+    }
+}
+```
+
+### Eliminar elementos
+
+Usa la función `delete()` para eliminar un par clave-valor:
+
+```go
+delete(mapa, clave)
+```
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    paises := map[string]string{
+        "MX": "México",
+        "US": "Estados Unidos",
+        "CA": "Canadá",
+        "BR": "Brasil",
+    }
+    
+    fmt.Println("Original:", paises)
+    
+    // Eliminar un elemento
+    delete(paises, "BR")
+    fmt.Println("Sin Brasil:", paises)
+    
+    // Eliminar clave que no existe (no hace nada, no da error)
+    delete(paises, "AR")
+    fmt.Println("Después de delete inexistente:", paises)
+}
+```
+
+<Aside type="tip">
+`delete()` no devuelve nada y es seguro llamarlo con una clave que no existe (simplemente no hace nada).
+</Aside>
+
+## Iterando mapas
+
+Usa `range` para iterar sobre los pares clave-valor de un mapa:
+
+<Tabs>
+<TabItem label="Clave y valor">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    capitales := map[string]string{
+        "México":    "Ciudad de México",
+        "España":    "Madrid",
+        "Francia":   "París",
+        "Italia":    "Roma",
+        "Alemania":  "Berlín",
+    }
+    
+    fmt.Println("Capitales:")
+    for pais, capital := range capitales {
+        fmt.Printf("  %s: %s\n", pais, capital)
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Solo claves">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    colores := map[string]string{
+        "rojo":  "#FF0000",
+        "verde": "#00FF00",
+        "azul":  "#0000FF",
+    }
+    
+    fmt.Println("Colores disponibles:")
+    for color := range colores {
+        fmt.Println("  -", color)
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Solo valores">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    edades := map[string]int{
+        "Ana":   25,
+        "Luis":  30,
+        "María": 28,
+    }
+    
+    fmt.Println("Edades:")
+    for _, edad := range edades {
+        fmt.Println("  -", edad)
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+<Aside type="caution">
+**Importante**: El orden de iteración en un mapa es **aleatorio**. Go no garantiza ningún orden específico. Si necesitas un orden, debes ordenar las claves primero.
+</Aside>
+
+### Iterar en orden alfabético
+
+```go
+package main
+
+import (
+    "fmt"
+    "sort"
+)
+
+func main() {
+    frutas := map[string]float64{
+        "manzana": 1.50,
+        "banana":  0.75,
+        "naranja": 1.25,
+        "pera":    1.00,
+    }
+    
+    // Obtener claves
+    claves := make([]string, 0, len(frutas))
+    for clave := range frutas {
+        claves = append(claves, clave)
+    }
+    
+    // Ordenar claves
+    sort.Strings(claves)
+    
+    // Iterar en orden
+    fmt.Println("Precios (ordenado):")
+    for _, clave := range claves {
+        fmt.Printf("  %s: $%.2f\n", clave, frutas[clave])
+    }
+}
+```
+
+## Longitud de un mapa
+
+Usa `len()` para obtener el número de elementos en un mapa:
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    estudiantes := map[string]int{
+        "Ana":    20,
+        "Luis":   22,
+        "María":  21,
+        "Carlos": 23,
+    }
+    
+    fmt.Printf("Número de estudiantes: %d\n", len(estudiantes))
+    
+    // Agregar más estudiantes
+    estudiantes["Pedro"] = 20
+    estudiantes["Laura"] = 22
+    
+    fmt.Printf("Ahora hay %d estudiantes\n", len(estudiantes))
+}
+```
+
+## Mapas con diferentes tipos de valor
+
+Los mapas pueden almacenar cualquier tipo de valor, incluyendo structs, slices, y otros mapas:
+
+### Mapa de slices
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    // Mapa donde cada valor es un slice de strings
+    categorias := map[string][]string{
+        "frutas":   {"manzana", "banana", "naranja"},
+        "verduras": {"zanahoria", "lechuga", "tomate"},
+        "lácteos":  {"leche", "queso", "yogurt"},
+    }
+    
+    fmt.Println("Categorías de alimentos:")
+    for categoria, items := range categorias {
+        fmt.Printf("\n%s:\n", categoria)
+        for _, item := range items {
+            fmt.Printf("  - %s\n", item)
+        }
+    }
+}
+```
+
+### Mapa de mapas
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    // Mapa de mapas para información de contactos
+    contactos := map[string]map[string]string{
+        "Ana": {
+            "email":    "ana@example.com",
+            "telefono": "555-1234",
+        },
+        "Luis": {
+            "email":    "luis@example.com",
+            "telefono": "555-5678",
+        },
+    }
+    
+    // Acceder a información anidada
+    emailAna := contactos["Ana"]["email"]
+    fmt.Println("Email de Ana:", emailAna)
+    
+    // Agregar nuevo contacto
+    contactos["María"] = map[string]string{
+        "email":    "maria@example.com",
+        "telefono": "555-9012",
+    }
+    
+    fmt.Println("\nTodos los contactos:")
+    for nombre, info := range contactos {
+        fmt.Printf("%s: %s, %s\n", nombre, info["email"], info["telefono"])
+    }
+}
+```
+
+## Ejemplos prácticos
+
+### 1. Contador de frecuencias
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    palabras := []string{
+        "go", "python", "java", "go",
+        "javascript", "go", "python", "go",
+    }
+    
+    // Contar frecuencia de cada palabra
+    frecuencias := make(map[string]int)
+    for _, palabra := range palabras {
+        frecuencias[palabra]++
+    }
+    
+    fmt.Println("Frecuencia de palabras:")
+    for palabra, count := range frecuencias {
+        fmt.Printf("  %s: %d veces\n", palabra, count)
+    }
+}
+```
+
+### 2. Agrupar por categoría
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    estudiantes := []struct {
+        nombre string
+        grado  string
+    }{
+        {"Ana", "A"},
+        {"Luis", "B"},
+        {"María", "A"},
+        {"Carlos", "C"},
+        {"Laura", "B"},
+        {"Pedro", "A"},
+    }
+    
+    // Agrupar estudiantes por grado
+    porGrado := make(map[string][]string)
+    for _, est := range estudiantes {
+        porGrado[est.grado] = append(porGrado[est.grado], est.nombre)
+    }
+    
+    fmt.Println("Estudiantes por grado:")
+    for grado, nombres := range porGrado {
+        fmt.Printf("  Grado %s: %v\n", grado, nombres)
+    }
+}
+```
+
+### 3. Cache simple
+
+```go
+package main
+
+import "fmt"
+
+// Cache simple usando un mapa
+type Cache struct {
+    datos map[string]string
+}
+
+func NuevoCache() *Cache {
+    return &Cache{
+        datos: make(map[string]string),
+    }
+}
+
+func (c *Cache) Guardar(clave, valor string) {
+    c.datos[clave] = valor
+}
+
+func (c *Cache) Obtener(clave string) (string, bool) {
+    valor, existe := c.datos[clave]
+    return valor, existe
+}
+
+func (c *Cache) Eliminar(clave string) {
+    delete(c.datos, clave)
+}
+
+func main() {
+    cache := NuevoCache()
+    
+    // Guardar datos
+    cache.Guardar("user:1", "Ana")
+    cache.Guardar("user:2", "Luis")
+    
+    // Obtener datos
+    if valor, existe := cache.Obtener("user:1"); existe {
+        fmt.Println("Usuario encontrado:", valor)
+    }
+    
+    // Eliminar
+    cache.Eliminar("user:2")
+    
+    if _, existe := cache.Obtener("user:2"); !existe {
+        fmt.Println("Usuario 2 eliminado del cache")
+    }
+}
+```
+
+### 4. Diccionario de traducción
+
+```go
+package main
+
+import (
+    "fmt"
+    "strings"
+)
+
+func main() {
+    // Diccionario español-inglés
+    diccionario := map[string]string{
+        "hola":    "hello",
+        "adiós":   "goodbye",
+        "casa":    "house",
+        "perro":   "dog",
+        "gato":    "cat",
+        "libro":   "book",
+        "agua":    "water",
+        "comida":  "food",
+    }
+    
+    // Función de traducción
+    traducir := func(palabra string) string {
+        palabra = strings.ToLower(palabra)
+        if traduccion, existe := diccionario[palabra]; existe {
+            return traduccion
+        }
+        return "[no encontrado]"
+    }
+    
+    // Traducir frases
+    frase := []string{"hola", "gato", "agua"}
+    
+    fmt.Println("Traducción:")
+    for _, palabra := range frase {
+        fmt.Printf("  %s -> %s\n", palabra, traducir(palabra))
+    }
+}
+```
+
+## Mejores prácticas
+
+<Steps>
+
+1. **Inicializa con make() si empiezas vacío**
+   Evita nil maps que causan panics
+
+2. **Verifica existencia antes de usar valores**
+   Usa el patrón `valor, existe := mapa[clave]`
+
+3. **No confíes en el orden de iteración**
+   El orden es aleatorio y puede cambiar entre ejecuciones
+
+4. **Usa tipos de clave apropiados**
+   Prefiere strings o números enteros para claves simples
+
+5. **Considera capacidad inicial con make()**
+   `make(map[K]V, capacidad)` puede mejorar rendimiento si conoces el tamaño
+
+6. **Protege mapas en concurrencia**
+   Los mapas no son seguros para uso concurrente sin sincronización
+
+</Steps>
+
+## Cuándo usar mapas
+
+<CardGrid>
+
+<Card title="✅ Úsalos cuando" icon="approve-check">
+- Necesites búsquedas rápidas por clave
+- Quieras asociar datos relacionados
+- El orden no importe
+- Las claves sean únicas
+</Card>
+
+<Card title="❌ No los uses cuando" icon="error">
+- Necesites mantener un orden específico
+- Requieras acceso concurrente sin locks
+- Las claves no sean comparables
+- Necesites un conjunto ordenado
+</Card>
+
+</CardGrid>
+
+## Resumen
+
+Has aprendido sobre mapas en Go:
+
+- ✅ Declarar e inicializar mapas con diferentes sintaxis
+- ✅ Agregar, actualizar y eliminar elementos
+- ✅ Verificar si una clave existe
+- ✅ Iterar sobre mapas con `range`
+- ✅ Trabajar con diferentes tipos de valores
+- ✅ Crear mapas anidados y complejos
+- ✅ Aplicar mapas en casos prácticos (contadores, cache, diccionarios)
+- ✅ Seguir mejores prácticas
+
+Los mapas son una herramienta esencial en Go para asociar datos y realizar búsquedas eficientes. En la próxima lección, aprenderemos sobre **structs**, que nos permiten crear tipos de datos personalizados.

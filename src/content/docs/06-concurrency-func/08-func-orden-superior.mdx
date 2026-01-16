@@ -1,0 +1,167 @@
+---
+title: "Funciones de orden superior"
+description: Aprende a crear funciones que aceptan y devuelven otras funciones en Go.
+---
+
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+## Funciones de orden superior
+
+En Go, una **función de orden superior** es una función que:
+- Acepta otra función como argumento, y/o
+- Devuelve una función como resultado
+
+<Aside type="note">
+Esto permite una programación más modular y flexible, ya que las funciones de orden superior pueden utilizarse para crear funciones personalizadas en tiempo de ejecución.
+</Aside>
+
+### Patrones comunes
+
+<CardGrid>
+
+<Card title="Map" icon="list-format">
+Aplica una función a cada elemento de una colección
+</Card>
+
+<Card title="Filter" icon="seti:search">
+Filtra elementos según una condición
+</Card>
+
+<Card title="Reduce" icon="puzzle">
+Reduce una colección a un solo valor
+</Card>
+
+</CardGrid>
+
+---
+
+## Ejemplo: Función que acepta función
+
+```go
+func double(f func(int) int, x int) int {
+    return f(x * 2)
+}
+```
+
+Esta función:
+1. Toma una función `f` y un entero `x` como argumentos
+2. Multiplica `x` por 2
+3. Aplica la función `f` al resultado
+4. Devuelve el resultado final
+
+### Uso
+
+```go
+func addOne(x int) int {
+    return x + 1
+}
+
+result := double(addOne, 3) // Devuelve 7, ya que addOne(6) = 7
+```
+
+<Aside type="tip">
+La función `addOne` se utiliza como argumento para `double()`, que aplica `addOne` al entero 6 (3 × 2) y devuelve 7.
+</Aside>
+
+---
+
+## Ejemplo: Función que devuelve función
+
+```go
+func multiplicador(factor int) func(int) int {
+    return func(n int) int {
+        return n * factor
+    }
+}
+```
+
+### Uso
+
+```go
+porDos := multiplicador(2)
+porTres := multiplicador(3)
+
+fmt.Println(porDos(5))   // Output: 10
+fmt.Println(porTres(5))  // Output: 15
+```
+
+<CardGrid>
+
+<Card title="Fábricas de funciones" icon="rocket">
+Crea funciones personalizadas con configuración específica
+</Card>
+
+<Card title="Configuración diferida" icon="seti:clock">
+Captura valores para usar después
+</Card>
+
+</CardGrid>
+
+---
+
+## Implementando Map
+
+Aunque Go no tiene `map` incorporado para slices, podemos implementarlo:
+
+```go
+func mapInts(nums []int, f func(int) int) []int {
+    resultado := make([]int, len(nums))
+    for i, n := range nums {
+        resultado[i] = f(n)
+    }
+    return resultado
+}
+
+func main() {
+    numeros := []int{1, 2, 3, 4, 5}
+    
+    dobles := mapInts(numeros, func(n int) int {
+        return n * 2
+    })
+    
+    fmt.Println(dobles) // Output: [2 4 6 8 10]
+}
+```
+
+---
+
+## Implementando Filter
+
+```go
+func filterInts(nums []int, f func(int) bool) []int {
+    var resultado []int
+    for _, n := range nums {
+        if f(n) {
+            resultado = append(resultado, n)
+        }
+    }
+    return resultado
+}
+
+func main() {
+    numeros := []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
+    
+    pares := filterInts(numeros, func(n int) int {
+        return n%2 == 0
+    })
+    
+    fmt.Println(pares) // Output: [2 4 6 8 10]
+}
+```
+
+---
+
+## Resumen
+
+Las funciones de orden superior son una característica poderosa de Go que permiten:
+
+| Beneficio | Descripción |
+|-----------|-------------|
+| **Modularidad** | Separar la lógica de la iteración de la operación |
+| **Reutilización** | La misma función puede usarse con diferentes operaciones |
+| **Expresividad** | Código más declarativo y legible |
+| **Flexibilidad** | Crear funciones personalizadas en tiempo de ejecución |
+
+---
+
+**¡Continuemos con los closures!** 🚀

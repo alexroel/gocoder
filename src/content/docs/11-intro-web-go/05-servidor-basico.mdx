@@ -1,0 +1,297 @@
+---
+title: Crear un servidor web básico
+description: Aprende a crear un servidor web básico en Go utilizando el paquete net/http.
+---
+
+Perfecto 👍
+Vamos a construir **tu primer servidor HTTP en Go paso a paso**, usando **solo `net/http`**, explicando **cada línea** y **qué está pasando realmente**.
+Esto queda ideal como **guía base para tu curso / documentación**.
+
+---
+
+# 🐹 Mi primer servidor HTTP en Go (con `net/http`)
+
+![Image](https://miro.medium.com/v2/resize%3Afit%3A1400/1%2Au0NYiEERCAZrXLQkd2dEgw.png)
+
+![Image](https://baoqger.github.io/images/golang-http1-1-client-flow.png)
+
+![Image](https://www.practical-go-lessons.com/img/client_server.4b85f4ad.png)
+
+---
+
+## 📁 1️⃣ Crear el proyecto
+
+Primero creamos el directorio del proyecto:
+
+```bash
+mkdir gopost-api
+cd gopost-api
+```
+
+👉 Aquí vivirá todo nuestro código del servidor.
+
+---
+
+## 📦 2️⃣ Inicializar el módulo Go
+
+```bash
+go mod init github.com/alexroel/gopost-api
+```
+
+Esto hace varias cosas importantes:
+
+* Inicializa un **módulo Go**
+* Crea el archivo `go.mod`
+* Define el nombre del proyecto
+* Permite manejar dependencias (aunque aún no usamos ninguna)
+
+📌 **Aunque no usemos librerías externas**, esto es **buena práctica profesional**.
+
+---
+
+## 🚀 3️⃣ Servidor HTTP más básico posible
+
+Este es el **mínimo servidor funcional** en Go:
+
+```go
+package main
+
+import (
+    "fmt"
+    "net/http"
+)
+
+func main() {
+    fmt.Println("Servidor iniciando en http://localhost:8080")
+    http.ListenAndServe(":8080", nil)
+}
+```
+
+---
+
+### 🔍 Explicación línea por línea
+
+#### `package main`
+
+* Indica que este archivo genera un **programa ejecutable**
+* Todo servidor Go empieza así
+
+---
+
+#### `import (...)`
+
+```go
+import (
+    "fmt"
+    "net/http"
+)
+```
+
+* `fmt` → imprimir mensajes en consola
+* `net/http` → crear el servidor HTTP
+
+---
+
+#### `func main()`
+
+```go
+func main() {
+```
+
+* Punto de entrada del programa
+* Aquí arranca el servidor
+
+---
+
+#### Mensaje en consola
+
+```go
+fmt.Println("Servidor iniciando en http://localhost:8080")
+```
+
+* Solo informa que el servidor está levantando
+* No tiene relación directa con HTTP
+
+---
+
+#### Arrancar el servidor
+
+```go
+http.ListenAndServe(":8080", nil)
+```
+
+👉 Esta línea es **la clave**.
+
+Qué hace:
+
+* Abre el puerto `8080`
+* Escucha peticiones HTTP
+* Usa el **router por defecto** (`nil` = `DefaultServeMux`)
+* Bloquea el programa (el servidor queda activo)
+
+📌 **Pero ojo**:
+Este servidor **NO responde nada**, porque **no hay handlers registrados**.
+
+Si entras al navegador → obtendrás **404 Not Found**.
+
+---
+
+## 🧠 Conclusión de este primer ejemplo
+
+✔️ El servidor ya existe
+✔️ Ya escucha peticiones HTTP
+❌ No sabe cómo responder todavía
+
+👉 Para responder, necesitamos **handlers**
+
+---
+
+## 🧩 4️⃣ Agregando un Handler (servidor útil)
+
+Ahora vamos al **segundo ejemplo**, donde el servidor **sí responde**.
+
+---
+
+## 🧪 Servidor con handler básico
+
+```go
+import (
+    "fmt"
+    "net/http"
+)
+
+// Handler que responde a todas las peticiones
+func hola(w http.ResponseWriter, r *http.Request) {
+    fmt.Fprintf(w, "¡Hola desde Go!")
+}
+
+func main() {
+    // Registrar el handler para todas las rutas
+    http.HandleFunc("/", hola)
+
+    fmt.Println("Servidor iniciando en http://localhost:8080")
+    http.ListenAndServe(":8080", nil)
+}
+```
+
+---
+
+## 🔍 Explicación paso a paso
+
+---
+
+### 🧠 ¿Qué es un Handler?
+
+Un **handler** es una función que:
+
+* Recibe una petición HTTP
+* Devuelve una respuesta HTTP
+
+Firma obligatoria:
+
+```go
+func(w http.ResponseWriter, r *http.Request)
+```
+
+---
+
+### 📌 El handler `hola`
+
+```go
+func hola(w http.ResponseWriter, r *http.Request) {
+    fmt.Fprintf(w, "¡Hola desde Go!")
+}
+```
+
+#### Parámetros:
+
+* `w http.ResponseWriter`
+  👉 Sirve para **escribir la respuesta**
+* `r *http.Request`
+  👉 Contiene **toda la información de la request**
+
+---
+
+### ✍️ Escribiendo la respuesta
+
+```go
+fmt.Fprintf(w, "¡Hola desde Go!")
+```
+
+* Escribe texto en la respuesta HTTP
+* El cliente (navegador, curl, Postman) recibe ese texto
+
+---
+
+## 🧭 Registrando la ruta
+
+```go
+http.HandleFunc("/", hola)
+```
+
+Esto significa:
+
+* Ruta: `/`
+* Handler: `hola`
+* Todas las peticiones a `/` ejecutan `hola`
+
+📌 Como `/` es la raíz:
+
+* `/`
+* `/test`
+* `/cualquier-cosa`
+
+👉 **Todas entran aquí**
+
+---
+
+## 🚦 Arrancando el servidor (otra vez)
+
+```go
+http.ListenAndServe(":8080", nil)
+```
+
+Ahora sí:
+
+* El servidor escucha
+* Tiene una ruta
+* Tiene una respuesta
+
+---
+
+## 🌍 Probando el servidor
+
+Abre el navegador y entra a:
+
+```
+http://localhost:8080
+```
+
+Resultado:
+
+```
+¡Hola desde Go!
+```
+
+🎉 **Tu primer servidor HTTP en Go funcionando**
+
+---
+
+## 🧠 Qué aprendiste hasta aquí
+
+✔️ Crear un proyecto Go
+✔️ Inicializar un módulo
+✔️ Levantar un servidor HTTP
+✔️ Qué es un handler
+✔️ Cómo responder una petición
+✔️ Cómo funciona `net/http` a nivel básico
+
+---
+
+## ⚠️ Detalles importantes (muy clave)
+
+* `ListenAndServe` bloquea el programa
+* `nil` usa el router por defecto
+* Los handlers son funciones normales
+* Todo backend Go empieza aquí
+

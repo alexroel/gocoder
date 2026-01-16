@@ -1,0 +1,219 @@
+---
+title: Conversiones de tipos
+description: Aprende a convertir entre diferentes tipos de datos en Go de forma segura.
+---
+
+import { Aside, TabItem, Tabs } from '@astrojs/starlight/components';
+
+En Go, la conversión de tipos debe llevarse a cabo **explícitamente**. A diferencia de otros lenguajes, Go no realiza conversiones automáticas para evitar errores sutiles.
+
+<Aside type="caution" title="Importante">
+Go requiere que las conversiones de tipos sean explícitas para evitar pérdida de datos inesperada y hacer el código más claro y seguro.
+</Aside>
+
+## Conversión básica entre tipos numéricos
+
+Go ofrece una sintaxis nativa para convertir entre tipos usando el nombre del tipo como función:
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	var integer16 int16 = 50
+	var integer32 int32 = 100
+	
+	// Conversión explícita necesaria
+	resultado := int32(integer16) + integer32
+	fmt.Println(resultado) // 150
+}
+```
+
+**Salida:**
+```
+150
+```
+
+### Conversiones entre tipos numéricos
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	var entero int = 42
+	var flotante float64 = 3.14
+	
+	// Int a Float
+	flotanteDesdeInt := float64(entero)
+	fmt.Println(flotanteDesdeInt) // 42.0
+	
+	// Float a Int (pierde los decimales)
+	enteroDesdeFloat := int(flotante)
+	fmt.Println(enteroDesdeFloat) // 3
+}
+```
+
+**Salida:**
+```
+42
+3
+```
+
+<Aside type="caution">
+Al convertir de `float` a `int`, se pierden los decimales (truncamiento, no redondeo). `3.99` se convierte en `3`, no en `4`.
+</Aside>
+
+## El paquete strconv
+
+Para conversiones entre números y cadenas, Go proporciona el paquete `strconv`:
+
+### Funciones principales
+
+| Función | Descripción |
+|---------|-------------|
+| `strconv.Atoi(s)` | String a Int |
+| `strconv.Itoa(i)` | Int a String |
+| `strconv.ParseFloat(s, bitSize)` | String a Float |
+| `strconv.FormatFloat(f, fmt, prec, bitSize)` | Float a String |
+| `strconv.ParseBool(s)` | String a Bool |
+| `strconv.FormatBool(b)` | Bool a String |
+
+### Ejemplo de strconv
+
+<Tabs>
+  <TabItem label="String a Int">
+    ```go title="main.go"
+    package main
+
+    import (
+        "fmt"
+        "strconv"
+    )
+
+    func main() {
+        s := "100"
+        i, err := strconv.Atoi(s)
+        
+        if err != nil {
+            fmt.Println("Error:", err)
+            return
+        }
+        
+        fmt.Println(i + i) // 200
+    }
+    ```
+    
+    **Salida:**
+    ```
+    200
+    ```
+  </TabItem>
+  
+  <TabItem label="Int a String">
+    ```go title="main.go"
+    package main
+
+    import (
+        "fmt"
+        "strconv"
+    )
+
+    func main() {
+        n := 42
+        s := strconv.Itoa(n)
+        
+        fmt.Println(s + s) // "4242" (concatenación)
+    }
+    ```
+    
+    **Salida:**
+    ```
+    4242
+    ```
+  </TabItem>
+  
+  <TabItem label="String a Float">
+    ```go title="main.go"
+    package main
+
+    import (
+        "fmt"
+        "strconv"
+    )
+
+    func main() {
+        s := "3.14159"
+        f, err := strconv.ParseFloat(s, 64)
+        
+        if err != nil {
+            fmt.Println("Error:", err)
+            return
+        }
+        
+        fmt.Printf("%.2f\n", f) // 3.14
+    }
+    ```
+    
+    **Salida:**
+    ```
+    3.14
+    ```
+  </TabItem>
+</Tabs>
+
+## Manejo de errores en conversiones
+
+<Aside type="tip" title="Buena práctica">
+Las funciones del paquete `strconv` retornan un error como segundo valor. Siempre verifica este error para manejar entradas inválidas correctamente.
+</Aside>
+
+```go title="main.go"
+package main
+
+import (
+	"fmt"
+	"strconv"
+)
+
+func main() {
+	// Conversión exitosa
+	s1 := "123"
+	i1, err1 := strconv.Atoi(s1)
+	if err1 == nil {
+		fmt.Println("Éxito:", i1)
+	}
+	
+	// Conversión fallida
+	s2 := "abc"
+	i2, err2 := strconv.Atoi(s2)
+	if err2 != nil {
+		fmt.Println("Error:", err2)
+	} else {
+		fmt.Println("Valor:", i2)
+	}
+}
+```
+
+**Salida:**
+```
+Éxito: 123
+Error: strconv.Atoi: parsing "abc": invalid syntax
+```
+
+## Tabla de conversiones comunes
+
+| Desde | Hasta | Método |
+|-------|-------|--------|
+| `int16` | `int32` | `int32(valor)` |
+| `float64` | `int` | `int(valor)` |
+| `string` | `int` | `strconv.Atoi(valor)` |
+| `int` | `string` | `strconv.Itoa(valor)` |
+| `string` | `float64` | `strconv.ParseFloat(valor, 64)` |
+| `float64` | `string` | `strconv.FormatFloat(valor, 'f', -1, 64)` |
+
+<Aside type="note">
+La conversión explícita de tipos es una característica de seguridad de Go que ayuda a prevenir bugs difíciles de detectar y hace que el código sea más legible y mantenible.
+</Aside>

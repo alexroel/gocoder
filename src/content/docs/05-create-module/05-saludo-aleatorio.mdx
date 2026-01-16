@@ -1,0 +1,141 @@
+---
+title: Devolver un saludo aleatorio
+description: Usa slices en Go para devolver mensajes aleatorios
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import { Code } from '@astrojs/starlight/components';
+
+## Devolver un saludo aleatorio
+
+En esta sección, cambiarás tu código para que, en lugar de devolver un saludo único cada vez, devuelva uno de varios mensajes de saludo predefinidos.
+
+:::tip[Slices en Go]
+Un **slice** es similar a un array, excepto que su tamaño cambia dinámicamente a medida que agregas y eliminas elementos. El slice es uno de los tipos más útiles de Go.
+:::
+
+Agregarás un pequeño slice para contener tres mensajes de saludo y luego harás que tu código devuelva uno de los mensajes de forma aleatoria.
+
+## Implementación
+
+<Steps>
+
+1. **Actualiza greetings.go**
+
+   En `greetings/greetings.go`, cambia tu código para que se vea así:
+
+   <Code code={`package greetings
+
+    import (
+        "errors"
+        "fmt"
+        "math/rand"
+    )
+
+    // Hello devuelve un saludo para la persona especificada.
+    func Hello(name string) (string, error) {
+        // Si no se proporciona un nombre, devuelve un error con un mensaje.
+        if name == "" {
+            return name, errors.New("nombre vacío")
+        }
+        // Crea un mensaje utilizando un formato aleatorio.
+        message := fmt.Sprintf(randomFormat(), name)
+        return message, nil
+    }
+
+    // randomFormat devuelve uno de varios formatos de mensajes de saludo.
+    // El mensaje devuelto se selecciona de forma aleatoria.
+    func randomFormat() string {
+        // Un slice de formatos de mensajes.
+        formats := []string{
+            "¡Hola, %v! ¡Bienvenido!",
+            "¡Qué bueno verte, %v!",
+            "¡Saludos, %v! ¡Encantado de conocerte!",
+        }
+
+        // Devuelve un formato de mensaje seleccionado aleatoriamente especificando
+        // un índice aleatorio para el slice de formatos.
+        return formats[rand.Intn(len(formats))]
+    }`} lang="go" title="greetings/greetings.go" />
+
+   :::note[Detalles de implementación]
+   - **Función randomFormat**: Devuelve un formato seleccionado aleatoriamente. Comienza con minúscula, por lo que solo es accesible dentro del paquete (no se exporta)
+   - **Declaración de slice**: Al declarar un slice, se omite su tamaño entre corchetes: `[]string`
+   - **math/rand**: Se usa el paquete `math/rand` para generar un número aleatorio
+   - **rand.Intn()**: Genera un índice aleatorio para seleccionar un elemento del slice
+   :::
+
+2. **Actualiza hello.go**
+
+   En `hello/hello.go`, cambia el argumento para usar un nombre válido:
+
+   <Code code={`package main
+
+    import (
+        "fmt"
+        "log"
+
+        "example.com/greetings"
+    )
+
+    func main() {
+        // Establece las propiedades del Logger predefinido, incluido
+        // el prefijo de entrada de registro y una marca para deshabilitar la impresión
+        // de la hora, el archivo fuente y el número de línea.
+        log.SetPrefix("saludos: ")
+        log.SetFlags(0)
+
+        // Solicita un mensaje de saludo.
+        message, err := greetings.Hello("Gladys")
+        // Si se devuelve un error, imprímelo en la consola y
+        // finaliza el programa.
+        if err != nil {
+            log.Fatal(err)
+        }
+
+        // Si no se devuelve un error, imprime el mensaje devuelto
+        // en la consola.
+        fmt.Println(message)
+    }`} lang="go" title="hello/hello.go" />
+
+3. **Prueba el código**
+
+   En la línea de comandos, en el directorio `hello`, ejecuta `hello.go` varias veces para ver diferentes saludos:
+
+   ```bash
+   go run .
+   ```
+
+   **Ejemplo de salidas:**
+   ```
+   ¡Qué bueno verte, Gladys!
+   ```
+
+   ```bash
+   go run .
+   ```
+   ```
+   ¡Hola, Gladys! ¡Bienvenido!
+   ```
+
+   ```bash
+   go run .
+   ```
+   ```
+   ¡Saludos, Gladys! ¡Encantado de conocerte!
+   ```
+
+</Steps>
+
+## Conceptos aprendidos
+
+:::note[Resumen]
+- ✅ Uso de **slices** para almacenar colecciones dinámicas
+- ✅ Generación de números aleatorios con `math/rand`
+- ✅ Funciones privadas (no exportadas) que comienzan con minúscula
+- ✅ Selección aleatoria de elementos de un slice
+:::
+
+:::tip[Próximo paso]
+A continuación, utilizarás un slice para saludar a varias personas.
+:::

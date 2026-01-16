@@ -1,0 +1,491 @@
+---
+title: "Manejo de Errores"
+description: Aprende las técnicas básicas y avanzadas para manejar errores en Go.
+---
+
+import { Aside, Card, CardGrid, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+
+## Manejo de Errores en Go
+Técnicas prácticas para control robusto ⚙️
+
+El control de errores en Go es una parte fundamental de la programación para garantizar la robustez y confiabilidad de las aplicaciones. En Go, los errores se manejan de manera explícita utilizando el tipo `error`.
+
+<Aside type="tip">
+El manejo de errores en Go implica capturar y manejar los posibles errores que puedan ocurrir durante la ejecución del programa. La convención es verificar errores inmediatamente después de cada operación que pueda fallar.
+</Aside>
+
+## Patrón básico: if err != nil
+
+El patrón más común en Go para manejo de errores:
+
+```go
+resultado, err := operacionQuePuedeFallar()
+if err != nil {
+    // Manejar el error
+    return err
+}
+// Usar resultado
+```
+
+### Ejemplo con strconv.Atoi
+
+Un ejemplo común es convertir una cadena a número:
+
+```go
+package main
+
+import (
+    "fmt"
+    "strconv"
+)
+
+func main() {
+    str := "123"
+
+    num, err := strconv.Atoi(str)
+    if err != nil {
+        fmt.Println("Error:", err)
+        return
+    }
+
+    fmt.Println("Número:", num)
+}
+```
+
+<Aside type="note">
+La función `strconv.Atoi()` convierte una cadena que representa un número en su equivalente entero. Si la cadena no puede ser convertida correctamente, retorna un error.
+</Aside>
+
+### Ejemplo con cadena inválida
+
+```go
+package main
+
+import (
+    "fmt"
+    "strconv"
+)
+
+func main() {
+    str := "abc" // No es un número válido
+
+    num, err := strconv.Atoi(str)
+    if err != nil {
+        fmt.Printf("Error al convertir '%s': %v\n", str, err)
+        // Output: Error al convertir 'abc': strconv.Atoi: parsing "abc": invalid syntax
+        return
+    }
+
+    fmt.Println("Número:", num)
+}
+```
+
+## La interfaz error
+
+En Go, un error es un tipo de dato que implementa la interfaz `error`:
+
+```go
+type error interface {
+    Error() string
+}
+```
+
+Esta interfaz permite definir tipos de error personalizados o utilizar los errores predefinidos del lenguaje.
+
+## Crear errores básicos
+
+### Con errors.New
+
+```go
+package main
+
+import (
+    "errors"
+    "fmt"
+)
+
+func dividir(dividendo, divisor int) (int, error) {
+    if divisor == 0 {
+        return 0, errors.New("no se puede dividir por cero")
+    }
+    return dividendo / divisor, nil
+}
+
+func main() {
+    result, err := dividir(10, 0)
+    if err != nil {
+        fmt.Println("Error:", err)
+        return
+    }
+    fmt.Println("Resultado:", result)
+}
+```
+
+### Con fmt.Errorf
+
+`fmt.Errorf` permite crear errores con formato:
+
+```go
+package main
+
+import "fmt"
+
+func dividir(dividendo, divisor int) (int, error) {
+    if divisor == 0 {
+        return 0, fmt.Errorf("no se puede dividir %d por cero", dividendo)
+    }
+    return dividendo / divisor, nil
+}
+
+func main() {
+    result, err := dividir(10, 0)
+    if err != nil {
+        fmt.Println("Error:", err)
+        // Output: Error: no se puede dividir 10 por cero
+        return
+    }
+    fmt.Println("Resultado:", result)
+}
+```
+
+## Errores personalizados
+
+Puedes crear tipos de error personalizados implementando la interfaz `error`:
+
+<Tabs>
+<TabItem label="Struct simple">
+
+```go
+package main
+
+import "fmt"
+
+// MiError es un tipo de error personalizado
+type MiError struct {
+    Codigo  int
+    Mensaje string
+}
+
+// Implementar la interfaz error
+func (e MiError) Error() string {
+    return fmt.Sprintf("Error %d: %s", e.Codigo, e.Mensaje)
+}
+
+func operacion(valor int) error {
+    if valor < 0 {
+        return MiError{
+            Codigo:  400,
+            Mensaje: "valor negativo no permitido",
+        }
+    }
+    return nil
+}
+
+func main() {
+    err := operacion(-5)
+    if err != nil {
+        fmt.Println(err) // Error 400: valor negativo no permitido
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Con contexto">
+
+```go
+package main
+
+import (
+    "fmt"
+    "time"
+)
+
+type ErrorConContexto struct {
+    Operacion string
+    Tiempo    time.Time
+    Error     error
+}
+
+func (e *ErrorConContexto) Error() string {
+    return fmt.Sprintf("[%s] %s: %v", 
+        e.Tiempo.Format("15:04:05"), 
+        e.Operacion, 
+        e.Error)
+}
+
+func procesarDatos(datos []int) error {
+    if len(datos) == 0 {
+        return &ErrorConContexto{
+            Operacion: "procesarDatos",
+            Tiempo:    time.Now(),
+            Error:     fmt.Errorf("slice vacío"),
+        }
+    }
+    return nil
+}
+
+func main() {
+    err := procesarDatos([]int{})
+    if err != nil {
+        fmt.Println(err)
+        // [15:30:45] procesarDatos: slice vacío
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Envolver errores (Error Wrapping)
+
+Go 1.13+ permite envolver errores para agregar contexto:
+
+### Uso de %w
+
+```go
+package main
+
+import (
+    "errors"
+    "fmt"
+)
+
+func operacionInterna() error {
+    return errors.New("error de base de datos")
+}
+
+func operacionMedia() error {
+    err := operacionInterna()
+    if err != nil {
+        return fmt.Errorf("operacionMedia falló: %w", err)
+    }
+    return nil
+}
+
+func operacionExterna() error {
+    err := operacionMedia()
+    if err != nil {
+        return fmt.Errorf("operacionExterna falló: %w", err)
+    }
+    return nil
+}
+
+func main() {
+    err := operacionExterna()
+    if err != nil {
+        fmt.Println(err)
+        // Output: operacionExterna falló: operacionMedia falló: error de base de datos
+    }
+}
+```
+
+<Aside type="tip">
+Usa `%w` en lugar de `%v` cuando quieras envolver un error. Esto permite usar `errors.Is()` y `errors.As()` para inspeccionar la cadena de errores.
+</Aside>
+
+## Inspeccionar errores
+
+### errors.Is()
+
+Verifica si un error coincide con un error específico:
+
+```go
+package main
+
+import (
+    "errors"
+    "fmt"
+)
+
+var ErrNoEncontrado = errors.New("no encontrado")
+
+func buscar(id int) error {
+    if id < 0 {
+        return fmt.Errorf("ID inválido: %w", ErrNoEncontrado)
+    }
+    return nil
+}
+
+func main() {
+    err := buscar(-1)
+    
+    if errors.Is(err, ErrNoEncontrado) {
+        fmt.Println("El elemento no fue encontrado")
+    }
+}
+```
+
+### errors.As()
+
+Extrae el error subyacente de un tipo específico:
+
+```go
+package main
+
+import (
+    "errors"
+    "fmt"
+)
+
+type ErrorValidacion struct {
+    Campo   string
+    Mensaje string
+}
+
+func (e *ErrorValidacion) Error() string {
+    return fmt.Sprintf("validación falló en '%s': %s", e.Campo, e.Mensaje)
+}
+
+func validar(edad int) error {
+    if edad < 18 {
+        return &ErrorValidacion{
+            Campo:   "edad",
+            Mensaje: "debe ser mayor de 18",
+        }
+    }
+    return nil
+}
+
+func main() {
+    err := validar(15)
+    
+    var errVal *ErrorValidacion
+    if errors.As(err, &errVal) {
+        fmt.Printf("Campo: %s, Mensaje: %s\n", errVal.Campo, errVal.Mensaje)
+        // Output: Campo: edad, Mensaje: debe ser mayor de 18
+    }
+}
+```
+
+## Patrones comunes
+
+### 1. Retorno temprano
+
+```go
+func procesarArchivo(ruta string) error {
+    datos, err := leerArchivo(ruta)
+    if err != nil {
+        return fmt.Errorf("error al leer: %w", err)
+    }
+    
+    err = validarDatos(datos)
+    if err != nil {
+        return fmt.Errorf("error al validar: %w", err)
+    }
+    
+    err = guardarDatos(datos)
+    if err != nil {
+        return fmt.Errorf("error al guardar: %w", err)
+    }
+    
+    return nil
+}
+```
+
+### 2. Acumulación de errores
+
+```go
+type ErrorMultiple struct {
+    Errores []error
+}
+
+func (e *ErrorMultiple) Error() string {
+    return fmt.Sprintf("%d errores ocurrieron", len(e.Errores))
+}
+
+func (e *ErrorMultiple) Add(err error) {
+    if err != nil {
+        e.Errores = append(e.Errores, err)
+    }
+}
+
+func validarFormulario(form map[string]string) error {
+    var errores ErrorMultiple
+    
+    if form["nombre"] == "" {
+        errores.Add(errors.New("nombre requerido"))
+    }
+    if form["email"] == "" {
+        errores.Add(errors.New("email requerido"))
+    }
+    
+    if len(errores.Errores) > 0 {
+        return &errores
+    }
+    return nil
+}
+```
+
+### 3. Error con valor por defecto
+
+```go
+func obtenerConfiguracion(clave string) (string, error) {
+    valor, existe := config[clave]
+    if !existe {
+        return "default", fmt.Errorf("clave '%s' no encontrada", clave)
+    }
+    return valor, nil
+}
+
+func main() {
+    valor, err := obtenerConfiguracion("puerto")
+    if err != nil {
+        // Usar valor por defecto
+        fmt.Printf("Usando valor por defecto: %s\n", valor)
+    } else {
+        fmt.Printf("Valor configurado: %s\n", valor)
+    }
+}
+```
+
+## Mejores prácticas
+
+<Steps>
+
+1. **Verifica errores inmediatamente**
+   No pospongas la verificación de errores
+
+2. **Agrega contexto al propagar**
+   Usa `fmt.Errorf()` con `%w` para envolver errores
+
+3. **Nombra errores exportados con prefijo Err**
+   `var ErrNoEncontrado = errors.New("no encontrado")`
+
+4. **Sé específico en los mensajes**
+   Incluye información relevante para debugging
+
+5. **No ignores errores**
+   Si decides ignorar un error, documenta por qué
+
+6. **Retorna nil para indicar éxito**
+   Si una función retorna error, usa `nil` cuando no hay error
+
+</Steps>
+
+<Aside type="caution">
+**Anti-patrón común**: No uses `_` para ignorar errores sin una buena razón
+
+```go
+// ❌ Malo
+resultado, _ := operacionImportante()
+
+// ✅ Bueno
+resultado, err := operacionImportante()
+if err != nil {
+    return fmt.Errorf("operación falló: %w", err)
+}
+```
+</Aside>
+
+## Resumen
+
+Has aprendido sobre manejo de errores en Go:
+
+- ✅ Patrón básico `if err != nil`
+- ✅ Crear errores con `errors.New()` y `fmt.Errorf()`
+- ✅ Definir tipos de error personalizados
+- ✅ Envolver errores con `%w`
+- ✅ Inspeccionar errores con `errors.Is()` y `errors.As()`
+- ✅ Patrones comunes y mejores prácticas
+
+En la próxima lección, veremos un ejemplo práctico completo que integra estos conceptos.

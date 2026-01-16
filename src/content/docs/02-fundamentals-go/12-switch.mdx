@@ -1,0 +1,361 @@
+---
+title: Declaración Switch
+description: Aprende a manejar múltiples condiciones de forma elegante con switch en Go.
+---
+
+import { Aside, TabItem, Tabs } from '@astrojs/starlight/components';
+
+La declaración `switch` se utiliza para tomar decisiones basadas en el valor de una expresión. Es una alternativa más limpia y legible que múltiples `if-else` cuando tienes muchas condiciones que verificar.
+
+## Sintaxis básica
+
+```go
+switch expresion {
+case valor1:
+	// código a ejecutar si expresion == valor1
+case valor2:
+	// código a ejecutar si expresion == valor2
+default:
+	// código a ejecutar si ningún caso coincide
+}
+```
+
+### Ejemplo simple
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	dia := "lunes"
+
+	switch dia {
+	case "lunes":
+		fmt.Println("Inicio de semana")
+	case "viernes":
+		fmt.Println("Casi fin de semana")
+	case "sábado", "domingo":
+		fmt.Println("¡Fin de semana!")
+	default:
+		fmt.Println("Día laboral normal")
+	}
+}
+```
+
+**Salida:**
+```
+Inicio de semana
+```
+
+<Aside type="note">
+En Go, el `switch` **NO requiere** la palabra clave `break` al final de cada caso. Automáticamente sale del switch después de ejecutar un caso. Esto previene el "fall-through" accidental común en otros lenguajes.
+</Aside>
+
+## Múltiples valores en un caso
+
+Puedes verificar múltiples valores en un mismo `case` separándolos con comas:
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	mes := "diciembre"
+
+	switch mes {
+	case "diciembre", "enero", "febrero":
+		fmt.Println("Invierno")
+	case "marzo", "abril", "mayo":
+		fmt.Println("Primavera")
+	case "junio", "julio", "agosto":
+		fmt.Println("Verano")
+	case "septiembre", "octubre", "noviembre":
+		fmt.Println("Otoño")
+	default:
+		fmt.Println("Mes inválido")
+	}
+}
+```
+
+## Switch con expresiones
+
+Cada `case` puede contener expresiones, no solo valores constantes:
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	nota := 85
+
+	switch {
+	case nota >= 90:
+		fmt.Println("Excelente")
+	case nota >= 80:
+		fmt.Println("Muy bueno")
+	case nota >= 70:
+		fmt.Println("Bueno")
+	case nota >= 60:
+		fmt.Println("Aprobado")
+	default:
+		fmt.Println("Reprobado")
+	}
+}
+```
+
+<Aside type="tip">
+Cuando usas `switch` sin una expresión (como `switch {}`), es equivalente a `switch true`, permitiéndote usar expresiones booleanas en cada `case`.
+</Aside>
+
+## Switch con inicialización
+
+Similar al `if`, puedes declarar una variable dentro del `switch`:
+
+```go title="main.go"
+package main
+
+import (
+	"fmt"
+	"runtime"
+)
+
+func main() {
+	switch os := runtime.GOOS; os {
+	case "linux":
+		fmt.Println("Go corre en Linux")
+	case "windows":
+		fmt.Println("Go corre en Windows")
+	case "darwin":
+		fmt.Println("Go corre en macOS")
+	default:
+		fmt.Printf("Go corre en %s\n", os)
+	}
+}
+```
+
+## Switch con time.Now()
+
+Ejemplo práctico usando el paquete `time`:
+
+```go title="main.go"
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+func main() {
+	switch t := time.Now(); {
+	case t.Hour() < 12:
+		fmt.Println("¡Buenos días!")
+	case t.Hour() < 17:
+		fmt.Println("¡Buenas tardes!")
+	default:
+		fmt.Println("¡Buenas noches!")
+	}
+}
+```
+
+## Fallthrough
+
+Si necesitas que la ejecución continúe al siguiente caso (comportamiento de otros lenguajes), usa `fallthrough`:
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	numero := 1
+
+	switch numero {
+	case 1:
+		fmt.Println("Uno")
+		fallthrough
+	case 2:
+		fmt.Println("Dos")
+		fallthrough
+	case 3:
+		fmt.Println("Tres")
+	default:
+		fmt.Println("Otro número")
+	}
+}
+```
+
+**Salida:**
+```
+Uno
+Dos
+Tres
+```
+
+<Aside type="caution" title="Usa fallthrough con cuidado">
+`fallthrough` ejecuta el siguiente caso **sin evaluar su condición**. Úsalo solo cuando realmente lo necesites, ya que puede hacer el código más difícil de entender.
+</Aside>
+
+## Comparación: Switch vs If-Else
+
+<Tabs>
+  <TabItem label="Con If-Else">
+    ```go title="main.go"
+    package main
+
+    import "fmt"
+
+    func main() {
+        dia := 3
+
+        if dia == 1 {
+            fmt.Println("Lunes")
+        } else if dia == 2 {
+            fmt.Println("Martes")
+        } else if dia == 3 {
+            fmt.Println("Miércoles")
+        } else if dia == 4 {
+            fmt.Println("Jueves")
+        } else if dia == 5 {
+            fmt.Println("Viernes")
+        } else if dia == 6 || dia == 7 {
+            fmt.Println("Fin de semana")
+        } else {
+            fmt.Println("Día inválido")
+        }
+    }
+    ```
+  </TabItem>
+  
+  <TabItem label="Con Switch">
+    ```go title="main.go"
+    package main
+
+    import "fmt"
+
+    func main() {
+        dia := 3
+
+        switch dia {
+        case 1:
+            fmt.Println("Lunes")
+        case 2:
+            fmt.Println("Martes")
+        case 3:
+            fmt.Println("Miércoles")
+        case 4:
+            fmt.Println("Jueves")
+        case 5:
+            fmt.Println("Viernes")
+        case 6, 7:
+            fmt.Println("Fin de semana")
+        default:
+            fmt.Println("Día inválido")
+        }
+    }
+    ```
+    
+    Más limpio y legible!
+  </TabItem>
+</Tabs>
+
+## Ejemplos prácticos
+
+### Ejemplo 1: Evaluador de tipo
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func tipoDeValor(valor interface{}) {
+	switch v := valor.(type) {
+	case int:
+		fmt.Printf("Entero: %d\n", v)
+	case float64:
+		fmt.Printf("Flotante: %.2f\n", v)
+	case string:
+		fmt.Printf("Cadena: %s\n", v)
+	case bool:
+		fmt.Printf("Booleano: %t\n", v)
+	default:
+		fmt.Printf("Tipo desconocido: %T\n", v)
+	}
+}
+
+func main() {
+	tipoDeValor(42)
+	tipoDeValor(3.14)
+	tipoDeValor("Hola")
+	tipoDeValor(true)
+}
+```
+
+**Salida:**
+```
+Entero: 42
+Flotante: 3.14
+Cadena: Hola
+Booleano: true
+```
+
+## Switch sin expresión
+
+Un `switch` sin expresión es útil para reemplazar largas cadenas de `if-else`:
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	edad := 25
+	tieneExperiencia := true
+	tieneTitulo := true
+
+	switch {
+	case edad < 18:
+		fmt.Println("Demasiado joven")
+	case edad >= 18 && edad < 25 && tieneTitulo:
+		fmt.Println("Candidato junior")
+	case edad >= 25 && tieneExperiencia && tieneTitulo:
+		fmt.Println("Candidato senior")
+	case edad >= 25 && tieneExperiencia:
+		fmt.Println("Candidato con experiencia")
+	default:
+		fmt.Println("Revisar perfil manualmente")
+	}
+}
+```
+
+## Cuándo usar Switch vs If-Else
+
+<Aside type="tip" title="Guía de decisión">
+
+**Usa `switch` cuando:**
+- ✅ Comparas la misma variable contra múltiples valores
+- ✅ Tienes más de 3-4 condiciones a verificar
+- ✅ Los casos son valores discretos (números, strings, etc.)
+
+**Usa `if-else` cuando:**
+- ✅ Tienes solo 1-2 condiciones
+- ✅ Las condiciones son complejas y diferentes entre sí
+- ✅ Necesitas evaluar rangos o combinaciones complejas
+
+</Aside>
+
+## Resumen
+
+- ✅ `switch` evalúa una expresión contra múltiples casos
+- ✅ No requiere `break`, sale automáticamente después de cada caso
+- ✅ Puedes usar múltiples valores en un mismo `case` separados por comas
+- ✅ `switch {}` sin expresión funciona como `switch true`
+- ✅ `fallthrough` continúa al siguiente caso sin evaluar su condición
+- ✅ Más limpio y legible que múltiples `if-else` para muchas condiciones
+- ✅ Puedes inicializar variables dentro del `switch`
+
+<Aside type="note">
+El `switch` de Go es más poderoso y flexible que en muchos otros lenguajes. Su comportamiento de no requerir `break` y permitir expresiones en los casos lo hace especialmente útil para código limpio y mantenible.
+</Aside>

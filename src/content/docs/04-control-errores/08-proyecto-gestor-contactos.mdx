@@ -1,0 +1,599 @@
+---
+title: "Proyecto: Gestor de Contactos"
+description: Construye un gestor de contactos con manejo completo de errores.
+---
+
+import { Aside, FileTree, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+
+## Proyecto: Gestor de Contactos 📇
+
+Vamos a construir una aplicación completa de gestión de contactos que aplica todos los conceptos de manejo de errores que has aprendido.
+
+<Aside type="tip">
+Este proyecto incluye:
+- ✅ Manejo de errores con if err != nil
+- ✅ Errores personalizados
+- ✅ Defer para cerrar archivos
+- ✅ Panic y recover para validaciones
+- ✅ Logging de errores y eventos
+- ✅ Persistencia en JSON
+</Aside>
+
+## Estructura del proyecto
+
+<FileTree>
+- gestor-contactos/
+  - main.go
+  - contactos.json (se genera automáticamente)
+  - app.log (se genera automáticamente)
+</FileTree>
+
+## Código completo
+
+```go
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log"
+	"os"
+	"strings"
+)
+
+// Contacto representa un contacto con información básica
+type Contacto struct {
+	ID       int    `json:"id"`
+	Nombre   string `json:"nombre"`
+	Telefono string `json:"telefono"`
+	Email    string `json:"email"`
+}
+
+// GestorContactos maneja la colección de contactos
+type GestorContactos struct {
+	contactos     []Contacto
+	archivoJSON   string
+	siguienteID   int
+	logger        *log.Logger
+}
+
+// Errores personalizados
+var (
+	ErrContactoNoEncontrado = errors.New("contacto no encontrado")
+	ErrDatosInvalidos       = errors.New("datos inválidos")
+	ErrContactoDuplicado    = errors.New("contacto duplicado")
+)
+
+// NuevoGestorContactos crea un nuevo gestor
+func NuevoGestorContactos(archivoJSON string) (*GestorContactos, error) {
+	// Configurar logger
+	logFile, err := os.OpenFile("app.log", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0666)
+	if err != nil {
+		return nil, fmt.Errorf("error al crear archivo de log: %w", err)
+	}
+
+	logger := log.New(logFile, "[CONTACTOS] ", log.Ldate|log.Ltime|log.Lshortfile)
+	
+	gestor := &GestorContactos{
+		contactos:   []Contacto{},
+		archivoJSON: archivoJSON,
+		siguienteID: 1,
+		logger:      logger,
+	}
+
+	// Cargar contactos existentes
+	if err := gestor.CargarDesdeJSON(); err != nil {
+		// Si el archivo no existe, no es un error crítico
+		if !os.IsNotExist(err) {
+			return nil, fmt.Errorf("error al cargar contactos: %w", err)
+		}
+		logger.Println("Iniciando con lista de contactos vacía")
+	}
+
+	logger.Println("Gestor de contactos iniciado")
+	return gestor, nil
+}
+
+// validarContacto valida los datos de un contacto
+func (g *GestorContactos) validarContacto(c Contacto) error {
+	if strings.TrimSpace(c.Nombre) == "" {
+		return fmt.Errorf("%w: nombre vacío", ErrDatosInvalidos)
+	}
+	
+	if strings.TrimSpace(c.Telefono) == "" {
+		return fmt.Errorf("%w: teléfono vacío", ErrDatosInvalidos)
+	}
+
+	if strings.TrimSpace(c.Email) == "" {
+		return fmt.Errorf("%w: email vacío", ErrDatosInvalidos)
+	}
+
+	// Verificar si ya existe un contacto con el mismo email
+	for _, contacto := range g.contactos {
+		if strings.EqualFold(contacto.Email, c.Email) && contacto.ID != c.ID {
+			return fmt.Errorf("%w: email %s ya existe", ErrContactoDuplicado, c.Email)
+		}
+	}
+
+	return nil
+}
+
+// AgregarContacto agrega un nuevo contacto
+func (g *GestorContactos) AgregarContacto(nombre, telefono, email string) error {
+	contacto := Contacto{
+		ID:       g.siguienteID,
+		Nombre:   nombre,
+		Telefono: telefono,
+		Email:    email,
+	}
+
+	// Validar contacto
+	if err := g.validarContacto(contacto); err != nil {
+		g.logger.Printf("Error al validar contacto: %v", err)
+		return err
+	}
+
+	// Agregar contacto
+	g.contactos = append(g.contactos, contacto)
+	g.siguienteID++
+
+	// Guardar en JSON
+	if err := g.GuardarEnJSON(); err != nil {
+		// Revertir la adición si no se pudo guardar
+		g.contactos = g.contactos[:len(g.contactos)-1]
+		g.siguienteID--
+		return fmt.Errorf("error al guardar contacto: %w", err)
+	}
+
+	g.logger.Printf("Contacto agregado: ID=%d, Nombre=%s", contacto.ID, contacto.Nombre)
+	return nil
+}
+
+// BuscarContactoPorID busca un contacto por su ID
+func (g *GestorContactos) BuscarContactoPorID(id int) (*Contacto, error) {
+	for i := range g.contactos {
+		if g.contactos[i].ID == id {
+			return &g.contactos[i], nil
+		}
+	}
+	return nil, fmt.Errorf("%w: ID %d", ErrContactoNoEncontrado, id)
+}
+
+// ActualizarContacto actualiza un contacto existente
+func (g *GestorContactos) ActualizarContacto(id int, nombre, telefono, email string) error {
+	contacto, err := g.BuscarContactoPorID(id)
+	if err != nil {
+		g.logger.Printf("Error al buscar contacto: %v", err)
+		return err
+	}
+
+	// Guardar valores anteriores por si necesitamos revertir
+	anteriorNombre := contacto.Nombre
+	anteriorTelefono := contacto.Telefono
+	anteriorEmail := contacto.Email
+
+	// Actualizar valores
+	contacto.Nombre = nombre
+	contacto.Telefono = telefono
+	contacto.Email = email
+
+	// Validar
+	if err := g.validarContacto(*contacto); err != nil {
+		// Revertir cambios
+		contacto.Nombre = anteriorNombre
+		contacto.Telefono = anteriorTelefono
+		contacto.Email = anteriorEmail
+		g.logger.Printf("Error al validar actualización: %v", err)
+		return err
+	}
+
+	// Guardar en JSON
+	if err := g.GuardarEnJSON(); err != nil {
+		// Revertir cambios
+		contacto.Nombre = anteriorNombre
+		contacto.Telefono = anteriorTelefono
+		contacto.Email = anteriorEmail
+		return fmt.Errorf("error al guardar actualización: %w", err)
+	}
+
+	g.logger.Printf("Contacto actualizado: ID=%d", id)
+	return nil
+}
+
+// EliminarContacto elimina un contacto por su ID
+func (g *GestorContactos) EliminarContacto(id int) error {
+	indice := -1
+	for i, contacto := range g.contactos {
+		if contacto.ID == id {
+			indice = i
+			break
+		}
+	}
+
+	if indice == -1 {
+		g.logger.Printf("Intento de eliminar contacto no encontrado: ID=%d", id)
+		return fmt.Errorf("%w: ID %d", ErrContactoNoEncontrado, id)
+	}
+
+	// Guardar contacto por si necesitamos revertir
+	contactoEliminado := g.contactos[indice]
+
+	// Eliminar contacto
+	g.contactos = append(g.contactos[:indice], g.contactos[indice+1:]...)
+
+	// Guardar en JSON
+	if err := g.GuardarEnJSON(); err != nil {
+		// Revertir eliminación
+		g.contactos = append(g.contactos[:indice], append([]Contacto{contactoEliminado}, g.contactos[indice:]...)...)
+		return fmt.Errorf("error al guardar tras eliminación: %w", err)
+	}
+
+	g.logger.Printf("Contacto eliminado: ID=%d, Nombre=%s", contactoEliminado.ID, contactoEliminado.Nombre)
+	return nil
+}
+
+// ListarContactos devuelve todos los contactos
+func (g *GestorContactos) ListarContactos() []Contacto {
+	return g.contactos
+}
+
+// GuardarEnJSON guarda los contactos en un archivo JSON
+func (g *GestorContactos) GuardarEnJSON() error {
+	file, err := os.Create(g.archivoJSON)
+	if err != nil {
+		return fmt.Errorf("error al crear archivo: %w", err)
+	}
+	defer file.Close()
+
+	encoder := json.NewEncoder(file)
+	encoder.SetIndent("", "  ")
+	
+	if err := encoder.Encode(g.contactos); err != nil {
+		return fmt.Errorf("error al codificar JSON: %w", err)
+	}
+
+	return nil
+}
+
+// CargarDesdeJSON carga los contactos desde un archivo JSON
+func (g *GestorContactos) CargarDesdeJSON() error {
+	file, err := os.Open(g.archivoJSON)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	decoder := json.NewDecoder(file)
+	if err := decoder.Decode(&g.contactos); err != nil {
+		return fmt.Errorf("error al decodificar JSON: %w", err)
+	}
+
+	// Actualizar siguienteID
+	for _, contacto := range g.contactos {
+		if contacto.ID >= g.siguienteID {
+			g.siguienteID = contacto.ID + 1
+		}
+	}
+
+	g.logger.Printf("Cargados %d contactos desde %s", len(g.contactos), g.archivoJSON)
+	return nil
+}
+
+// mostrarMenu muestra el menú principal
+func mostrarMenu() {
+	fmt.Println("\n=== GESTOR DE CONTACTOS ===")
+	fmt.Println("1. Agregar contacto")
+	fmt.Println("2. Listar contactos")
+	fmt.Println("3. Buscar contacto")
+	fmt.Println("4. Actualizar contacto")
+	fmt.Println("5. Eliminar contacto")
+	fmt.Println("6. Salir")
+	fmt.Print("Selecciona una opción: ")
+}
+
+func main() {
+	// Crear gestor con recuperación de panic
+	var gestor *GestorContactos
+	func() {
+		defer func() {
+			if r := recover(); r != nil {
+				log.Fatalf("Error crítico al iniciar: %v", r)
+			}
+		}()
+
+		var err error
+		gestor, err = NuevoGestorContactos("contactos.json")
+		if err != nil {
+			log.Fatal("Error al crear gestor:", err)
+		}
+	}()
+
+	fmt.Println("¡Bienvenido al Gestor de Contactos!")
+
+	// Menú principal
+	for {
+		mostrarMenu()
+		
+		var opcion int
+		fmt.Scanln(&opcion)
+
+		switch opcion {
+		case 1: // Agregar
+			var nombre, telefono, email string
+			fmt.Print("Nombre: ")
+			fmt.Scanln(&nombre)
+			fmt.Print("Teléfono: ")
+			fmt.Scanln(&telefono)
+			fmt.Print("Email: ")
+			fmt.Scanln(&email)
+
+			if err := gestor.AgregarContacto(nombre, telefono, email); err != nil {
+				if errors.Is(err, ErrContactoDuplicado) {
+					fmt.Println("❌ Error: Este email ya existe")
+				} else if errors.Is(err, ErrDatosInvalidos) {
+					fmt.Println("❌ Error: Datos inválidos")
+				} else {
+					fmt.Printf("❌ Error al agregar contacto: %v\n", err)
+				}
+			} else {
+				fmt.Println("✅ Contacto agregado exitosamente")
+			}
+
+		case 2: // Listar
+			contactos := gestor.ListarContactos()
+			if len(contactos) == 0 {
+				fmt.Println("No hay contactos registrados")
+			} else {
+				fmt.Println("\n=== LISTA DE CONTACTOS ===")
+				for _, c := range contactos {
+					fmt.Printf("ID: %d | %s | %s | %s\n", c.ID, c.Nombre, c.Telefono, c.Email)
+				}
+			}
+
+		case 3: // Buscar
+			var id int
+			fmt.Print("ID del contacto: ")
+			fmt.Scanln(&id)
+
+			contacto, err := gestor.BuscarContactoPorID(id)
+			if err != nil {
+				fmt.Printf("❌ %v\n", err)
+			} else {
+				fmt.Println("\n=== CONTACTO ENCONTRADO ===")
+				fmt.Printf("ID: %d\n", contacto.ID)
+				fmt.Printf("Nombre: %s\n", contacto.Nombre)
+				fmt.Printf("Teléfono: %s\n", contacto.Telefono)
+				fmt.Printf("Email: %s\n", contacto.Email)
+			}
+
+		case 4: // Actualizar
+			var id int
+			var nombre, telefono, email string
+			fmt.Print("ID del contacto: ")
+			fmt.Scanln(&id)
+			fmt.Print("Nuevo nombre: ")
+			fmt.Scanln(&nombre)
+			fmt.Print("Nuevo teléfono: ")
+			fmt.Scanln(&telefono)
+			fmt.Print("Nuevo email: ")
+			fmt.Scanln(&email)
+
+			if err := gestor.ActualizarContacto(id, nombre, telefono, email); err != nil {
+				fmt.Printf("❌ Error al actualizar: %v\n", err)
+			} else {
+				fmt.Println("✅ Contacto actualizado exitosamente")
+			}
+
+		case 5: // Eliminar
+			var id int
+			fmt.Print("ID del contacto a eliminar: ")
+			fmt.Scanln(&id)
+
+			if err := gestor.EliminarContacto(id); err != nil {
+				fmt.Printf("❌ %v\n", err)
+			} else {
+				fmt.Println("✅ Contacto eliminado exitosamente")
+			}
+
+		case 6: // Salir
+			fmt.Println("¡Hasta pronto!")
+			return
+
+		default:
+			fmt.Println("❌ Opción inválida")
+		}
+	}
+}
+```
+
+## Ejecución del proyecto
+
+<Steps>
+
+1. **Crear el archivo main.go**
+   Copia el código completo en un archivo llamado `main.go`
+
+2. **Ejecutar el programa**
+   ```bash
+   go run main.go
+   ```
+
+3. **Probar las funcionalidades**
+   - Agregar contactos
+   - Listar contactos
+   - Buscar por ID
+   - Actualizar información
+   - Eliminar contactos
+
+4. **Revisar los archivos generados**
+   - `contactos.json`: Persistencia de datos
+   - `app.log`: Registro de operaciones
+
+</Steps>
+
+## Ejemplo de uso
+
+<Tabs>
+<TabItem label="Sesión de ejemplo">
+
+```
+¡Bienvenido al Gestor de Contactos!
+
+=== GESTOR DE CONTACTOS ===
+1. Agregar contacto
+2. Listar contactos
+3. Buscar contacto
+4. Actualizar contacto
+5. Eliminar contacto
+6. Salir
+Selecciona una opción: 1
+Nombre: Alex
+Teléfono: 555-1234
+Email: alex@example.com
+✅ Contacto agregado exitosamente
+
+=== GESTOR DE CONTACTOS ===
+1. Agregar contacto
+2. Listar contactos
+3. Buscar contacto
+4. Actualizar contacto
+5. Eliminar contacto
+6. Salir
+Selecciona una opción: 2
+
+=== LISTA DE CONTACTOS ===
+ID: 1 | Alex | 555-1234 | alex@example.com
+
+=== GESTOR DE CONTACTOS ===
+Selecciona una opción: 6
+¡Hasta pronto!
+```
+
+</TabItem>
+<TabItem label="contactos.json">
+
+```json
+[
+  {
+    "id": 1,
+    "nombre": "Alex",
+    "telefono": "555-1234",
+    "email": "alex@example.com"
+  }
+]
+```
+
+</TabItem>
+<TabItem label="app.log">
+
+```
+[CONTACTOS] 2024/01/15 10:30:00 main.go:45: Iniciando con lista de contactos vacía
+[CONTACTOS] 2024/01/15 10:30:00 main.go:49: Gestor de contactos iniciado
+[CONTACTOS] 2024/01/15 10:30:15 main.go:96: Contacto agregado: ID=1, Nombre=Alex
+```
+
+</TabItem>
+</Tabs>
+
+## Análisis del código
+
+### 1. Errores personalizados
+
+```go
+var (
+	ErrContactoNoEncontrado = errors.New("contacto no encontrado")
+	ErrDatosInvalidos       = errors.New("datos inválidos")
+	ErrContactoDuplicado    = errors.New("contacto duplicado")
+)
+```
+
+Definimos errores específicos que pueden identificarse con `errors.Is()`.
+
+### 2. Logging integrado
+
+```go
+logger := log.New(logFile, "[CONTACTOS] ", log.Ldate|log.Ltime|log.Lshortfile)
+```
+
+Cada operación importante se registra para auditoría y depuración.
+
+### 3. Validación robusta
+
+```go
+func (g *GestorContactos) validarContacto(c Contacto) error {
+	if strings.TrimSpace(c.Nombre) == "" {
+		return fmt.Errorf("%w: nombre vacío", ErrDatosInvalidos)
+	}
+	// ...
+}
+```
+
+La validación centralizada asegura consistencia de datos.
+
+### 4. Transacciones con rollback
+
+```go
+// Guardar valores anteriores
+anteriorNombre := contacto.Nombre
+// ...actualizar...
+if err := g.GuardarEnJSON(); err != nil {
+	// Revertir cambios
+	contacto.Nombre = anteriorNombre
+	return err
+}
+```
+
+Si el guardado falla, revertimos los cambios.
+
+### 5. Defer para cerrar archivos
+
+```go
+file, err := os.Open(g.archivoJSON)
+if err != nil {
+	return err
+}
+defer file.Close() // ✅ Siempre se cierra
+```
+
+### 6. Panic recovery en inicialización
+
+```go
+defer func() {
+	if r := recover(); r != nil {
+		log.Fatalf("Error crítico al iniciar: %v", r)
+	}
+}()
+```
+
+## Mejoras posibles
+
+<Aside type="note">
+**Extensiones del proyecto:**
+
+1. **Búsqueda por nombre** con expresiones regulares
+2. **Exportar/importar** en diferentes formatos (CSV, XML)
+3. **Validación de email** con regex
+4. **Ordenamiento** de contactos
+5. **Categorías** o etiquetas para contactos
+6. **Interfaz web** con servidor HTTP
+7. **Base de datos** en lugar de JSON
+8. **Tests unitarios** para todas las operaciones
+</Aside>
+
+## Resumen
+
+Este proyecto integra:
+
+- ✅ **Errores personalizados** para situaciones específicas
+- ✅ **Error wrapping** con %w para contexto
+- ✅ **Defer** para cerrar archivos automáticamente
+- ✅ **Logging** de todas las operaciones
+- ✅ **Validación robusta** de datos
+- ✅ **Rollback** de operaciones fallidas
+- ✅ **Persistencia en JSON** con manejo de errores
+- ✅ **Panic recovery** para inicialización
+- ✅ **errors.Is** para identificar errores específicos
+
+¡Felicidades! Has completado un proyecto real que aplica todos los conceptos de manejo de errores en Go. 🎉
+

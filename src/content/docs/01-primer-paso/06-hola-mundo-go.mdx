@@ -1,0 +1,140 @@
+---
+title: Hola Mundo con Go
+description: Aprende a imprimir "Hola Mundo" en la consola con Go.
+---
+
+Ahora que ya tienes Go instalado en tu sistema, es hora de escribir tu primer programa en Go. En este tutorial, aprenderás a imprimir "Hola Mundo" en la consola con Go.
+
+## Crear un proyecto Go
+
+Para crear un nuevo proyecto Go, primero debes crear un directorio para tu proyecto. Puedes hacerlo con el siguiente comando:
+
+```bash
+mkdir hola-mundo
+cd hola-mundo
+```
+
+Ahora podemos abrir nuestro proyecto en tu editor de código favorito. En este caso, usaremos Visual Studio Code.
+
+```bash
+code .
+```
+
+## Crear un archivo Go
+
+Dentro de tu proyecto, crea un nuevo archivo llamado `hola.go`. Nuestro proyecto tendrá la siguiente estructura:
+
+import { Aside, FileTree } from '@astrojs/starlight/components';
+
+<FileTree>
+
+- hola-mundo/
+  - hola.go
+
+</FileTree>
+
+<Aside type="note" title="Primera vez con Go en VSCode">
+Cuando creas por primera vez un archivo de Go, VSCode te pedirá instalar las herramientas de Go. Acepta la instalación haciendo clic en "Install All". Este mensaje aparecerá en la parte inferior derecha de tu editor.
+</Aside>
+
+![Un imagen de VSCode](../../../assets/section-1/vscode-go-01.png)
+
+
+## Hola Mundo con Go
+
+Ahora, vamos a escribir nuestro primer programa en Go. Abre el archivo `hola.go` y escribe el siguiente código:
+
+```go title="hola.go"
+package main
+
+import "fmt"
+
+func main() {
+    fmt.Println("Hola Mundo")
+}
+```
+
+### Entendiendo el código
+
+<Aside type="note" title="Estructura básica de un programa Go">
+
+**`package main`**  
+Indica que este archivo pertenece al paquete `main`. Este paquete es especial en Go y se utiliza para crear programas ejecutables. Todo programa ejecutable debe tener un paquete `main`.
+
+**`import "fmt"`**  
+Importa el paquete `fmt` (format), que contiene funciones para formatear entrada y salida de datos, como imprimir en consola.
+
+**`func main()`**  
+Es la función principal y punto de entrada de nuestro programa. Cuando ejecutas un programa Go, esta es la primera función que se ejecuta.
+
+**`fmt.Println("Hola Mundo")`**  
+Imprime el texto "Hola Mundo" en la consola seguido de un salto de línea.
+
+</Aside>
+
+## Ejecutar el programa
+
+Hay dos formas principales de ejecutar tu programa Go:
+
+### Opción 1: Ejecutar directamente con `go run`
+
+```bash
+go run hola.go
+```
+
+**Salida:**
+```
+Hola Mundo
+```
+
+<Aside type="tip">
+El comando `go run` compila y ejecuta el programa en un solo paso. Es perfecto para desarrollo y pruebas rápidas, ya que no genera un archivo ejecutable permanente.
+</Aside>
+
+### Opción 2: Compilar y ejecutar con `go build`
+
+Primero, compila el programa:
+
+```bash
+go build hola.go
+```
+
+Esto genera un archivo ejecutable:
+
+<FileTree>
+
+- hola-mundo/
+  - hola.go
+  - **hola.exe** (Windows)
+  - **hola** (Linux/macOS)
+
+</FileTree>
+
+Luego, ejecuta el archivo compilado:
+
+```bash
+# En Windows
+hola.exe
+
+# En Linux/macOS
+./hola
+```
+
+<Aside type="tip" title="¿Cuándo usar cada comando?">
+
+**`go run`**: Ideal para desarrollo, pruebas rápidas y scripts  
+**`go build`**: Para crear ejecutables que se distribuyen o despliegan en producción
+
+</Aside>
+
+## Resumen
+
+¡Felicidades! 🎉 Has escrito y ejecutado tu primer programa en Go. Has aprendido:
+
+- La estructura básica de un programa Go
+- Cómo usar el paquete `fmt` para imprimir en consola
+- La diferencia entre `go run` y `go build`
+- Cómo ejecutar programas compilados
+
+En la siguiente lección, aprenderás sobre el manejo de paquetes de terceros en Go.
+

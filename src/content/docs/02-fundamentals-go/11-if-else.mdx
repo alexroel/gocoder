@@ -1,0 +1,281 @@
+---
+title: Declaración If-Else
+description: Aprende a tomar decisiones en tu código con condicionales if-else en Go.
+---
+
+import { Aside, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+
+La estructura de control `if-else` se utiliza para ejecutar un bloque de código si se cumple una condición booleana, y otro bloque de código si la condición no se cumple.
+
+## Sintaxis básica
+
+```go
+if condicion {
+	// código a ejecutar si la condición es verdadera
+} else {
+	// código a ejecutar si la condición es falsa
+}
+```
+
+### Ejemplo simple
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	edad := 18
+
+	if edad >= 18 {
+		fmt.Println("Eres mayor de edad")
+	} else {
+		fmt.Println("Eres menor de edad")
+	}
+}
+```
+
+**Salida:**
+```
+Eres mayor de edad
+```
+
+<Aside type="note">
+Las llaves `{}` son **obligatorias** en Go, incluso si solo hay una línea de código dentro del `if` o `else`.
+</Aside>
+
+## If sin else
+
+Puedes usar `if` sin un bloque `else` si no necesitas ejecutar código cuando la condición es falsa:
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	temperatura := 30
+
+	if temperatura > 25 {
+		fmt.Println("Hace calor")
+	}
+	
+	fmt.Println("Programa finalizado")
+}
+```
+
+## Else if para múltiples condiciones
+
+Usa `else if` para verificar múltiples condiciones secuenciales:
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	nota := 85
+
+	if nota >= 90 {
+		fmt.Println("Excelente")
+	} else if nota >= 80 {
+		fmt.Println("Muy bueno")
+	} else if nota >= 70 {
+		fmt.Println("Bueno")
+	} else if nota >= 60 {
+		fmt.Println("Aprobado")
+	} else {
+		fmt.Println("Reprobado")
+	}
+}
+```
+
+**Salida:**
+```
+Muy bueno
+```
+
+<Aside type="tip">
+Las condiciones se evalúan en orden. Una vez que se encuentra una condición verdadera, se ejecuta ese bloque y se omiten las demás.
+</Aside>
+
+## Declaración If con inicialización
+
+Go permite declarar una variable dentro de la condición `if`. Esta variable solo existe dentro del alcance del `if-else`:
+
+```go title="main.go"
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+func main() {
+	if hora := time.Now().Hour(); hora < 12 {
+		fmt.Println("¡Buenos días!")
+	} else if hora < 17 {
+		fmt.Println("¡Buenas tardes!")
+	} else {
+		fmt.Println("¡Buenas noches!")
+	}
+	
+	// hora no existe aquí (fuera del scope del if)
+}
+```
+
+<Aside type="caution" title="Alcance de variables">
+La variable declarada en el `if` (`hora` en el ejemplo) solo existe dentro del bloque `if-else`. No se puede acceder a ella fuera de este bloque.
+
+```go
+if x := 10; x > 5 {
+	fmt.Println(x)  // OK
+}
+fmt.Println(x)  // Error: x no está definida
+```
+</Aside>
+
+## Operadores en condicionales
+
+### Comparando múltiples condiciones
+
+<Tabs>
+  <TabItem label="AND (&&)">
+    ```go title="main.go"
+    package main
+
+    import "fmt"
+
+    func main() {
+        edad := 20
+        tieneLicencia := true
+
+        if edad >= 18 && tieneLicencia {
+            fmt.Println("Puedes conducir")
+        } else {
+            fmt.Println("No puedes conducir")
+        }
+    }
+    ```
+    
+    Ambas condiciones deben ser verdaderas.
+  </TabItem>
+  
+  <TabItem label="OR (||)">
+    ```go title="main.go"
+    package main
+
+    import "fmt"
+
+    func main() {
+        esFinDeSemana := false
+        esVacaciones := true
+
+        if esFinDeSemana || esVacaciones {
+            fmt.Println("¡Puedes descansar!")
+        } else {
+            fmt.Println("Es día laboral")
+        }
+    }
+    ```
+    
+    Al menos una condición debe ser verdadera.
+  </TabItem>
+  
+  <TabItem label="NOT (!)">
+    ```go title="main.go"
+    package main
+
+    import "fmt"
+
+    func main() {
+        estaLloviendo := false
+
+        if !estaLloviendo {
+            fmt.Println("Puedes salir sin paraguas")
+        } else {
+            fmt.Println("Lleva paraguas")
+        }
+    }
+    ```
+    
+    Invierte el valor booleano.
+  </TabItem>
+</Tabs>
+
+## Ejemplos prácticos
+
+### Ejemplo 1: Calculadora de descuentos
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	var compra float64
+	fmt.Print("Ingresa el total de tu compra: $")
+	fmt.Scanln(&compra)
+
+	var descuento float64
+
+	if compra >= 1000 {
+		descuento = 0.20 // 20% de descuento
+	} else if compra >= 500 {
+		descuento = 0.10 // 10% de descuento
+	} else if compra >= 100 {
+		descuento = 0.05 // 5% de descuento
+	} else {
+		descuento = 0 // Sin descuento
+	}
+
+	total := compra - (compra * descuento)
+	ahorrado := compra * descuento
+
+	fmt.Printf("Descuento aplicado: %.0f%%\n", descuento*100)
+	fmt.Printf("Ahorraste: $%.2f\n", ahorrado)
+	fmt.Printf("Total a pagar: $%.2f\n", total)
+}
+```
+
+### Ejemplo 2: Determinador de hora del día
+
+```go title="main.go"
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+func main() {
+	t := time.Now()
+	hora := t.Hour()
+
+	fmt.Printf("Hora actual: %02d:00\n", hora)
+
+	if hora >= 6 && hora < 12 {
+		fmt.Println("¡Buenos días! ☀️")
+	} else if hora >= 12 && hora < 18 {
+		fmt.Println("¡Buenas tardes! 🌤️")
+	} else if hora >= 18 && hora < 22 {
+		fmt.Println("¡Buenas noches! 🌙")
+	} else {
+		fmt.Println("¡Es hora de dormir! 😴")
+	}
+}
+```
+
+
+## Resumen
+
+- ✅ `if-else` permite ejecutar código condicionalmente
+- ✅ `else if` permite verificar múltiples condiciones
+- ✅ Puedes inicializar variables dentro del `if`
+- ✅ Las llaves `{}` son obligatorias
+- ✅ Usa operadores lógicos (`&&`, `||`, `!`) para condiciones complejas
+- ✅ Evita anidación excesiva para mantener el código legible
+
+<Aside type="note">
+La estructura `if-else` es una de las construcciones más fundamentales en la programación. Dominarla te permitirá crear programas que tomen decisiones inteligentes basadas en datos y condiciones.
+</Aside>

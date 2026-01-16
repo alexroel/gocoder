@@ -1,0 +1,456 @@
+---
+title: Operadores en Go
+description: Domina los operadores básicos en Go para realizar cálculos y manipular valores.
+---
+
+import { Aside, TabItem, Tabs } from '@astrojs/starlight/components';
+
+En Go, los operadores son símbolos especiales que realizan operaciones sobre uno o más operandos (valores o variables). Estos operadores se utilizan para realizar cálculos matemáticos, comparaciones y manipulación de valores.
+
+## Operadores aritméticos básicos
+
+Los operadores aritméticos permiten realizar cálculos matemáticos:
+
+| Operador | Descripción | Ejemplo |
+|----------|-------------|---------|
+| `+` | Suma | `10 + 5 = 15` |
+| `-` | Resta | `10 - 5 = 5` |
+| `*` | Multiplicación | `10 * 5 = 50` |
+| `/` | División | `10 / 5 = 2` |
+| `%` | Módulo (resto) | `10 % 3 = 1` |
+
+### Ejemplo práctico
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	a := 10
+	b := 3
+	
+	fmt.Println("Suma:", a+b)           // 13
+	fmt.Println("Resta:", a-b)          // 7
+	fmt.Println("Multiplicación:", a*b) // 30
+	fmt.Println("División:", a/b)       // 3
+	fmt.Println("Módulo:", a%b)         // 1
+}
+```
+
+**Salida:**
+```
+Suma: 13
+Resta: 7
+Multiplicación: 30
+División: 3
+Módulo: 1
+```
+
+<Aside type="caution" title="Cuidado con la división">
+La división entre enteros en Go siempre produce un entero (trunca los decimales). Si necesitas decimales, al menos uno de los operandos debe ser `float`.
+```go
+fmt.Println(10 / 3)        // 3 (división entera)
+fmt.Println(10.0 / 3)      // 3.333... (división con decimales)
+```
+</Aside>
+
+## Operadores de incremento y decremento
+
+Los operadores `++` y `--` son muy comunes en Go para aumentar o disminuir el valor de una variable en 1.
+
+<Tabs>
+  <TabItem label="Incremento (++)">
+    Incrementa el valor de una variable en 1.
+
+    ```go
+    a := 10
+    a++
+    fmt.Println(a)  // 11
+    ```
+  </TabItem>
+  
+  <TabItem label="Decremento (--)">
+    Decrementa el valor de una variable en 1.
+
+    ```go
+    b := 5
+    b--
+    fmt.Println(b)  // 4
+    ```
+  </TabItem>
+</Tabs>
+
+<Aside type="note">
+En Go, `++` y `--` son **declaraciones**, no expresiones. Esto significa que `x = a++` no es válido. Solo puedes usar `a++` como una declaración separada.
+</Aside>
+
+## Operadores de asignación compuesta
+
+Estos operadores combinan una operación aritmética con una asignación, haciendo el código más conciso:
+
+| Operador | Equivalente | Ejemplo | Resultado |
+|----------|-------------|---------|-----------|
+| `+=` | `a = a + b` | `a += 5` | Suma y asigna |
+| `-=` | `a = a - b` | `a -= 3` | Resta y asigna |
+| `*=` | `a = a * b` | `a *= 2` | Multiplica y asigna |
+| `/=` | `a = a / b` | `a /= 4` | Divide y asigna |
+| `%=` | `a = a % b` | `a %= 3` | Módulo y asigna |
+
+### Ejemplo práctico
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	a := 10
+	a += 5  // a = a + 5
+	fmt.Println("Después de a += 5:", a)  // 15
+
+	b := 20
+	b -= 3  // b = b - 3
+	fmt.Println("Después de b -= 3:", b)  // 17
+
+	c := 7
+	c *= 3  // c = c * 3
+	fmt.Println("Después de c *= 3:", c)  // 21
+
+	d := 100
+	d /= 5  // d = d / 5
+	fmt.Println("Después de d /= 5:", d)  // 20
+
+	e := 15
+	e %= 4  // e = e % 4
+	fmt.Println("Después de e %= 4:", e)  // 3
+}
+```
+
+**Salida:**
+```
+Después de a += 5: 15
+Después de b -= 3: 17
+Después de c *= 3: 21
+Después de d /= 5: 20
+Después de e %= 4: 3
+```
+
+<Aside type="tip" title="Casos de uso comunes">
+Los operadores de asignación compuesta son muy útiles para:
+- Contadores: `contador += 1`
+- Acumuladores: `total += precio`
+- Descuentos: `precio -= descuento`
+- Multiplicadores: `cantidad *= factor`
+</Aside>
+
+
+## Operadores booleanos relacionados
+
+Los operadores relacionales y lógicos son utilizados en conjunto en las expresiones lógicas de Go para evaluar condiciones complejas y producir un resultado booleano (`true` o `false`).
+
+## Operadores de comparación
+
+Se usan para comparar dos valores y devolver un valor booleano según el resultado de la comparación.
+
+| Operador | Descripción | Ejemplo |
+|----------|-------------|---------|
+| `==` | Igual a | `5 == 5` → `true` |
+| `!=` | Diferente de | `5 != 3` → `true` |
+| `<` | Menor que | `3 < 5` → `true` |
+| `>` | Mayor que | `5 > 3` → `true` |
+| `<=` | Menor o igual que | `5 <= 5` → `true` |
+| `>=` | Mayor o igual que | `5 >= 3` → `true` |
+
+### Ejemplos de comparación
+
+<Tabs>
+  <TabItem label="Números">
+    ```go title="main.go"
+    package main
+
+    import "fmt"
+
+    func main() {
+        fmt.Println(1 == 1)   // true
+        fmt.Println(1 != 2)   // true
+        fmt.Println(2 < 3)    // true
+        fmt.Println(3 > 4)    // false
+        fmt.Println(4 <= 4)   // true
+        fmt.Println(5 >= 6)   // false
+    }
+    ```
+  </TabItem>
+  
+  <TabItem label="Cadenas">
+    ```go title="main.go"
+    package main
+
+    import "fmt"
+
+    func main() {
+        fmt.Println("hola" == "hola")       // true
+        fmt.Println("hola" != "adios")      // true
+        fmt.Println("abc" < "def")          // true (orden alfabético)
+        fmt.Println("ghi" > "fgh")          // true
+        fmt.Println("hij" <= "hij")         // true
+        fmt.Println("klm" >= "klmno")       // false
+    }
+    ```
+  </TabItem>
+  
+  <TabItem label="Booleanos">
+    ```go title="main.go"
+    package main
+
+    import "fmt"
+
+    func main() {
+        fmt.Println(true == true)           // true
+        fmt.Println(false != true)          // true
+        fmt.Println(true && false == false) // true
+        fmt.Println(true || false == true)  // true
+    }
+    ```
+  </TabItem>
+</Tabs>
+
+<Aside type="note">
+Las cadenas se comparan en orden lexicográfico (alfabético). "abc" < "def" es `true` porque 'a' viene antes que 'd' en el alfabeto.
+</Aside>
+
+## Operadores lógicos
+
+Los operadores lógicos evalúan expresiones booleanas y producen un resultado booleano.
+
+| Operador | Nombre | Descripción | Ejemplo |
+|----------|--------|-------------|---------|
+| `&&` | AND | Verdadero si **ambas** condiciones son verdaderas | `true && true` → `true` |
+| `\|\|` | OR | Verdadero si **al menos una** condición es verdadera | `true \|\| false` → `true` |
+| `!` | NOT | Invierte el valor booleano | `!true` → `false` |
+
+### Operador AND lógico (&&)
+
+El operador `&&` devuelve `true` solo si **ambas** expresiones son verdaderas.
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	x := true
+	y := false
+	
+	fmt.Println(x && x)  // true (ambos true)
+	fmt.Println(x && y)  // false (uno es false)
+	fmt.Println(y && y)  // false (ambos false)
+}
+```
+
+**Ejemplo práctico:**
+```go
+edad := 25
+tieneID := true
+
+if edad >= 18 && tieneID {
+	fmt.Println("Puede votar")
+}
+```
+
+### Operador OR lógico (||)
+
+El operador `||` devuelve `true` si **al menos una** de las expresiones es verdadera.
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	x := true
+	y := false
+	
+	fmt.Println(x || x)  // true
+	fmt.Println(x || y)  // true (al menos uno es true)
+	fmt.Println(y || y)  // false (ambos false)
+}
+```
+
+**Ejemplo práctico:**
+```go
+esFinDeSemana := true
+esVacacion := false
+
+if esFinDeSemana || esVacacion {
+	fmt.Println("¡Puedes descansar!")
+}
+```
+
+### Operador NOT lógico (!)
+
+El operador `!` invierte el valor booleano: `true` se convierte en `false` y viceversa.
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	x := true
+	y := false
+	
+	fmt.Println(!x)  // false
+	fmt.Println(!y)  // true
+}
+```
+
+**Ejemplo práctico:**
+```go
+estaLloviendo := false
+
+if !estaLloviendo {
+	fmt.Println("Puedes salir sin paraguas")
+}
+```
+
+## Tabla de verdad
+
+<Aside type="tip" title="Referencia rápida">
+
+**AND (&&)**
+| A | B | A && B |
+|---|---|--------|
+| true | true | **true** |
+| true | false | false |
+| false | true | false |
+| false | false | false |
+
+**OR (||)**
+| A | B | A \|\| B |
+|---|---|--------|
+| true | true | **true** |
+| true | false | **true** |
+| false | true | **true** |
+| false | false | false |
+
+**NOT (!)**
+| A | !A |
+|---|-----|
+| true | **false** |
+| false | **true** |
+
+</Aside>
+
+## Expresiones complejas
+
+Las expresiones pueden combinar múltiples operadores. El orden de evaluación es importante:
+
+1. **Paréntesis** `()` - Se evalúan primero
+2. **Operadores aritméticos** - `*`, `/`, `%`, luego `+`, `-`
+3. **Operadores de comparación** - `==`, `!=`, `<`, `>`, `<=`, `>=`
+4. **Operadores lógicos** - `!`, luego `&&`, luego `||`
+
+### Ejemplo con expresiones complejas
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	x := 5
+	y := 10
+	z := 15
+
+	// Expresión compleja
+	resultado := ((x+y)*z)/(x*y) > z && x != y
+
+	fmt.Println("Resultado:", resultado) // false
+	
+	// Desglosando la expresión:
+	// 1. (x+y) = 15
+	// 2. 15*z = 15*15 = 225
+	// 3. x*y = 5*10 = 50
+	// 4. 225/50 = 4
+	// 5. 4 > 15 = false
+	// 6. x != y = 5 != 10 = true
+	// 7. false && true = false
+}
+```
+
+<Aside type="caution" title="Usa paréntesis para claridad">
+Aunque Go respeta el orden de precedencia de operadores, usar paréntesis hace tu código más legible y previene errores:
+
+```go
+// Menos claro
+if edad >= 18 && tieneLicencia || esEmergencia
+
+// Más claro
+if (edad >= 18 && tieneLicencia) || esEmergencia
+```
+</Aside>
+
+## Evaluación de cortocircuito
+
+Go utiliza **evaluación de cortocircuito** (short-circuit evaluation) en operadores lógicos:
+
+- **AND (`&&`)**: Si la primera expresión es `false`, no evalúa la segunda
+- **OR (`||`)**: Si la primera expresión es `true`, no evalúa la segunda
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func funcionCostosa() bool {
+	fmt.Println("Función ejecutada")
+	return true
+}
+
+func main() {
+	// La función NO se ejecuta porque false && ...
+	if false && funcionCostosa() {
+		fmt.Println("Esto no se imprime")
+	}
+	
+	// La función NO se ejecuta porque true || ...
+	if true || funcionCostosa() {
+		fmt.Println("Esto sí se imprime")
+	}
+}
+```
+
+<Aside type="tip">
+La evaluación de cortocircuito puede mejorar el rendimiento al evitar evaluaciones innecesarias y también es útil para prevenir errores:
+
+```go
+if puntero != nil && puntero.valor > 0 {
+	// Seguro: primero verificamos que puntero no sea nil
+}
+```
+</Aside>
+
+## Resumen
+
+En este módulo has aprendido sobre los operadores básicos en Go:
+
+- **Operadores aritméticos**: Para realizar cálculos matemáticos (`+`, `-`, `*`, `/`, `%`)
+- **Operadores de incremento y decremento**: Para aumentar o disminuir valores (`++`, `--`)
+- **Operadores de asignación**: Para combinar operaciones y asignaciones (`+=`, `-=`, `*=`, `/=`, `%=`)
+
+<Aside type="note">
+Estos operadores son fundamentales para realizar cálculos y manipular valores en Go. Con estos conceptos básicos podrás construir expresiones matemáticas y lógica en tus programas.
+</Aside>
+
+- Los operadores de comparación devuelven valores booleanos
+- Los operadores lógicos combinan condiciones booleanas
+- `&&` requiere que ambas condiciones sean verdaderas
+- `||` requiere que al menos una condición sea verdadera
+- `!` invierte el valor booleano
+- Usa paréntesis para controlar el orden de evaluación
+- Go usa evaluación de cortocircuito para optimizar
+
+<Aside type="note">
+Estos operadores son fundamentales para las estructuras de control que veremos en las siguientes lecciones: `if`, `else`, `switch` y `for`.
+</Aside>

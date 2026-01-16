@@ -1,0 +1,127 @@
+---
+title: Devolver y manejar un error
+description: Implementa manejo de errores robusto en tu módulo Go
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import { Code } from '@astrojs/starlight/components';
+
+## Devolver y manejar un error
+
+:::caution[Importancia del manejo de errores]
+El manejo de errores es una característica esencial de un código sólido. En esta sección, agregarás código para devolver un error desde el módulo `greetings` y luego manejarlo en el llamador.
+:::
+
+No tiene sentido enviar un saludo si no sabes a quién saludar. Vamos a devolver un error al llamador si el nombre está vacío.
+
+## Actualizar el módulo greetings
+
+<Steps>
+
+1. **Modifica greetings.go**
+
+   Actualiza el archivo `greetings/greetings.go` con el siguiente código:
+
+   <Code code={`package greetings
+
+    import (
+        "errors"
+        "fmt"
+    )
+
+    // Hello devuelve un saludo para la persona especificada.
+    func Hello(name string) (string, error) {
+        // Si no se proporcionó ningún nombre, devuelve un error con un mensaje.
+        if name == "" {
+            return "", errors.New("nombre vacío")
+        }
+
+        // Si se recibió un nombre, devuelve un valor que incluye el nombre
+        // en un mensaje de saludo.
+        message := fmt.Sprintf("¡Hola, %v! ¡Bienvenido!", name)
+        return message, nil
+    }`} lang="go" title="greetings/greetings.go" />
+
+   :::note[Cambios realizados]
+   - **Múltiples valores de retorno**: La función ahora devuelve dos valores: una cadena y un error
+   - **Paquete errors**: Se importó el paquete `errors` de la biblioteca estándar para usar `errors.New()`
+   - **Validación**: Se agregó una declaración `if` para verificar solicitudes inválidas (cadena vacía)
+   - **nil como éxito**: Se devuelve `nil` (sin error) como segundo valor en la devolución exitosa
+   :::
+
+   :::tip[Patrón de Go]
+   Cualquier función de Go puede devolver múltiples valores. Este es un patrón común en Go para el manejo de errores.
+   :::
+
+2. **Actualiza el código llamador**
+
+   Modifica `hello/hello.go` para manejar el error devuelto:
+
+   <Code code={`package main
+
+    import (
+        "fmt"
+        "log"
+        "example.com/greetings"
+    )
+
+    func main() {
+        // Establece las propiedades del Logger predefinido, incluyendo
+        // el prefijo de las entradas de registro y una bandera para deshabilitar la impresión
+        // de la hora, el archivo fuente y el número de línea.
+        log.SetPrefix("greetings: ")
+        log.SetFlags(0)
+
+        // Solicita un mensaje de saludo.
+        mensaje, err := greetings.Hello("")
+        // Si se devolvió un error, imprímelo en la consola y
+        // sal del programa.
+        if err != nil {
+            log.Fatal(err)
+        }
+
+        // Si no se devolvió un error, imprime el mensaje devuelto
+        // en la consola.
+        fmt.Println(mensaje)
+    }`} lang="go" title="hello/hello.go" />
+
+   :::note[Cambios en el código]
+   - **Configuración del log**: Se configuró el paquete `log` para imprimir "greetings: " al inicio de los mensajes
+   - **Captura de error**: Se asignaron ambas devoluciones de `Hello`, incluido el error, a variables
+   - **Argumento vacío**: Se cambió el argumento de `Hello` a una cadena vacía para probar el manejo de errores
+   - **Verificación de error**: Se busca un valor de error no nulo antes de continuar
+   - **log.Fatal**: Si hay un error, se imprime y se detiene el programa
+   :::
+
+3. **Prueba el código**
+
+   En la línea de comandos, en el directorio `hello`, ejecuta:
+
+   ```bash
+   go run .
+   ```
+
+   **Salida esperada:**
+   ```
+   greetings: nombre vacío
+   exit status 1
+   ```
+
+   :::tip[Patrón común en Go]
+   Este es un manejo común de errores en Go: **Devolver un error como valor** para que el llamador pueda verificarlo.
+   :::
+
+</Steps>
+
+## Resumen
+
+Has implementado exitosamente el manejo de errores en tu módulo. Ahora tu código:
+
+- ✅ Valida la entrada antes de procesarla
+- ✅ Devuelve errores descriptivos
+- ✅ Maneja errores apropiadamente en el llamador
+- ✅ Proporciona mensajes de error claros al usuario
+
+:::tip[Próximo paso]
+A continuación, utilizarás una slice de Go para devolver un saludo seleccionado al azar.
+:::

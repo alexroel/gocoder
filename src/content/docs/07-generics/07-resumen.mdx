@@ -1,0 +1,113 @@
+---
+title: "Resumen"
+description: Recapitulación de Generics en Go.
+---
+
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+## Resumen
+
+En esta sección exploramos los **Generics en Go**, una funcionalidad que permite escribir código flexible, reutilizable y seguro.
+
+### ¿Qué aprendimos?
+
+<CardGrid>
+
+<Card title="Parámetros de tipos" icon="puzzle">
+Marcadores entre `[]` que permiten crear funciones y estructuras genéricas
+</Card>
+
+<Card title="Restricciones" icon="seti:lock">
+Interfaces que limitan qué tipos pueden usarse con los genéricos
+</Card>
+
+<Card title="Operadores" icon="rocket">
+Usar `comparable` y `Ordered` para operaciones de comparación
+</Card>
+
+<Card title="Estructuras genéricas" icon="document">
+Structs con parámetros de tipos para máxima flexibilidad
+</Card>
+
+</CardGrid>
+
+---
+
+## Conceptos clave
+
+### Sintaxis básica
+
+```go
+// Función genérica
+func Suma[T int | float64](a, b T) T {
+    return a + b
+}
+
+// Estructura genérica
+type Stack[T any] struct {
+    items []T
+}
+```
+
+### Tipos de restricciones
+
+| Restricción | Uso |
+|-------------|-----|
+| `any` | Cualquier tipo |
+| `comparable` | Tipos que soportan `==` y `!=` |
+| `constraints.Ordered` | Tipos ordenables (`<`, `>`) |
+| `constraints.Integer` | Tipos enteros |
+| `constraints.Float` | Tipos flotantes |
+| `~int` | Tipo base y derivados |
+| `T \| U` | Unión de tipos |
+
+### Crear restricciones personalizadas
+
+```go
+type Number interface {
+    ~int | ~float64
+}
+```
+
+---
+
+## Beneficios de Generics
+
+<CardGrid>
+
+<Card title="DRY" icon="approve-check">
+No repetir código para diferentes tipos
+</Card>
+
+<Card title="Seguridad de tipos" icon="seti:lock">
+Errores detectados en tiempo de compilación
+</Card>
+
+<Card title="Rendimiento" icon="rocket">
+Sin overhead de reflection o type assertions
+</Card>
+
+<Card title="Legibilidad" icon="document">
+Código más claro y expresivo
+</Card>
+
+</CardGrid>
+
+---
+
+## Cuándo usar Generics
+
+| Usar Generics ✅ | Evitar Generics ❌ |
+|------------------|-------------------|
+| Colecciones (Stack, Queue, List) | Funciones simples de un solo tipo |
+| Algoritmos reutilizables | Cuando `interface{}` es suficiente |
+| Utilidades genéricas (Map, Filter) | API públicas donde tipos concretos son más claros |
+| Estructuras de datos comunes | Complejidad innecesaria |
+
+<Aside type="tip">
+¡Felicitaciones! Has completado la sección de Generics. Ahora tienes herramientas poderosas para escribir código más flexible y reutilizable en Go.
+</Aside>
+
+---
+
+**¡Continúa aprendiendo con la siguiente sección del curso!** 🚀

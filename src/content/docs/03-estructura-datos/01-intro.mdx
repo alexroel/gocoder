@@ -1,0 +1,152 @@
+---
+title: "Introducción"
+description: Aprende sobre las estructuras de datos en Go y cómo usarlas eficientemente.
+---
+
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+## Estructuras de Datos en Go
+Maneja datos de manera eficiente y efectiva 📊
+
+<Aside type="tip">
+¡Bienvenidos a la sección de Estructura de Datos en el curso de Go! En esta sección, exploraremos una variedad de herramientas y técnicas para manejar datos de manera eficiente y efectiva en programas Go.
+</Aside>
+
+### ¿Qué aprenderás?
+
+En esta sección descubrirás cómo Go proporciona estructuras de datos poderosas para organizar y manipular información en tus programas.
+
+<CardGrid>
+
+<Card title="Matrices (Arrays)" icon="seti:config">
+Colecciones de elementos del mismo tipo con longitud fija. Almacenan datos en estructura rectangular.
+</Card>
+
+<Card title="Rebanadas (Slices)" icon="list-format">
+Subconjuntos dinámicos de matrices. Flexibles y poderosos para manipular secciones de datos.
+</Card>
+
+<Card title="Mapas (Maps)" icon="puzzle">
+Estructuras clave-valor para almacenar y recuperar datos asociados de forma eficiente.
+</Card>
+
+<Card title="Estructuras (Structs)" icon="seti:todo">
+Agrupan diferentes tipos de datos en una sola unidad lógica personalizada.
+</Card>
+
+<Card title="Punteros y Métodos" icon="seti:code-climate">
+Acceso directo a memoria y funciones asociadas a tipos específicos de datos.
+</Card>
+
+<Card title="Interfaces" icon="approve-check">
+Definen comportamientos que diferentes tipos deben cumplir. Código genérico y reutilizable.
+</Card>
+
+</CardGrid>
+
+### Ruta de aprendizaje
+
+Comenzaremos con las **matrices**, que son colecciones de elementos del mismo tipo almacenados en una estructura de datos rectangular. A continuación, estudiaremos las **rebanadas** (slices), que son subconjuntos de una matriz y se utilizan frecuentemente para manipular partes específicas de una estructura de datos.
+
+Continuaremos con los **mapas**, estructuras de datos más complejas que permiten almacenar y recuperar valores asociados a claves específicas. Examinaremos las **estructuras** (structs), una forma de agrupar diferentes tipos de datos en una sola unidad lógica.
+
+Además, exploraremos los **punteros** y los **métodos**, herramientas poderosas para trabajar con datos en Go. Los punteros permiten acceder y manipular directamente la memoria de una computadora, mientras que los métodos son funciones asociadas a un tipo de datos específico.
+
+Por último, estudiaremos las **interfaces**, una forma de definir comportamientos que deben cumplir diferentes tipos de datos en un programa. Las interfaces permiten escribir código más genérico y reutilizable, simplificando significativamente el desarrollo de software.
+
+### Comparación de estructuras
+
+<div style="overflow-x: auto;">
+
+| Estructura | Tamaño | Uso principal | Flexibilidad |
+|------------|---------|---------------|--------------|
+| **Array** | Fijo | Datos de tamaño conocido | Baja |
+| **Slice** | Dinámico | Colecciones flexibles | Alta |
+| **Map** | Dinámico | Búsqueda por clave | Alta |
+| **Struct** | Fijo | Datos relacionados | Media |
+
+</div>
+
+### Ejemplo de cada estructura
+
+```go
+// Array: tamaño fijo
+var numeros [5]int = [5]int{1, 2, 3, 4, 5}
+
+// Slice: tamaño dinámico
+dias := []string{"Lunes", "Martes", "Miércoles"}
+
+// Map: pares clave-valor
+edades := map[string]int{"Ana": 25, "Luis": 30}
+
+// Struct: datos agrupados
+type Persona struct {
+    Nombre string
+    Edad   int
+}
+```
+
+### Conceptos previos necesarios
+
+<Aside type="note">
+Antes de comenzar con las estructuras de datos, asegúrate de tener conocimientos sobre:
+
+- ✅ Variables y tipos de datos básicos
+- ✅ Control de flujo (if, for, switch)
+- ✅ Funciones y parámetros
+- ✅ Declaración e inicialización de variables
+
+Si necesitas repasar estos conceptos, revisa las secciones anteriores del curso.
+</Aside>
+
+### ¿Por qué son importantes?
+
+Las estructuras de datos son fundamentales en programación porque:
+
+1. **Organización**: Mantienen datos relacionados juntos y accesibles
+2. **Eficiencia**: Optimizan el uso de memoria y velocidad de acceso
+3. **Escalabilidad**: Permiten manejar grandes cantidades de información
+4. **Claridad**: Código más legible y mantenible
+5. **Reutilización**: Patrones que se aplican en múltiples problemas
+
+### Preparación
+
+<CardGrid>
+
+<Card title="Editor listo" icon="seti:config">
+Asegúrate de tener VS Code o tu editor configurado con Go
+</Card>
+
+<Card title="Go instalado" icon="approve-check">
+Verifica que tienes Go 1.20 o superior instalado
+</Card>
+
+<Card title="Práctica constante" icon="rocket">
+Cada concepto incluye ejemplos para que experimentes
+</Card>
+
+</CardGrid>
+
+## ¿Listo para comenzar?
+
+<Aside type="tip">
+¡Prepárate para sumergirte en el emocionante mundo de las estructuras de datos en Go! Cada lección incluye ejemplos prácticos que podrás ejecutar y modificar para experimentar con los conceptos.
+
+Al final de la sección, construirás un **proyecto completo** de gestor de tareas que integra todos los conceptos aprendidos.
+</Aside>
+
+### Proyecto final de la sección
+
+Al completar esta sección, desarrollarás un **Gestor de Tareas** que permitirá:
+
+- 📝 Agregar tareas con nombre y descripción
+- ✅ Marcar tareas como completadas
+- ✏️ Editar información de tareas existentes
+- 🗑️ Eliminar tareas de la lista
+- 📋 Visualizar todas las tareas pendientes
+
+Este proyecto integrará structs, slices, punteros y métodos en una aplicación interactiva por consola.
+
+---
+
+**¡Comencemos explorando las matrices en la siguiente lección!** 🚀

@@ -1,0 +1,552 @@
+---
+title: "Matrices (Arrays)"
+description: Aprende sobre matrices en Go, colecciones de elementos con tamaño fijo.
+---
+
+import { Aside, Card, CardGrid, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+
+## Matrices en Go
+Colecciones de elementos del mismo tipo con tamaño fijo 📏
+
+Las matrices (arrays) de Go son una estructura de datos fundamental que se utiliza para almacenar un conjunto de elementos del mismo tipo. Se definen con una longitud fija y pueden ser de cualquier tipo de datos, incluidos tipos definidos por el usuario.
+
+<Aside type="note">
+Una matriz en Go tiene un tamaño fijo que se define en tiempo de compilación y no puede cambiar durante la ejecución del programa. Si necesitas una colección dinámica, utiliza **slices** (rebanadas), que veremos en la próxima lección.
+</Aside>
+
+### Características clave
+
+<CardGrid>
+
+<Card title="Tamaño fijo" icon="seti:lock">
+La longitud se define al crear la matriz y no puede cambiar
+</Card>
+
+<Card title="Mismo tipo" icon="seti:config">
+Todos los elementos deben ser del mismo tipo de dato
+</Card>
+
+<Card title="Indexación" icon="list-format">
+Acceso a elementos mediante índices de 0 a n-1
+</Card>
+
+<Card title="Valor por defecto" icon="approve-check">
+Elementos no inicializados tienen el valor cero del tipo
+</Card>
+
+</CardGrid>
+
+## Declaración de matrices
+
+En Go, las matrices se pueden declarar utilizando la siguiente sintaxis:
+
+```go
+var matriz [numeroElementos]tipoDato
+```
+
+Donde:
+- `matriz` es el nombre de la matriz
+- `numeroElementos` es el número de elementos que contendrá
+- `tipoDato` es el tipo de datos de los elementos
+
+### Ejemplo básico
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    // Declarar una matriz de 5 enteros
+    var numeros [5]int
+    
+    fmt.Println(numeros) // [0 0 0 0 0]
+}
+```
+
+<Aside type="tip">
+Los elementos de una matriz no inicializada tienen el valor cero de su tipo:
+- `int`: 0
+- `float64`: 0.0
+- `string`: ""
+- `bool`: false
+</Aside>
+
+### Asignar valores
+
+Para asignar valores a los elementos individuales de una matriz:
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    var numeros [5]int
+    
+    // Asignar valores individualmente
+    numeros[0] = 10
+    numeros[1] = 20
+    numeros[2] = 30
+    numeros[3] = 40
+    numeros[4] = 50
+    
+    fmt.Println(numeros) // [10 20 30 40 50]
+}
+```
+
+## Inicialización de matrices
+
+Es posible inicializar una matriz con valores en la misma línea en la que se define:
+
+<Tabs>
+<TabItem label="Inicialización completa">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    // Declarar e inicializar con tamaño explícito
+    var frutas = [3]string{"Manzana", "Banana", "Naranja"}
+    
+    fmt.Println(frutas) // [Manzana Banana Naranja]
+    fmt.Println("Primera fruta:", frutas[0])
+}
+```
+
+</TabItem>
+<TabItem label="Sintaxis corta">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    // Usando := para declarar e inicializar
+    colores := [4]string{"Rojo", "Verde", "Azul", "Amarillo"}
+    
+    fmt.Println(colores)
+}
+```
+
+</TabItem>
+<TabItem label="Inicialización parcial">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    // Inicializar solo algunos elementos
+    var valores = [5]int{10, 20} // [10 20 0 0 0]
+    
+    fmt.Println(valores)
+}
+```
+
+</TabItem>
+</Tabs>
+
+### Puntos suspensivos en matrices
+
+Cuando no sabes cuántas posiciones necesitas pero sí conoces el conjunto de elementos, usa puntos suspensivos `(...)` para que Go calcule automáticamente el tamaño:
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    // Go calcula automáticamente el tamaño (5 elementos)
+    numeros := [...]int{10, 20, 30, 40, 50}
+    
+    fmt.Println(numeros)
+    fmt.Printf("Longitud: %d\n", len(numeros))
+}
+```
+
+<Aside type="tip">
+Usar `[...]` es conveniente cuando inicializas todos los valores y quieres evitar contar manualmente los elementos. El compilador determina el tamaño basándose en los valores proporcionados.
+</Aside>
+
+## Acceder a los elementos
+
+Para acceder a elementos individuales de una matriz, utiliza la notación de corchetes con el índice:
+
+```go
+valor := matriz[indice]
+```
+
+<Aside type="caution">
+Los índices en Go comienzan en **0**. Para una matriz de tamaño `n`, los índices válidos van de `0` a `n-1`. Acceder a un índice fuera de rango causará un **panic** en tiempo de ejecución.
+</Aside>
+
+### Ejemplo completo
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    dias := [7]string{
+        "Domingo", "Lunes", "Martes", "Miércoles",
+        "Jueves", "Viernes", "Sábado",
+    }
+    
+    // Acceder a elementos específicos
+    fmt.Println("Primer día:", dias[0])
+    fmt.Println("Último día:", dias[6])
+    
+    // Modificar un elemento
+    dias[0] = "Dom"
+    fmt.Println("Modificado:", dias[0])
+    
+    // Obtener la longitud
+    fmt.Println("Total de días:", len(dias))
+}
+```
+
+## Iterando matrices con for
+
+Las matrices se pueden recorrer usando bucles `for` de diferentes maneras:
+
+<Tabs>
+<TabItem label="For clásico">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    numeros := [5]int{10, 20, 30, 40, 50}
+    
+    // Iterar usando índices
+    for i := 0; i < len(numeros); i++ {
+        fmt.Printf("Índice %d: %d\n", i, numeros[i])
+    }
+}
+```
+
+</TabItem>
+<TabItem label="For range (solo valor)">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    frutas := [3]string{"Manzana", "Banana", "Naranja"}
+    
+    // Iterar solo por valores
+    for _, fruta := range frutas {
+        fmt.Println(fruta)
+    }
+}
+```
+
+</TabItem>
+<TabItem label="For range (índice y valor)">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    colores := [4]string{"Rojo", "Verde", "Azul", "Amarillo"}
+    
+    // Iterar con índice y valor
+    for indice, color := range colores {
+        fmt.Printf("%d: %s\n", indice, color)
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+<Aside type="tip">
+La forma más idiomática en Go para iterar sobre arrays es usar `range`. Proporciona tanto el índice como el valor en cada iteración. Usa `_` para ignorar el índice si no lo necesitas.
+</Aside>
+
+### Ejemplo práctico: Calcular suma y promedio
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    calificaciones := [5]float64{8.5, 9.0, 7.5, 9.5, 8.0}
+    
+    var suma float64
+    for _, calificacion := range calificaciones {
+        suma += calificacion
+    }
+    
+    promedio := suma / float64(len(calificaciones))
+    
+    fmt.Printf("Calificaciones: %v\n", calificaciones)
+    fmt.Printf("Suma: %.2f\n", suma)
+    fmt.Printf("Promedio: %.2f\n", promedio)
+}
+```
+
+**Salida:**
+```
+Calificaciones: [8.5 9 7.5 9.5 8]
+Suma: 42.50
+Promedio: 8.50
+```
+
+## Matrices multidimensionales
+
+Go admite matrices multidimensionales cuando necesitas trabajar con estructuras de datos complejas como tablas, grillas o matrices matemáticas.
+
+### Sintaxis
+
+```go
+var matriz [numeroFilas][numeroColumnas]tipoDato
+```
+
+### Ejemplo: Matriz 2D (tabla)
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    // Declarar e inicializar matriz 3x3
+    var matriz = [3][3]int{
+        {1, 2, 3},
+        {4, 5, 6},
+        {7, 8, 9},
+    }
+    
+    // Mostrar matriz completa
+    fmt.Println("Matriz completa:")
+    fmt.Println(matriz)
+    
+    // Acceder a elemento específico (fila 1, columna 2)
+    fmt.Printf("\nElemento [1][2]: %d\n", matriz[1][2])
+}
+```
+
+**Salida:**
+```
+Matriz completa:
+[[1 2 3] [4 5 6] [7 8 9]]
+
+Elemento [1][2]: 6
+```
+
+### Iterar matriz bidimensional
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    matriz := [3][3]int{
+        {1, 2, 3},
+        {4, 5, 6},
+        {7, 8, 9},
+    }
+    
+    fmt.Println("Matriz:")
+    for i := 0; i < 3; i++ {
+        for j := 0; j < 3; j++ {
+            fmt.Printf("%d ", matriz[i][j])
+        }
+        fmt.Println() // Nueva línea después de cada fila
+    }
+}
+```
+
+**Salida:**
+```
+Matriz:
+1 2 3 
+4 5 6 
+7 8 9
+```
+
+### Ejemplo: Crear tabla de multiplicar
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    // Crear tabla de multiplicar 10x10
+    var tabla [10][10]int
+    
+    // Llenar la tabla
+    for i := 0; i < 10; i++ {
+        for j := 0; j < 10; j++ {
+            tabla[i][j] = (i + 1) * (j + 1)
+        }
+    }
+    
+    // Mostrar algunas filas
+    fmt.Println("Tabla de multiplicar (primeras 5 filas):")
+    for i := 0; i < 5; i++ {
+        fmt.Printf("Fila %d: %v\n", i+1, tabla[i])
+    }
+}
+```
+
+## Ejemplos prácticos
+
+### 1. Encontrar el valor máximo
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    numeros := [8]int{23, 45, 12, 67, 34, 89, 10, 56}
+    
+    maximo := numeros[0]
+    for _, num := range numeros {
+        if num > maximo {
+            maximo = num
+        }
+    }
+    
+    fmt.Printf("Números: %v\n", numeros)
+    fmt.Printf("Valor máximo: %d\n", maximo)
+}
+```
+
+### 2. Contar elementos que cumplen una condición
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    edades := [10]int{15, 22, 18, 30, 17, 25, 16, 28, 19, 21}
+    
+    mayoresDeEdad := 0
+    for _, edad := range edades {
+        if edad >= 18 {
+            mayoresDeEdad++
+        }
+    }
+    
+    fmt.Printf("Edades: %v\n", edades)
+    fmt.Printf("Mayores de edad (≥18): %d\n", mayoresDeEdad)
+}
+```
+
+### 3. Invertir una matriz
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    original := [5]int{10, 20, 30, 40, 50}
+    var invertida [5]int
+    
+    // Copiar en orden inverso
+    for i := 0; i < len(original); i++ {
+        invertida[i] = original[len(original)-1-i]
+    }
+    
+    fmt.Printf("Original:  %v\n", original)
+    fmt.Printf("Invertida: %v\n", invertida)
+}
+```
+
+## Comparación de matrices
+
+En Go, puedes comparar matrices directamente con `==` y `!=` si son del mismo tipo y tamaño:
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    a := [3]int{1, 2, 3}
+    b := [3]int{1, 2, 3}
+    c := [3]int{1, 2, 4}
+    
+    fmt.Println("a == b:", a == b) // true
+    fmt.Println("a == c:", a == c) // false
+}
+```
+
+<Aside type="note">
+Las matrices son **valores** en Go, no referencias. Cuando asignas o pasas una matriz a una función, se crea una **copia completa**. Para evitar copias costosas con matrices grandes, usa slices o punteros.
+</Aside>
+
+## Mejores prácticas
+
+<Steps>
+
+1. **Usa slices en lugar de arrays cuando sea posible**
+   Los slices son más flexibles y se usan más frecuentemente en Go
+
+2. **Especifica el tamaño solo cuando sea fijo**
+   Si el tamaño puede cambiar, un slice es mejor opción
+
+3. **Usa `range` para iterar**
+   Es más idiomático y evita errores de índice fuera de rango
+
+4. **Considera el costo de copia**
+   Las matrices grandes se copian completamente al pasarlas a funciones
+
+5. **Inicializa con valores cuando sea posible**
+   Hace el código más legible y previene valores inesperados
+
+</Steps>
+
+## Matriz vs Slice
+
+<div style="overflow-x: auto;">
+
+| Característica | Matriz (Array) | Rebanada (Slice) |
+|----------------|----------------|------------------|
+| **Tamaño** | Fijo en compilación | Dinámico en ejecución |
+| **Declaración** | `[n]tipo` | `[]tipo` |
+| **Flexibilidad** | Baja | Alta |
+| **Paso a funciones** | Se copia completamente | Se pasa referencia |
+| **Uso típico** | Tamaño conocido y fijo | Colecciones dinámicas |
+| **Memoria** | Valor | Referencia a array |
+
+</div>
+
+<Aside type="tip">
+En la práctica, **los slices se usan mucho más frecuentemente** que los arrays en Go por su flexibilidad. Los arrays se usan principalmente cuando el tamaño es conocido y no cambiará nunca, o como base subyacente de los slices.
+</Aside>
+
+## Resumen
+
+Has aprendido sobre matrices en Go:
+
+- ✅ Declarar matrices con tamaño fijo
+- ✅ Inicializar matrices con valores
+- ✅ Usar puntos suspensivos `[...]` para tamaño automático
+- ✅ Acceder y modificar elementos
+- ✅ Iterar matrices con `for` y `range`
+- ✅ Trabajar con matrices multidimensionales
+- ✅ Aplicar operaciones comunes (máximo, conteo, inversión)
+- ✅ Entender la diferencia entre arrays y slices
+
+En la próxima lección, exploraremos **slices** (rebanadas), que ofrecen mucha más flexibilidad para trabajar con colecciones de datos en Go.

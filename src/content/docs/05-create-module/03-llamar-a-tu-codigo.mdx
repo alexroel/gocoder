@@ -1,0 +1,149 @@
+---
+title: Llamar a tu código desde otro módulo
+description: Aprende a usar tu módulo desde otra aplicación Go
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import { FileTree } from '@astrojs/starlight/components';
+import { Code } from '@astrojs/starlight/components';
+
+## Llamar a tu código desde otro módulo
+
+En la sección anterior, creaste un módulo llamado `greetings`. En esta sección, escribirás código para hacer llamadas a la función `Hello` en el módulo que acabas de crear. Escribirás código que se puede ejecutar como una aplicación y que llama al código en el módulo `greetings`.
+
+## Estructura de directorios objetivo
+
+Después de crear el directorio `hello`, deberías tener tanto un directorio `hello` como un directorio `greetings` en el mismo nivel en la jerarquía:
+
+<FileTree>
+- home/
+  - greetings/
+    - greetings.go
+    - go.mod
+  - hello/
+    - hello.go
+    - go.mod
+</FileTree>
+
+## Pasos para crear el módulo llamador
+
+<Steps>
+
+1. **Crea el directorio hello**
+
+   Desde el directorio `greetings`, ejecuta:
+
+   ```bash
+   cd ..
+   mkdir hello
+   cd hello
+   ```
+
+2. **Habilita el seguimiento de dependencias**
+
+   Ejecuta el comando `go mod init` para crear el archivo `go.mod`:
+
+   ```bash
+   go mod init example.com/hello
+   ```
+
+   **Salida esperada:**
+   ```
+   go: creando nuevo go.mod: módulo example.com/hello
+   ```
+
+3. **Crea el archivo hello.go**
+
+   En tu editor de texto, crea un archivo `hello.go` con el siguiente código:
+
+   <Code code={`
+   package main
+
+   import (
+      "fmt"
+      "example.com/greetings"
+   )
+
+   func main() {
+      // Obtén un mensaje de saludo e imprímelo.
+      mensaje := greetings.Hello("Gladys")
+      fmt.Println(mensaje)
+   }`} lang="go" title="hello.go" />
+
+   :::note[Explicación del código]
+   - **`package main`**: En Go, el código que se ejecuta como una aplicación debe estar en un paquete `main`
+   - **Importaciones**: Se importan dos paquetes:
+     - `example.com/greetings`: El módulo que creaste anteriormente
+     - `fmt`: Para manejar texto de entrada y salida
+   - **Función main**: Obtiene un saludo llamando a `greetings.Hello()` y lo imprime
+   :::
+
+4. **Configura la dependencia local**
+
+   :::caution[Módulos no publicados]
+   Para uso en producción, publicarías el módulo `example.com/greetings` desde su repositorio. Pero como aún no has publicado el módulo, debes adaptar el módulo `example.com/hello` para que pueda encontrar el código en tu sistema de archivos local.
+   :::
+
+   Ejecuta el comando `go mod edit` para redirigir las herramientas de Go al directorio local:
+
+   ```bash
+   go mod edit -replace example.com/greetings=../greetings
+   ```
+
+   Esto especifica que `example.com/greetings` debe ser reemplazado por `../greetings` a efectos de ubicar la dependencia.
+
+5. **Sincroniza las dependencias**
+
+   Ejecuta `go mod tidy` para sincronizar las dependencias del módulo:
+
+   ```bash
+   go mod tidy
+   ```
+
+   **Salida esperada:**
+   ```
+   go: se encontró example.com/greetings en example.com/greetings v0.0.0-00010101000000-000000000000
+   ```
+
+   Después de que el comando se complete, el archivo `go.mod` del módulo `example.com/hello` debería lucir así:
+
+   <Code code={`module example.com/hello
+
+   go 1.16
+
+   replace example.com/greetings => ../greetings
+
+   require example.com/greetings v0.0.0-00010101000000-000000000000`} lang="go" title="go.mod" />
+
+   :::note[Pseudo-versiones]
+   El número que sigue a la ruta del módulo es un **número de pseudo-versión**: un número generado que se utiliza en lugar de un número de versión semántica (que el módulo aún no tiene).
+   :::
+
+   :::tip[Módulos publicados]
+   Para hacer referencia a un módulo publicado, un archivo `go.mod` normalmente omitiría la directiva `replace` y utilizaría una directiva `require` con un número de versión etiquetado:
+   ```go
+   require example.com/greetings v1.1.0
+   ```
+   :::
+
+6. **Ejecuta el código**
+
+   En el directorio `hello`, ejecuta tu código para confirmar que funciona:
+
+   ```bash
+   go run .
+   ```
+
+   **Salida esperada:**
+   ```
+   ¡Hola, Gladys! ¡Bienvenido!
+   ```
+
+</Steps>
+
+## ¡Felicidades!
+
+:::tip[¡Éxito!]
+Has escrito dos módulos funcionales. En el próximo tema, agregarás manejo de errores para hacer tu código más robusto.
+:::

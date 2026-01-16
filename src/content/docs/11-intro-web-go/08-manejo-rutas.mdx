@@ -1,0 +1,112 @@
+---
+title: Manejo de Rutas en Go
+description: Aprende a manejar rutas en aplicaciones web desarrolladas con Go utilizando el paquete net/http.  
+---
+
+```go
+import (
+    "fmt"
+    "net/http"
+)
+
+// Handler que responde a todas las peticiones
+func hola(w http.ResponseWriter, r *http.Request) {
+    data := map[string]string{
+        "message": "Éxito",
+        "status":  "ok",
+    }
+
+    w.Header().Set("Content-Type", "application/json")
+    w.WriteHeader(http.StatusOK)
+    json.NewEncoder(w).Encode(data)
+}
+
+func main() {
+    mux := http.NewServeMux()
+    mux.HandleFunc("GET /", hola)
+    // Registrar el handler para todas las rutas
+    
+
+    fmt.Println("Servidor iniciando en http://localhost:8080")
+    http.ListenAndServe(":8080", mux)
+}
+```
+
+
+```go
+func hola(w http.ResponseWriter, r *http.Request) {
+    name := r.PathValue("name")
+
+    data := map[string]string{
+        "name": name,
+        "status":  "ok",
+    }
+
+
+    w.Header().Set("Content-Type", "application/json")
+    w.WriteHeader(http.StatusOK)
+    json.NewEncoder(w).Encode(data)
+}
+
+func main() {
+    mux := http.NewServeMux()
+    mux.HandleFunc("GET /hola/{name}", getComment)
+
+    http.ListenAndServe(":8080", mux)
+}
+```
+
+
+```go
+func hola(w http.ResponseWriter, r *http.Request) {
+    name := r.PathValue("name")
+    age := r.PathValue("age")
+
+    data := map[string]string{
+        "name": name,
+        "age":  age,
+        "status":  "ok",
+    }
+
+
+    w.Header().Set("Content-Type", "application/json")
+    w.WriteHeader(http.StatusOK)
+    json.NewEncoder(w).Encode(data)
+}
+
+func main() {
+    mux := http.NewServeMux()
+    mux.HandleFunc("GET /hola/{name}/{age}", getComment)
+
+    http.ListenAndServe(":8080", mux)
+}
+```
+
+```go
+
+func hola(w http.ResponseWriter, r *http.Request) {
+    // Obtener query parameters
+    name := r.URL.Query().Get("name")
+    age := r.URL.Query().Get("age")
+
+    data := map[string]string{
+        "name": name,
+        "age":  age,
+        "status":  "ok",
+    }
+
+    w.Header().Set("Content-Type", "application/json")
+    w.WriteHeader(http.StatusOK)
+    json.NewEncoder(w).Encode(data)
+}
+
+func main() {
+    mux := http.NewServeMux()
+    mux.HandleFunc("GET /hola/info", searchUsers)
+
+    http.ListenAndServe(":8080", mux)
+}
+```
+
+curl "http://localhost:8080/users/info?name=Roel&age=30"
+

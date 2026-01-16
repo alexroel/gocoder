@@ -1,0 +1,308 @@
+---
+title: Request HTTP en Go
+description: Aprende a realizar solicitudes HTTP en Go utilizando el paquete net/http.
+---
+
+Perfecto 👍
+A continuación tienes un **ARTÍCULO INFORMATIVO**, usando **el mismo ejemplo de código**, pero ahora enfocado **exclusivamente en HTTP Request**, explicado de forma **clara, progresiva y educativa**, ideal para **documentación o curso**.
+
+---
+
+# 📩 HTTP Request en Go con `net/http`
+
+![Image](https://media.geeksforgeeks.org/wp-content/uploads/20210905091508/ImageOfHTTPRequestResponse-660x374.png)
+
+![Image](https://mdn.github.io/shared-assets/images/diagrams/http/messages/request-headers.svg)
+
+![Image](https://miro.medium.com/v2/resize%3Afit%3A1400/1%2AdYCHVggxdpot-ExNFJ-k6w.png)
+
+![Image](https://hackernoon.imgix.net/images/jot3yv6.jpg)
+
+## Introducción
+
+En cualquier aplicación backend, **todo comienza con una HTTP Request**.
+Cada vez que un navegador, una app móvil o una herramienta como Postman se comunica con un servidor, lo hace enviando una **petición HTTP**.
+
+En Go, esa petición se representa con la estructura:
+
+```go
+*http.Request
+```
+
+En este artículo aprenderás:
+
+* Qué es una HTTP Request
+* Qué información contiene
+* Cómo Go la recibe usando `net/http`
+* Cómo leer sus partes más importantes usando un ejemplo real
+
+---
+
+## ¿Qué es una HTTP Request?
+
+Una **HTTP Request** es el mensaje que envía el **cliente** al **servidor** para solicitar algo.
+
+Puede ser:
+
+* Obtener información
+* Enviar datos
+* Actualizar recursos
+* Eliminar información
+
+Una request HTTP contiene:
+
+* Un método
+* Una URL
+* Headers
+* (Opcionalmente) un body
+
+---
+
+## El ejemplo base
+
+Usaremos el mismo servidor, que nos permite **ver la información real de la request**:
+
+```go
+func hola(w http.ResponseWriter, r *http.Request) {
+    w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+
+    fmt.Fprintf(w, "Método: %s\n", r.Method)
+    fmt.Fprintf(w, "URL: %s\n", r.URL.Path)
+    fmt.Fprintf(w, "Host: %s\n", r.Host)
+    fmt.Fprintf(w, "User-Agent: %s\n", r.Header.Get("User-Agent"))
+}
+
+func main() {
+    http.HandleFunc("/", hola)
+
+    fmt.Println("Servidor iniciando en http://localhost:8080")
+    http.ListenAndServe(":8080", nil)
+}
+```
+
+Este servidor **no inventa información**:
+simplemente muestra lo que el cliente envía en la request.
+
+---
+
+## La estructura `http.Request`
+
+En Go, **toda HTTP Request** llega al handler dentro del parámetro:
+
+```go
+r *http.Request
+```
+
+Esta estructura contiene:
+
+* Método HTTP
+* Ruta
+* Query params
+* Headers
+* Body
+* Contexto de la petición
+
+👉 Es el objeto más importante del backend.
+
+---
+
+## Método HTTP
+
+```go
+r.Method
+```
+
+El método indica **qué quiere hacer el cliente**.
+
+Valores comunes:
+
+* `GET` → Obtener información
+* `POST` → Enviar datos
+* `PUT` → Actualizar
+* `DELETE` → Eliminar
+
+Ejemplo de salida:
+
+```
+Método: GET
+```
+
+El servidor usa este valor para decidir **qué lógica ejecutar**.
+
+---
+
+## URL y ruta solicitada
+
+```go
+r.URL.Path
+```
+
+La URL identifica **el recurso** al que el cliente quiere acceder.
+
+Ejemplos:
+
+```
+/
+```
+
+```
+/posts
+```
+
+```
+/users/1
+```
+
+Salida del ejemplo:
+
+```
+URL: /
+```
+
+Las rutas son la base del diseño REST.
+
+---
+
+## Host
+
+```go
+r.Host
+```
+
+Indica el dominio y el puerto al que llegó la request:
+
+```
+localhost:8080
+```
+
+Este valor es útil para:
+
+* Sistemas multi-dominio
+* Configuraciones avanzadas
+* Validaciones de seguridad
+
+---
+
+## Headers HTTP
+
+Los **headers** son metadatos enviados por el cliente.
+
+En Go se acceden así:
+
+```go
+r.Header
+```
+
+Ejemplo concreto:
+
+```go
+r.Header.Get("User-Agent")
+```
+
+El `User-Agent` identifica **quién hace la petición**.
+
+Ejemplos reales:
+
+* Navegador web
+* Postman
+* curl
+* Aplicación móvil
+
+Salida típica:
+
+```
+Mozilla/5.0 (Windows NT 10.0; Win64; x64)
+```
+
+---
+
+## ¿Qué más puede contener una HTTP Request?
+
+Aunque este ejemplo es simple, una request también puede incluir:
+
+* Query parameters
+
+  ```
+  /posts?page=1
+  ```
+
+* Body (JSON, formularios, etc.)
+
+* Cookies
+
+* Tokens de autenticación
+
+* Contexto de cancelación
+
+Todo esto está disponible en `*http.Request`.
+
+---
+
+## Flujo real de una HTTP Request
+
+![Image](https://www.researchgate.net/publication/369358390/figure/fig1/AS%3A11431281127810255%401679180216268/HTTP-request-and-response-flow.png)
+
+![Image](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-iphttps/ms-iphttps_files/image006.png)
+
+![Image](https://media.licdn.com/dms/image/v2/D5612AQEkg0xVyzqBjQ/article-cover_image-shrink_600_2000/article-cover_image-shrink_600_2000/0/1695063240988?e=2147483647\&t=ey3qo0yQENgOSdsgyeVsvoXnNZb8zQfv4Z6Fan8GICU\&v=beta)
+
+1. El cliente envía una HTTP Request
+2. Go la recibe con `net/http`
+3. Se crea un `http.Request`
+4. El handler la procesa
+5. Se genera una HTTP Response
+
+---
+
+## Probando el ejemplo
+
+Al ejecutar el servidor y visitar:
+
+```
+http://localhost:8080
+```
+
+El cliente recibe:
+
+```
+Método: GET
+URL: /
+Host: localhost:8080
+User-Agent: Mozilla/5.0 ...
+```
+
+Esto confirma que:
+
+* La request fue recibida
+* Go interpretó correctamente HTTP
+* El handler accedió a sus datos
+
+---
+
+## ¿Por qué entender HTTP Request es tan importante?
+
+Porque **todo backend depende de esto**:
+
+* APIs REST
+* Autenticación
+* Validaciones
+* Seguridad
+* Logs
+* Microservicios
+
+Si entiendes la request, entiendes **cómo piensan los servidores**.
+
+---
+
+## Conclusión
+
+Una HTTP Request es el punto de partida de cualquier aplicación web.
+Go, a través de `net/http`, te da acceso completo y explícito a cada parte de esa petición.
+
+Este ejemplo simple demuestra cómo:
+
+* Leer información real del cliente
+* Entender el flujo HTTP
+* Construir una base sólida para APIs REST
+
+Dominar `http.Request` es un paso clave para convertirte en **backend developer con Go**.

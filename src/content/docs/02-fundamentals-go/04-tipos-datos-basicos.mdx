@@ -1,0 +1,184 @@
+---
+title: Tipos de datos básicos
+description: Conoce los tipos de datos fundamentales en Go y cómo utilizarlos.
+---
+
+import { Aside, TabItem, Tabs } from '@astrojs/starlight/components';
+
+En Go, existen diferentes tipos de datos que se pueden utilizar para almacenar diferentes tipos de valores. Go tiene cuatro categorías de tipos de datos:
+
+- **Tipos básicos**: números, cadenas y booleanos
+- **Tipos agregados**: matrices y estructuras
+- **Tipos de referencia**: punteros, segmentos, mapas, funciones y canales
+- **Tipos de interfaz**: interfaz
+
+## Tipos de datos numéricos
+
+### Enteros con signo (int)
+
+Los enteros con signo pueden almacenar valores positivos y negativos:
+
+- `int8`: -128 a 127
+- `int16`: -32,768 a 32,767
+- `int32`: -2,147,483,648 a 2,147,483,647
+- `int64`: -9,223,372,036,854,775,808 a 9,223,372,036,854,775,807
+- `int`: depende de la arquitectura (32 o 64 bits)
+
+### Enteros sin signo (uint)
+
+Los enteros sin signo solo pueden almacenar valores positivos:
+
+- `uint8`: 0 a 255
+- `uint16`: 0 a 65,535
+- `uint32`: 0 a 4,294,967,295
+- `uint64`: 0 a 18,446,744,073,709,551,615
+- `uint`: depende de la arquitectura (32 o 64 bits)
+
+### Números de punto flotante
+
+- `float32`: números decimales con precisión de ~7 dígitos
+- `float64`: números decimales con precisión de ~15 dígitos
+
+```go title="main.go"
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+func main() {
+	var integer8 int8 = 127
+	var integer16 int16 = 32767
+	var integer32 int32 = 2147483647
+	var integer64 int64 = 9223372036854775807
+
+	fmt.Println(integer8, integer16, integer32, integer64)
+	
+	// Utiliza las constantes del paquete math
+	fmt.Println("Máximo int8:", math.MaxInt8)
+
+	// Ejemplo con Uint
+	var integerUint8 uint8 = 255
+	fmt.Println(integerUint8, "Máximo:", math.MaxUint8)
+
+	// Ejemplo de tipo flotantes
+	var numberFloat32 float32 = 2.54
+	fmt.Println(numberFloat32, "Máximo:", math.MaxFloat32)
+}
+```
+
+**Salida:**
+```
+127 32767 2147483647 9223372036854775807
+Máximo int8: 127
+255 Máximo: 255
+2.54 Máximo: 3.4028235e+38
+```
+
+<Aside type="tip" title="¿Sabías que?">
+Usar `int` o `uint` es generalmente más eficiente que usar tipos específicos como `int32` o `uint32`, ya que Go optimiza según la arquitectura del sistema.
+</Aside>
+
+## Tipo de datos booleano
+
+El tipo `bool` representa valores booleanos (verdadero o falso):
+
+```go
+var valueBool bool = true
+var isActive bool = false
+```
+
+## Tipo de datos de texto
+
+El tipo `string` representa una cadena de caracteres:
+
+```go
+var nombre string = "Gocoder"
+var saludo string = "¡Hola, mundo!"
+```
+
+### Caracteres de escape
+
+A veces necesitará usar caracteres de escape. Para incluirlos en Go, use una barra diagonal inversa `\` antes del carácter:
+
+- `\n` - línea nueva
+- `\r` - retorno de carro
+- `\t` - tabulación
+- `\'` - comilla simple
+- `\"` - comilla doble
+- `\\` - barra diagonal inversa
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	fullName := "Alex Roel \t(alias \"roelcode\")\n"
+	fmt.Println(fullName)
+}
+```
+
+**Salida:**
+```
+Alex Roel 	(alias "roelcode")
+
+```
+
+## Byte y Rune
+
+<Tabs>
+  <TabItem label="Byte">
+    El tipo `byte` es un alias para `uint8`. Se utiliza comúnmente para representar datos de caracteres ASCII.
+
+    ```go
+    func main() {
+        var a byte = 'a' // Valor ASCII: 97
+        fmt.Println(a)   // Imprime: 97
+
+        s := "hola"
+        fmt.Println(s[0]) // Imprime: 104 (ASCII de 'h')
+    }
+    ```
+  </TabItem>
+  
+  <TabItem label="Rune">
+    El tipo `rune` es un alias para `int32`. Representa un punto de código Unicode y se utiliza para caracteres Unicode.
+
+    ```go
+    func main() {
+        var r rune = '❤' // Carácter Unicode
+        fmt.Println(r)   // Imprime: 10084 (código Unicode)
+        
+        var emoji rune = '🚀'
+        fmt.Printf("%c\n", emoji) // Imprime: 🚀
+    }
+    ```
+  </TabItem>
+</Tabs>
+
+<Aside type="note">
+Go utiliza UTF-8 para codificar cadenas, lo que significa que cada carácter puede ocupar entre 1 y 4 bytes. Los `rune` son útiles para trabajar con caracteres Unicode correctamente.
+</Aside>
+
+## Resumen de tipos de datos
+
+<Aside type="tip" title="Guía rápida">
+
+**Tipos numéricos:**
+- `int`, `int64`: Para números enteros (usa `int` por defecto)
+- `uint`: Para números positivos solamente
+- `float64`: Para números decimales (usa `float64` por defecto)
+
+**Tipos de texto:**
+- `string`: Para cadenas de texto
+- `rune`: Para caracteres Unicode individuales (emoji, acentos, etc.)
+- `byte`: Para caracteres ASCII
+
+**Tipo booleano:**
+- `bool`: Para valores `true` o `false`
+
+**Recomendación**: Usa `int` y `float64` como tipos predeterminados. Solo usa tipos específicos (`int32`, `float32`) cuando tengas una razón específica (optimización de memoria, interoperabilidad con APIs, etc.).
+
+</Aside>

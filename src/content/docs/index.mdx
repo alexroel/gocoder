@@ -1,40 +1,42 @@
 ---
-title: Welcome to Starlight
-description: Get started building your docs site with Starlight.
+title: Bienvenido a Gocoder
+description: En esta página encontrarás guias para aprender lenguaje de programación Go.
 template: splash # Remove or comment out this line to display the site sidebar on this page.
 hero:
-  tagline: Congrats on setting up a new Starlight project!
+  tagline: Aprende Go desde cero con guías prácticas y ejemplos reales 🚀
   image:
-    file: ../../assets/houston.webp
+    file: ../../assets/logo-gocoder.png
   actions:
-    - text: Example Guide
-      link: /guides/example/
+    - text: Empezar la Guía
+      link: /01-primer-paso/01-intro/
       icon: right-arrow
-    - text: Read the Starlight docs
+    - text: Ir al Curso de Go
       link: https://starlight.astro.build
-      icon: external
-      variant: minimal
+      icon: laptop
+      variant: secondary
 ---
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
+import DocsList from '../../components/DocsList.astro';
 
-## Next steps
+## Características de Go
+
+Las características principales de lenguaje de programación Go son:
 
 <CardGrid stagger>
-	<Card title="Update content" icon="pencil">
-		Edit `src/content/docs/index.mdx` to see this page change.
+	<Card title="Simple y Eficiente" icon="approve-check">
+		Sintaxis limpia y minimalista que te permite escribir código más rápido y con menos errores.
 	</Card>
-	<Card title="Change page layout" icon="document">
-		Delete `template: splash` in `src/content/docs/index.mdx` to display a
-		sidebar on this page.
+	<Card title="Concurrencia Nativa" icon="rocket">
+		Goroutines y channels hacen que la programación concurrente sea simple y poderosa.
 	</Card>
-	<Card title="Add new content" icon="add-document">
-		Add Markdown or MDX files to `src/content/docs` to create new pages.
+	<Card title="Rendimiento Superior" icon="seti:config">
+		Lenguaje compilado que genera binarios rápidos y eficientes sin dependencias externas.
 	</Card>
-	<Card title="Configure your site" icon="setting">
-		Edit your `sidebar` and other config in `astro.config.mjs`.
-	</Card>
-	<Card title="Read the docs" icon="open-book">
-		Learn more in [the Starlight Docs](https://starlight.astro.build/).
+	<Card title="Gestión de Memoria Automática" icon="star">
+		Garbage collector integrado que gestiona la memoria sin sacrificar el rendimiento.
 	</Card>
 </CardGrid>
+
+
+<DocsList />

@@ -1,0 +1,77 @@
+---
+title: "Concurrencia en Go"
+description: Comprende el modelo de concurrencia de Go basado en CSP y las goroutines.
+---
+
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+## Concurrencia en Go
+
+<Aside type="note">
+En Go, la concurrencia es una característica fundamental del lenguaje que permite la ejecución concurrente de múltiples goroutines (tareas ligeras similares a hilos). Las goroutines son independientes entre sí y se ejecutan de manera concurrente, lo que significa que pueden ejecutarse de forma simultánea o en un orden no determinista.
+</Aside>
+
+### Modelo CSP (Communicating Sequential Processes)
+
+La concurrencia en Go se basa en el modelo de concurrencia de **comunicación secuencial por procesos** (CSP, por sus siglas en inglés), que se centra en la comunicación entre procesos ligeros en lugar de compartir datos.
+
+Go proporciona primitivas de concurrencia, como **canales**, para facilitar la comunicación y sincronización entre goroutines.
+
+<CardGrid>
+
+<Card title="Comunicación" icon="seti:pipeline">
+En lugar de compartir memoria, las goroutines se comunican mediante canales
+</Card>
+
+<Card title="Sincronización" icon="approve-check">
+Los canales proporcionan sincronización automática entre goroutines
+</Card>
+
+</CardGrid>
+
+### Ventajas de las Goroutines
+
+La concurrencia en Go permite aprovechar eficientemente los recursos de hardware multi núcleo y construir programas concurrentes y paralelos de manera concisa.
+
+<div style="overflow-x: auto;">
+
+| Aspecto | Goroutines | Hilos tradicionales |
+|---------|------------|---------------------|
+| **Costo de memoria** | ~2KB inicial | ~1MB por hilo |
+| **Creación** | Muy rápida | Lenta |
+| **Cambio de contexto** | Muy eficiente | Costoso |
+| **Escalabilidad** | Miles o millones | Cientos |
+| **Gestión** | Runtime de Go | Sistema operativo |
+
+</div>
+
+<Aside type="tip">
+Al utilizar goroutines en lugar de hilos pesados, Go puede manejar un gran número de tareas concurrentes sin incurrir en el costo adicional de crear y administrar múltiples hilos.
+</Aside>
+
+### ¿Por qué Go destaca en concurrencia?
+
+La concurrencia en Go se considera una de las principales fortalezas del lenguaje y ha sido diseñada para ser fácil de usar y comprender. La sintaxis y las primitivas proporcionadas por Go hacen que sea relativamente sencillo escribir programas concurrentes de manera segura y eficiente.
+
+```go
+// Crear una goroutine es tan simple como usar la palabra clave 'go'
+go miFuncion()
+
+// Crear un canal para comunicación
+canal := make(chan string)
+```
+
+### Conceptos clave
+
+1. **Goroutines**: Funciones que se ejecutan concurrentemente con otras
+2. **Canales**: Conductos tipados para comunicar goroutines
+3. **Select**: Permite esperar en múltiples operaciones de canal
+4. **Sincronización**: Mecanismos para coordinar la ejecución
+
+<Aside type="caution">
+Recuerda: la concurrencia no es lo mismo que el paralelismo. La concurrencia es sobre **estructura**, el paralelismo es sobre **ejecución**. Go te permite escribir código concurrente que puede ejecutarse en paralelo automáticamente según los recursos disponibles.
+</Aside>
+
+---
+
+**¡Ahora veamos cómo implementar concurrencia en un ejemplo práctico!** 🚀

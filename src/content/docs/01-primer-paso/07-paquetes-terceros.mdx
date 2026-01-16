@@ -1,0 +1,236 @@
+---
+title: Paquetes de terceros
+description: En Go, los paquetes de terceros son paquetes que no están incluidos en la biblioteca estándar de Go y que han sido desarrollados y mantenidos por la comunidad de desarrolladores de Go. Estos paquetes pueden ser utilizados para ampliar las funcionalidades de tu programa o para resolver problemas específicos.
+---
+
+import { Aside, FileTree, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+
+En Go, los paquetes de terceros son paquetes que no están incluidos en la biblioteca estándar de Go y que han sido desarrollados y mantenidos por la comunidad de desarrolladores de Go. Estos paquetes pueden ser utilizados para ampliar las funcionalidades de tu programa o para resolver problemas específicos.
+
+<Aside type="tip" title="¿Qué son los paquetes de terceros?">
+Los paquetes de terceros son bibliotecas creadas por la comunidad que extienden las capacidades de Go más allá de la biblioteca estándar. Por ejemplo: frameworks web, clientes de bases de datos, herramientas de validación, y mucho más.
+</Aside>
+
+## Manejo de módulos
+
+Go 1.11 introdujo un nuevo sistema de manejo de dependencias llamado **módulos**. Los módulos permiten a los desarrolladores de Go gestionar las dependencias de sus proyectos de una manera más eficiente y sencilla.
+
+<Aside type="note" title="Archivos importantes">
+
+**`go.mod`**: Archivo principal que contiene información sobre las dependencias de tu proyecto, incluyendo la versión de cada paquete y la URL del repositorio de origen.
+
+**`go.sum`**: Archivo que contiene sumas de verificación de los módulos descargados para garantizar la integridad y seguridad de las dependencias.
+
+</Aside>
+
+### Inicializar un módulo
+
+<Steps>
+
+1. Para utilizar el manejador de módulos en tu proyecto, primero debes inicializar un nuevo módulo ejecutando el siguiente comando en la raíz de tu proyecto:
+
+   ```bash
+   go mod init nombre-del-proyecto
+   ```
+
+2. Para nuestro ejemplo, vamos a inicializar un nuevo módulo llamado `hola-mundo`:
+
+   ```bash
+   go mod init hola-mundo
+   ```
+
+3. Esto creará un archivo `go.mod` en la raíz de tu proyecto:
+
+</Steps>
+
+<FileTree>
+
+- hola-mundo/
+    - **go.mod**
+    - hola.exe (o hola en Linux/Mac)
+    - hola.go
+  
+</FileTree>
+
+```go title="go.mod"
+module hola-mundo
+
+go 1.23.2
+```
+
+El archivo `go.mod` contiene la información básica sobre tu proyecto, incluyendo el nombre del módulo y la versión de Go que estás utilizando. A continuación, puedes agregar las dependencias de tu proyecto al archivo `go.mod` utilizando el comando `go get`.
+
+## Instalación de paquetes de terceros
+
+Vamos a instalar el paquete `rsc.io/quote`, que proporciona funciones para imprimir citas famosas.
+
+<Steps>
+
+1. Ejecuta el siguiente comando para instalar el paquete:
+
+   ```bash
+   go get rsc.io/quote
+   ```
+
+2. Después de instalar el paquete, se creará un archivo `go.sum` en la raíz de tu proyecto:
+
+2. Después de instalar el paquete, se creará un archivo `go.sum` en la raíz de tu proyecto:
+
+   ```go title="go.sum"
+   golang.org/x/text v0.0.0-20170915032832-14c0d48ead0c h1:qgOY6WgZOaTkIIMiVjBQcw93ERBE4m30iBm00nkL0i8=
+   golang.org/x/text v0.0.0-20170915032832-14c0d48ead0c/go.mod h1:NqM8EUOU14njkJ3fqMW+pc6Ldnwhi/IjpwHt7yyuwOQ=
+   rsc.io/quote v1.5.2 h1:w5fcysjrx7yqtD/aO+QwRjYZOKnaM9Uh2b40tElTs3Y=
+   rsc.io/quote v1.5.2/go.mod h1:LzX7hefJvL54yjefDEDHNONDjII0t9xZLPXsUe+TKr0=
+   rsc.io/sampler v1.3.0 h1:7uVkIFmeBqHfdjD+gZwtXXI+RODJ2Wc4O7MPEh/QiW4=
+   rsc.io/sampler v1.3.0/go.mod h1:T1hPZKmBbMNahiBKFy5HrXp6adAjACjK9JXDnKaTXpA=
+   ```
+
+3. También se actualizará el archivo `go.mod` con la información del paquete instalado:
+
+   ```go title="go.mod"
+   module hola-mundo
+
+   go 1.23.2
+
+   require (
+       golang.org/x/text v0.0.0-20170915032832-14c0d48ead0c // indirect
+       rsc.io/quote v1.5.2 // indirect
+       rsc.io/sampler v1.3.0 // indirect
+   )
+   ```
+
+   <Aside type="note" title="Entendiendo go.mod">
+
+   **`require`**: Lista de dependencias directas de tu proyecto  
+   **`indirect`**: Indica que la dependencia es indirecta, es decir, es una dependencia de una dependencia directa
+
+   </Aside>
+
+4. Ahora puedes importar el paquete en tu programa:
+
+4. Ahora puedes importar el paquete en tu programa:
+
+   ```go title="hola.go"
+   package main
+
+   import (
+       "fmt"
+       "rsc.io/quote"
+   )
+
+   func main() {
+       fmt.Println(quote.Hello())
+   }
+   ```
+
+5. Tu proyecto ahora tendrá la siguiente estructura:
+
+   <FileTree>
+
+   - hola-mundo/
+       - go.mod
+       - go.sum
+       - hola.exe (Windows) o hola (Linux/macOS)
+       - hola.go
+     
+   </FileTree>
+
+</Steps>
+
+<Aside type="tip" title="Otras funciones del paquete quote">
+
+El paquete `rsc.io/quote` también proporciona otras funciones para imprimir citas famosas:
+
+- `quote.Go()` - Imprime una cita relacionada con el lenguaje de programación Go
+- `quote.Opt()` - Imprime una cita optimista
+- `quote.Glass()` - Imprime una cita sobre el vaso medio lleno/vacío
+
+Puedes consultar la [documentación del paquete](https://pkg.go.dev/rsc.io/quote) para obtener más información.
+
+</Aside>
+
+## Gestión de paquetes
+
+<Tabs syncKey="package-management">
+
+<TabItem label="Actualizar paquetes" icon="up-caret">
+
+Para actualizar un paquete de terceros en tu proyecto, ejecuta:
+
+```bash
+# Actualizar a la última versión
+go get -u nombre-del-paquete
+
+# Actualizar a una versión específica
+go get nombre-del-paquete@versión
+```
+
+**Ejemplo**: Actualizar `rsc.io/quote` a la versión 1.2.3:
+
+```bash
+go get rsc.io/quote@v1.2.3
+```
+
+<Aside>
+El modificador `-u` actualiza el paquete a la última versión disponible, incluyendo las dependencias transitivas.
+</Aside>
+
+</TabItem>
+
+<TabItem label="Limpiar dependencias" icon="trash">
+
+Para eliminar paquetes no utilizados de tu proyecto, ejecuta:
+
+```bash
+go mod tidy
+```
+
+Este comando:
+- Elimina dependencias no utilizadas del archivo `go.mod`
+- Agrega dependencias faltantes que se usan en el código
+- Actualiza el archivo `go.sum`
+
+<Aside type="tip">
+Es una buena práctica ejecutar `go mod tidy` regularmente para mantener tus dependencias limpias y actualizadas.
+</Aside>
+
+</TabItem>
+
+<TabItem label="Ver dependencias" icon="list-format">
+
+Para ver todas las dependencias de tu proyecto, ejecuta:
+
+```bash
+# Ver árbol de dependencias
+go mod graph
+
+# Ver lista de módulos
+go list -m all
+
+# Ver dependencias obsoletas
+go list -u -m all
+```
+
+Estos comandos te ayudan a entender qué dependencias estás usando y si hay actualizaciones disponibles.
+
+</TabItem>
+
+</Tabs>
+
+## Resumen
+
+<Aside type="tip" title="Puntos clave">
+
+Los paquetes de terceros son una parte fundamental del ecosistema de Go:
+
+- Extienden las funcionalidades más allá de la biblioteca estándar
+- Go Modules facilita la gestión de dependencias de forma segura
+- Los archivos `go.mod` y `go.sum` garantizan consistencia y seguridad
+- Comandos simples como `go get`, `go mod tidy` y `go list` te permiten gestionar todo
+
+Con el manejador de módulos de Go, puedes gestionar las dependencias de tus proyectos de una manera eficiente y segura, permitiéndote centrarte en escribir código de alta calidad.
+
+</Aside>
+
+
+

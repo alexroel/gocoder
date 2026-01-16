@@ -1,0 +1,374 @@
+---
+title: "Filosofía de Go sobre Errores"
+description: Comprende la visión única de Go sobre el manejo de errores como valores.
+---
+
+import { Aside, Card, CardGrid, Steps } from '@astrojs/starlight/components';
+
+## La Filosofía de Go
+Errores como valores, no excepciones 💭
+
+Go tiene un enfoque único y deliberado sobre el manejo de errores que lo distingue de la mayoría de los lenguajes de programación modernos. En lugar de usar excepciones, Go trata los errores como **valores ordinarios**.
+
+<Aside type="tip">
+"Errors are values" - Rob Pike, co-creador de Go
+
+Esta simple frase resume la filosofía completa de Go sobre el manejo de errores.
+</Aside>
+
+### Principios fundamentales
+
+<CardGrid>
+
+<Card title="Explícito sobre implícito" icon="approve-check">
+Los errores deben ser visibles y manejados explícitamente en el código
+</Card>
+
+<Card title="Errores como valores" icon="seti:config">
+Los errores son valores ordinarios que se retornan, no excepciones que se lanzan
+</Card>
+
+<Card title="Control de flujo normal" icon="list-format">
+El manejo de errores no interrumpe el flujo del programa
+</Card>
+
+<Card title="Sin magia oculta" icon="seti:code-climate">
+No hay desenrollado automático de pila ni bloques try-catch ocultos
+</Card>
+
+</CardGrid>
+
+## ¿Por qué no excepciones?
+
+Los creadores de Go decidieron conscientemente **no** incluir excepciones en el lenguaje. Veamos por qué:
+
+### Problemas con las excepciones
+
+<Steps>
+
+1. **Control de flujo invisible**
+   ```java
+   // Java - ¿Qué función puede lanzar una excepción?
+   user = database.getUser(id);
+   product = store.getProduct(productId);
+   order = createOrder(user, product);
+   // ¿Cuál de estas puede fallar? No es obvio
+   ```
+
+2. **Desenrollado de pila costoso**
+   Las excepciones tienen un costo de rendimiento significativo
+
+3. **Código menos predecible**
+   Las excepciones pueden "saltar" muchos niveles de funciones
+
+4. **Recuperación complicada**
+   Difícil saber exactamente dónde y cómo recuperarse
+
+5. **Inconsistencia**
+   Algunos errores se manejan con excepciones, otros con códigos de retorno
+
+</Steps>
+
+### El enfoque de Go
+
+```go
+// Go - El error es explícito y obvio
+user, err := database.GetUser(id)
+if err != nil {
+    // Manejar error aquí
+    return nil, err
+}
+
+product, err := store.GetProduct(productId)
+if err != nil {
+    // Manejar error aquí
+    return nil, err
+}
+
+order, err := CreateOrder(user, product)
+if err != nil {
+    // Manejar error aquí
+    return nil, err
+}
+```
+
+<Aside type="note">
+En Go, es **inmediatamente obvio** qué funciones pueden fallar y dónde se maneja cada error. No hay sorpresas ocultas.
+</Aside>
+
+## Errores como valores
+
+En Go, un error es simplemente una interfaz:
+
+```go
+type error interface {
+    Error() string
+}
+```
+
+Cualquier tipo que implemente el método `Error() string` es un error. Esto hace que los errores sean:
+
+- **Valores de primera clase**: Se pueden pasar, almacenar, comparar
+- **Flexibles**: Puedes crear errores personalizados fácilmente
+- **Componibles**: Los errores pueden envolver otros errores
+
+### Ejemplo: Errores como valores
+
+```go
+package main
+
+import (
+    "errors"
+    "fmt"
+)
+
+func dividir(a, b float64) (float64, error) {
+    if b == 0 {
+        // Error es un valor que se retorna
+        return 0, errors.New("división por cero")
+    }
+    return a / b, nil
+}
+
+func main() {
+    resultado, err := dividir(10, 0)
+    
+    // El error es un valor que verificamos explícitamente
+    if err != nil {
+        fmt.Println("Error:", err)
+        return
+    }
+    
+    fmt.Println("Resultado:", resultado)
+}
+```
+
+## Comparación: Go vs Otros Lenguajes
+
+### Python con excepciones
+
+```python
+# Python
+try:
+    user = database.get_user(user_id)
+    product = store.get_product(product_id)
+    order = create_order(user, product)
+except DatabaseError as e:
+    # ¿De qué función vino este error?
+    logger.error(f"Database error: {e}")
+except StoreError as e:
+    logger.error(f"Store error: {e}")
+except Exception as e:
+    # Catch-all que puede ocultar bugs
+    logger.error(f"Unknown error: {e}")
+```
+
+### Go con errores explícitos
+
+```go
+// Go
+user, err := database.GetUser(userID)
+if err != nil {
+    // Sabemos exactamente de dónde vino el error
+    logger.Error("Failed to get user", "error", err)
+    return err
+}
+
+product, err := store.GetProduct(productID)
+if err != nil {
+    // Control preciso en cada paso
+    logger.Error("Failed to get product", "error", err)
+    return err
+}
+
+order, err := CreateOrder(user, product)
+if err != nil {
+    logger.Error("Failed to create order", "error", err)
+    return err
+}
+```
+
+## Ventajas del enfoque de Go
+
+<CardGrid>
+
+<Card title="Claridad" icon="approve-check">
+Código más fácil de leer y entender. Sabes exactamente qué puede fallar
+</Card>
+
+<Card title="Predecibilidad" icon="seti:config">
+El flujo del programa es lineal y obvio, sin saltos inesperados
+</Card>
+
+<Card title="Rendimiento" icon="rocket">
+Sin overhead de excepciones. Los errores son valores simples
+</Card>
+
+<Card title="Control preciso" icon="setting">
+Decides exactamente cómo manejar cada error en cada punto
+</Card>
+
+<Card title="Composición" icon="puzzle">
+Fácil envolver y agregar contexto a los errores
+</Card>
+
+<Card title="Testing" icon="seti:test">
+Más fácil probar casos de error de forma explícita
+</Card>
+
+</CardGrid>
+
+## Patrones idiomáticos
+
+### 1. Verificación inmediata
+
+```go
+// ✅ Correcto: verificar inmediatamente después de la operación
+file, err := os.Open("archivo.txt")
+if err != nil {
+    return err
+}
+defer file.Close()
+
+// Usar file...
+```
+
+```go
+// ❌ Incorrecto: posponer la verificación
+file, err := os.Open("archivo.txt")
+data, err2 := file.Read(buffer) // ¡Puede causar panic si file es nil!
+if err != nil {
+    return err
+}
+```
+
+### 2. Early returns (retornos tempranos)
+
+```go
+// ✅ Correcto: retornar temprano en caso de error
+func procesarUsuario(id int) error {
+    user, err := obtenerUsuario(id)
+    if err != nil {
+        return err // Retorno temprano
+    }
+    
+    // Código principal en el "camino feliz"
+    return procesarDatos(user)
+}
+```
+
+```go
+// ❌ Incorrecto: anidar demasiado
+func procesarUsuario(id int) error {
+    user, err := obtenerUsuario(id)
+    if err == nil {
+        // Anidamiento innecesario
+        err = procesarDatos(user)
+        if err == nil {
+            return nil
+        }
+    }
+    return err
+}
+```
+
+### 3. Agregar contexto
+
+```go
+// ✅ Correcto: agregar contexto al propagar errores
+func cargarConfiguracion(archivo string) (*Config, error) {
+    data, err := os.ReadFile(archivo)
+    if err != nil {
+        return nil, fmt.Errorf("no se pudo leer configuración: %w", err)
+    }
+    
+    // Más procesamiento...
+    return config, nil
+}
+```
+
+## Cuándo NO usar errores
+
+Go tiene `panic` y `recover` para situaciones **realmente excepcionales**:
+
+- Bugs del programador (índice fuera de rango)
+- Estado inconsistente irrecuperable
+- Problemas de inicialización que hacen imposible continuar
+
+<Aside type="caution">
+**Regla de oro**: Si puedes recuperarte razonablemente, usa un error. Si no puedes continuar de ninguna manera, considera `panic`.
+
+Pero recuerda: `panic` es la **excepción**, no la regla.
+</Aside>
+
+## Beneficios a largo plazo
+
+Aunque al principio el enfoque de Go puede parecer verboso, trae beneficios significativos:
+
+1. **Código más mantenible**: Es obvio qué puede fallar y cómo se maneja
+2. **Menos bugs sorpresa**: No hay excepciones inesperadas en producción
+3. **Refactoring más seguro**: Los errores son parte de la firma de la función
+4. **Debugging más fácil**: El flujo del programa es lineal y predecible
+5. **Mejor para equipos**: El código es más fácil de entender para otros
+
+## Citas de los creadores
+
+<Aside type="tip">
+**Rob Pike** (co-creador de Go):
+> "Errors are values. Values can be programmed, and since errors are values, errors can be programmed."
+
+**Russ Cox** (líder del equipo de Go):
+> "The key to making error handling in Go work well is to think of errors as values."
+</Aside>
+
+## Cambio de mentalidad
+
+Si vienes de lenguajes con excepciones, necesitas un cambio de mentalidad:
+
+### De pensar en
+
+"¿Qué excepciones puede lanzar esta función?"
+
+### A pensar en
+
+"¿Qué errores retorna esta función y cómo los manejo?"
+
+### De código defensivo
+
+```python
+# Python - código defensivo
+try:
+    resultado = operacion_arriesgada()
+except Exception:
+    pass  # Ignorar todos los errores
+```
+
+### A código explícito
+
+```go
+// Go - manejo explícito
+resultado, err := operacionArriesgada()
+if err != nil {
+    // Decidir conscientemente qué hacer
+    log.Printf("operación falló: %v", err)
+    return err
+}
+```
+
+## Resumen de la filosofía
+
+<Steps>
+
+1. **Los errores son valores**, no excepciones que se lanzan
+2. **El manejo debe ser explícito**, no oculto en try-catch
+3. **El flujo es predecible**, sin desenrollado de pila
+4. **Cada error se maneja donde ocurre**, o se propaga conscientemente
+5. **El código es más verboso pero más claro**, facilitando el mantenimiento
+
+</Steps>
+
+<Aside type="note">
+El enfoque de Go sobre errores refleja su filosofía general: **simplicidad, claridad y explicititud sobre cleverness implícita**.
+</Aside>
+
+En la próxima lección, veremos cómo implementar esta filosofía en la práctica con el manejo básico de errores en Go.

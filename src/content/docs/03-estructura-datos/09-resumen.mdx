@@ -1,0 +1,419 @@
+---
+title: "Resumen"
+description: Revisión de los conceptos de estructuras de datos aprendidos en Go.
+---
+
+import { Aside, Card, CardGrid, Steps } from '@astrojs/starlight/components';
+
+## Resumen de Estructuras de Datos
+
+¡Felicidades por completar la sección de Estructuras de Datos en Go! Has adquirido conocimientos fundamentales sobre cómo organizar y manipular datos de manera eficiente en tus programas.
+
+<Aside type="tip">
+Las estructuras de datos son la base de la programación. Dominarlas te permitirá resolver problemas complejos y escribir código más eficiente y mantenible.
+</Aside>
+
+### Conceptos aprendidos
+
+<Steps>
+
+1. **Matrices (Arrays)**
+   - Colecciones de tamaño fijo con elementos del mismo tipo
+   - Declaración: `var arr [5]int` o `arr := [...]int{1, 2, 3}`
+   - Acceso por índice, iteración con `for` y `range`
+   - Matrices multidimensionales para estructuras complejas
+
+2. **Rebanadas (Slices)**
+   - Colecciones dinámicas más flexibles que los arrays
+   - Declaración: `var s []int` o `s := make([]int, longitud, capacidad)`
+   - Operaciones: `append()`, `copy()`, slicing `[inicio:fin]`
+   - Tres componentes: puntero, longitud y capacidad
+
+3. **Mapas (Maps)**
+   - Estructuras clave-valor para búsquedas eficientes
+   - Declaración: `map[tipoClave]tipoValor`
+   - Operaciones: agregar, acceder, verificar existencia, eliminar con `delete()`
+   - Sin orden garantizado en iteración
+
+4. **Estructuras (Structs)**
+   - Tipos personalizados que agrupan diferentes campos
+   - Definición: `type Nombre struct { campo tipo }`
+   - Inicialización por valor o por nombre de campo
+   - Structs anidados y embebidos para composición
+
+5. **Punteros**
+   - Referencias a direcciones de memoria
+   - Operadores: `&` (dirección) y `*` (desreferencia)
+   - Paso por referencia para modificar valores originales
+   - Evitan copias costosas de datos grandes
+
+6. **Métodos**
+   - Funciones asociadas a tipos específicos
+   - Sintaxis: `func (receptor Tipo) metodo() {}`
+   - Receptores por valor vs por puntero
+   - Agregan comportamiento a tipos personalizados
+
+7. **Interfaces**
+   - Contratos de comportamiento mediante conjuntos de métodos
+   - Implementación implícita (automática)
+   - Polimorfismo y abstracción
+   - Interfaz vacía `interface{}` / `any` para cualquier tipo
+
+8. **Proyecto práctico**
+   - Gestor de tareas completo
+   - Integración de structs, slices, punteros y métodos
+   - Aplicación CLI interactiva
+
+</Steps>
+
+### Tabla comparativa
+
+<div style="overflow-x: auto;">
+
+| Estructura | Tamaño | Tipo | Uso principal | Ejemplo |
+|------------|--------|------|---------------|---------|
+| **Array** | Fijo | Valor | Tamaño conocido | `[5]int{1,2,3,4,5}` |
+| **Slice** | Dinámico | Referencia | Colecciones flexibles | `[]string{"a","b"}` |
+| **Map** | Dinámico | Referencia | Búsqueda por clave | `map[string]int` |
+| **Struct** | Fijo | Valor | Datos relacionados | `type Persona struct{}` |
+
+</div>
+
+### Operaciones clave por estructura
+
+#### Arrays
+
+```go
+var arr [5]int                 // Declaración
+arr := [3]int{1, 2, 3}        // Inicialización
+arr := [...]int{1, 2, 3, 4}   // Tamaño automático
+valor := arr[0]                // Acceso
+```
+
+#### Slices
+
+```go
+s := []int{1, 2, 3}           // Literal
+s := make([]int, 5, 10)       // Con make
+s = append(s, 4)              // Agregar
+s = s[:2]                     // Slicing
+copy(dest, orig)              // Copiar
+```
+
+#### Maps
+
+```go
+m := make(map[string]int)     // Con make
+m := map[string]int{"a": 1}   // Literal
+m["key"] = value              // Agregar/actualizar
+valor := m["key"]             // Acceder
+valor, ok := m["key"]         // Verificar existencia
+delete(m, "key")              // Eliminar
+```
+
+#### Structs
+
+```go
+type Persona struct {         // Definición
+    Nombre string
+    Edad   int
+}
+p := Persona{"Ana", 25}       // Inicialización posicional
+p := Persona{Nombre: "Ana"}   // Inicialización por nombre
+fmt.Println(p.Nombre)         // Acceso a campo
+```
+
+#### Punteros
+
+```go
+var p *int                    // Declaración
+p = &variable                 // Asignar dirección
+valor := *p                   // Desreferenciar
+p = new(int)                  // Crear con new
+```
+
+#### Métodos
+
+```go
+func (r Rectangulo) Area() float64 {      // Por valor
+    return r.ancho * r.alto
+}
+
+func (r *Rectangulo) Escalar(f float64) { // Por puntero
+    r.ancho *= f
+    r.alto *= f
+}
+```
+
+#### Interfaces
+
+```go
+type Figura interface {       // Definición
+    Area() float64
+}
+
+func (r Rectangulo) Area() float64 { // Implementación
+    return r.ancho * r.alto
+}
+
+var f Figura = Rectangulo{}   // Asignación
+```
+
+## Patrones comunes
+
+<CardGrid>
+
+<Card title="Filtrar slice" icon="list-format">
+```go
+var filtrado []int
+for _, v := range original {
+    if condicion(v) {
+        filtrado = append(filtrado, v)
+    }
+}
+```
+</Card>
+
+<Card title="Contador con map" icon="puzzle">
+```go
+conteo := make(map[string]int)
+for _, item := range items {
+    conteo[item]++
+}
+```
+</Card>
+
+<Card title="Struct con métodos" icon="seti:config">
+```go
+type Objeto struct {
+    campo int
+}
+
+func (o *Objeto) Modificar(v int) {
+    o.campo = v
+}
+```
+</Card>
+
+<Card title="Interfaz polimórfica" icon="approve-check">
+```go
+type Animal interface {
+    Sonido() string
+}
+
+animales := []Animal{
+    Perro{}, Gato{}, Vaca{},
+}
+```
+</Card>
+
+</CardGrid>
+
+### Mejores prácticas aplicadas
+
+<Aside type="tip">
+
+#### Estructuras de datos
+
+- ✅ **Prefiere slices sobre arrays**: Mayor flexibilidad
+- ✅ **Inicializa mapas con make()**: Evita nil maps
+- ✅ **Usa structs para datos relacionados**: Mejor organización
+- ✅ **Nombra campos de structs claramente**: Facilita el entendimiento
+- ✅ **Verifica existencia en mapas**: Usa `valor, ok := mapa[clave]`
+
+#### Punteros y métodos
+
+- ✅ **Usa punteros para modificar**: Receptores por puntero cuando modificas
+- ✅ **Consistencia en receptores**: Todos por valor o todos por puntero
+- ✅ **Nombres cortos para receptores**: 1-2 letras
+- ✅ **Métodos pequeños y enfocados**: Una responsabilidad por método
+- ✅ **Verifica punteros nil**: Previene panics
+
+#### Interfaces
+
+- ✅ **Interfaces pequeñas**: 1-3 métodos preferentemente
+- ✅ **Acepta interfaces, retorna structs**: Mayor flexibilidad
+- ✅ **Define donde se usan**: No donde se implementan
+- ✅ **Nombres con sufijo -er**: Reader, Writer, Closer, etc.
+
+</Aside>
+
+### Código de ejemplo integrado
+
+```go
+package main
+
+import "fmt"
+
+// Struct personalizado
+type Libro struct {
+    Titulo string
+    Autor  string
+    Paginas int
+}
+
+// Interfaz
+type Describible interface {
+    Descripcion() string
+}
+
+// Método que implementa la interfaz
+func (l Libro) Descripcion() string {
+    return fmt.Sprintf("'%s' por %s (%d páginas)", 
+        l.Titulo, l.Autor, l.Paginas)
+}
+
+// Struct con slice
+type Biblioteca struct {
+    Libros []Libro
+}
+
+// Método con receptor por puntero
+func (b *Biblioteca) AgregarLibro(l Libro) {
+    b.Libros = append(b.Libros, l)
+}
+
+// Método que usa interfaz
+func (b Biblioteca) Listar() {
+    for _, libro := range b.Libros {
+        fmt.Println("-", libro.Descripcion())
+    }
+}
+
+func main() {
+    // Usar structs
+    biblioteca := Biblioteca{}
+    
+    // Agregar libros
+    biblioteca.AgregarLibro(Libro{
+        Titulo: "Don Quijote",
+        Autor: "Cervantes",
+        Paginas: 863,
+    })
+    
+    biblioteca.AgregarLibro(Libro{
+        Titulo: "Cien Años de Soledad",
+        Autor: "García Márquez",
+        Paginas: 417,
+    })
+    
+    // Listar
+    fmt.Println("Libros en la biblioteca:")
+    biblioteca.Listar()
+    
+    // Uso de map
+    categorias := make(map[string][]string)
+    categorias["Clásicos"] = []string{"Don Quijote"}
+    categorias["Realismo Mágico"] = []string{"Cien Años de Soledad"}
+    
+    fmt.Println("\nCategorías:")
+    for cat, libros := range categorias {
+        fmt.Printf("%s: %v\n", cat, libros)
+    }
+}
+```
+
+## Estadísticas de la sección
+
+<CardGrid>
+
+<Card title="Estructuras aprendidas" icon="seti:todo">
+**7** tipos de estructuras de datos
+</Card>
+
+<Card title="Conceptos principales" icon="setting">
+**8** temas fundamentales cubiertos
+</Card>
+
+<Card title="Ejemplos de código" icon="document">
+**50+** ejemplos prácticos ejecutables
+</Card>
+
+<Card title="Proyecto completo" icon="rocket">
+**1** gestor de tareas funcional
+</Card>
+
+<Card title="Operaciones" icon="list-format">
+**30+** operaciones y métodos aprendidos
+</Card>
+
+<Card title="Patrones" icon="puzzle">
+**15+** patrones comunes aplicados
+</Card>
+
+</CardGrid>
+
+## ¿Qué sigue?
+
+<Aside type="tip" title="📚 Próxima sección: Control de Errores">
+
+En la siguiente sección, aprenderás sobre:
+
+- **Manejo de errores**: Cómo Go maneja errores vs excepciones
+- **Tipo error**: Crear y usar errores personalizados
+- **Panic y Recover**: Situaciones excepcionales
+- **Defer**: Ejecución diferida de funciones
+- **Mejores prácticas**: Patrones idiomáticos de Go
+
+El manejo correcto de errores es crucial para crear aplicaciones robustas y confiables.
+
+</Aside>
+
+### Recursos adicionales
+
+- [Documentación oficial de Go - Slices](https://go.dev/blog/slices-intro)
+- [Documentación oficial de Go - Maps](https://go.dev/blog/maps)
+- [Effective Go - Data Structures](https://go.dev/doc/effective_go#data)
+- [Go by Example - Structs](https://gobyexample.com/structs)
+- [Go by Example - Interfaces](https://gobyexample.com/interfaces)
+
+<CardGrid>
+
+<Card title="Repasa conceptos" icon="open-book">
+Revisa las lecciones y experimenta con los ejemplos
+</Card>
+
+<Card title="Practica el proyecto" icon="puzzle">
+Implementa las mejoras propuestas en el gestor de tareas
+</Card>
+
+<Card title="Crea tus estructuras" icon="rocket">
+Diseña y desarrolla tus propios tipos personalizados
+</Card>
+
+<Card title="Continúa avanzando" icon="forward">
+¡Estás listo para la siguiente sección!
+</Card>
+
+</CardGrid>
+
+## Mensaje final
+
+<Aside type="tip">
+
+¡Felicidades por completar la sección de Estructuras de Datos! 🎉
+
+Has aprendido los fundamentos esenciales para organizar y manipular datos en Go:
+
+- **Arrays y Slices** para colecciones
+- **Maps** para asociaciones clave-valor
+- **Structs** para modelar entidades
+- **Punteros** para eficiencia
+- **Métodos** para comportamiento
+- **Interfaces** para abstracción
+
+Estos conceptos son la base de cualquier aplicación Go. Úsalos para construir soluciones elegantes y eficientes.
+
+**Recuerda**: La práctica constante es clave. Experimenta creando tus propias estructuras de datos y aplicaciones.
+
+¡Nos vemos en la próxima sección! 🚀
+
+</Aside>
+
+---
+
+<div style="text-align: center; margin-top: 2rem;">
+
+**[← Volver al proyecto](./08-proyecto-gestor-tareas)** | **[Ir a Control de Errores →](../05-error-handling/01-intro)**
+
+</div>

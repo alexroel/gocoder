@@ -1,0 +1,222 @@
+---
+title: Desplegar a GitHub
+description: Publica tu módulo Go en GitHub para compartirlo con la comunidad
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import { Code } from '@astrojs/starlight/components';
+
+## Desplegar a GitHub
+
+Para desplegar el módulo de Go "greetings" en GitHub y compartirlo con otros desarrolladores, sigue estos pasos:
+
+## Proceso de despliegue
+
+<Steps>
+
+1. **Crea un repositorio en GitHub**
+
+   - Ve a [GitHub](https://github.com) e inicia sesión en tu cuenta
+   - Haz clic en el botón **"New"** para crear un nuevo repositorio
+   - Proporciona un nombre para tu repositorio, por ejemplo: `greetings`
+   - Opcionalmente, agrega una descripción
+   - Selecciona las opciones de visibilidad (público/privado) y licencia deseadas
+   - Haz clic en **"Create repository"**
+
+2. **Configura el repositorio local**
+
+   Abre una terminal en el directorio raíz de tu proyecto:
+
+   ```bash
+   # Inicializa el repositorio Git
+   git init
+
+   # Conecta con el repositorio remoto
+   git remote add origin https://github.com/tu-usuario/greetings.git
+   ```
+
+   :::tip[URL del repositorio]
+   Reemplaza `tu-usuario` con tu nombre de usuario de GitHub y `greetings` con el nombre de tu repositorio.
+   :::
+
+3. **Organiza la estructura del proyecto**
+
+   Asegúrate de que tu proyecto tenga la siguiente estructura:
+
+   ```
+   greetings/
+   ├── greetings.go
+   ├── greetings_test.go
+   ├── go.mod
+   └── README.md
+   ```
+
+4. **Crea un archivo .gitignore**
+
+   Crea un archivo `.gitignore` en el directorio raíz:
+
+   <Code code={`# Binarios compilados
+   *.exe
+   *.exe~
+   *.dll
+   *.so
+   *.dylib
+
+   # Archivos de prueba
+   *.test
+   *.out
+
+   # Dependencias
+   vendor/
+
+   # IDEs
+   .vscode/
+   .idea/
+   *.swp
+   *.swo
+   *~`} lang="gitignore" title=".gitignore" />
+
+   :::note[Plantillas]
+   Puedes encontrar plantillas de `.gitignore` para proyectos Go en [github/gitignore](https://github.com/github/gitignore).
+   :::
+
+5. **Prepara y sube los archivos**
+
+   ```bash
+   # Agrega todos los archivos al área de preparación
+   git add .
+
+   # Realiza un commit de los cambios
+   git commit -m "Primer commit: módulo greetings inicial"
+
+   # Sube los archivos al repositorio remoto
+   git push -u origin main
+   ```
+
+   :::caution[Nombre de la rama]
+   GitHub ahora usa `main` como nombre de rama predeterminado. Si tu repositorio usa `master`, ajusta el comando a `git push -u origin master`.
+   :::
+
+6. **Verifica que el módulo funcione**
+
+   Antes de publicar, asegúrate de que todo funciona:
+
+   ```bash
+   # Compila el módulo
+   go build
+
+   # Ejecuta las pruebas
+   go test
+   ```
+
+7. **Crea un README.md**
+
+   Crea un archivo `README.md` con documentación para tu módulo:
+
+   <Code code={`# Saludos en Go
+
+   Este paquete proporciona una forma simple de obtener saludos personalizados en Go.
+
+   ## Instalación
+
+   Ejecuta el siguiente comando para instalar el paquete:
+
+   \`\`\`bash
+   go get -u github.com/tu-usuario/greetings
+   \`\`\`
+
+   ## Uso
+
+   Aquí tienes un ejemplo de cómo utilizar el paquete en tu código:
+
+   \`\`\`go
+   package main
+
+   import (
+      "fmt"
+      "github.com/tu-usuario/greetings"
+   )
+
+   func main() {
+      message, err := greetings.Hello("Alex")
+
+      if err != nil {
+         fmt.Println("Ocurrió un error:", err)
+         return
+      }
+
+      fmt.Println(message)
+   }
+   \`\`\`
+
+   ## Funciones
+
+   - \`Hello(name string) (string, error)\`: Devuelve un saludo para una persona
+   - \`Hellos(names []string) (map[string]string, error)\`: Devuelve saludos para múltiples personas
+
+   ## Pruebas
+
+   Ejecuta las pruebas con:
+
+   \`\`\`bash
+   go test
+   \`\`\`
+
+   ## Licencia
+
+   MIT License`} lang="markdown" title="README.md" />
+
+8. **Actualiza tu repositorio**
+
+   A medida que hagas cambios en tu módulo:
+
+   ```bash
+   # Agrega los cambios
+   git add .
+
+   # Haz commit con un mensaje descriptivo
+   git commit -m "Descripción de los cambios"
+
+   # Sube los cambios
+   git push
+   ```
+
+9. **Versionado semántico (opcional)**
+
+   Para publicar versiones oficiales, usa tags de Git:
+
+   ```bash
+   # Crea un tag para la versión
+   git tag v1.0.0
+
+   # Sube el tag a GitHub
+   git push origin v1.0.0
+   ```
+
+   :::tip[Versionado semántico]
+   Go usa [versionado semántico](https://semver.org/):
+   - **v1.0.0**: Primera versión estable
+   - **v1.1.0**: Nueva funcionalidad (compatible)
+   - **v1.0.1**: Corrección de errores
+   - **v2.0.0**: Cambios incompatibles
+   :::
+
+</Steps>
+
+## ¡Listo!
+
+:::tip[¡Éxito!]
+Tu módulo de Go "greetings" está ahora desplegado en GitHub y listo para ser utilizado por otros desarrolladores. Cualquiera puede instalarlo usando:
+
+```bash
+go get github.com/tu-usuario/greetings
+```
+:::
+
+## Próximos pasos
+
+- 📝 Mantén tu README actualizado
+- 🏷️ Usa tags para versiones estables
+- 🧪 Agrega más pruebas
+- 📚 Documenta todas las funciones públicas
+- 🔄 Responde a issues y pull requests

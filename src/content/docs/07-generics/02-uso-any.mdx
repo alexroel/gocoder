@@ -1,0 +1,107 @@
+---
+title: "Uso de any"
+description: Aprende a crear funciones genéricas básicas usando el tipo any en Go.
+---
+
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+## Uso de any
+
+Una **función genérica** es una función que puede ser utilizada con diferentes tipos de datos sin necesidad de escribir código específico para cada tipo.
+
+<Aside type="note">
+La programación genérica permite escribir algoritmos y estructuras de datos que funcionan con cualquier tipo de dato compatible, promoviendo la reutilización de código.
+</Aside>
+
+### El tipo `any`
+
+En Go, `any` es un alias para `interface{}`. Permite aceptar cualquier tipo de dato:
+
+```go
+func PrintList(list ...any) {
+    for _, value := range list {
+        fmt.Println(value)
+    }
+}
+
+func main() {
+    PrintList("Alex", "Roel", "Juan", "Pedro")
+    PrintList(100, 456, 789, 456, 452)
+    PrintList("Hola", 452, 4.25, true)
+}
+```
+
+### Explicación
+
+<CardGrid>
+
+<Card title="Variádica" icon="list-format">
+`...any` permite un número variable de argumentos
+</Card>
+
+<Card title="Cualquier tipo" icon="puzzle">
+Cada argumento puede ser de tipo diferente
+</Card>
+
+</CardGrid>
+
+La función `PrintList`:
+1. Acepta cualquier cantidad de argumentos de cualquier tipo
+2. Itera sobre cada argumento
+3. Imprime cada valor en la consola
+
+### Salida del ejemplo
+
+```bash
+Alex
+Roel
+Juan
+Pedro
+100
+456
+789
+456
+452
+Hola
+452
+4.25
+true
+```
+
+---
+
+## Limitaciones de `any`
+
+<Aside type="caution">
+Aunque `any` es flexible, tiene limitaciones importantes:
+- No hay verificación de tipos en tiempo de compilación
+- No puedes realizar operaciones específicas (como suma) sin type assertion
+- Puede llevar a errores en tiempo de ejecución
+</Aside>
+
+### Ejemplo de problema
+
+```go
+func Suma(a, b any) any {
+    // ❌ No funciona: no puedes sumar valores de tipo any
+    // return a + b
+    
+    // Necesitas type assertion
+    return a.(int) + b.(int) // Puede fallar en runtime
+}
+```
+
+### La solución: Parámetros de tipos
+
+Para operaciones que requieren tipos específicos, necesitamos usar **parámetros de tipos** con **restricciones**, que veremos en la siguiente sección.
+
+```go
+// ✅ Mejor enfoque con generics
+func Suma[T int | float64](a, b T) T {
+    return a + b
+}
+```
+
+---
+
+**¡Continuemos con los parámetros de tipos y restricciones!** 🚀

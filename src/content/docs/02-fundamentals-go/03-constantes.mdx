@@ -1,0 +1,78 @@
+---
+title: Declaración de constantes
+description: Aprende a definir y usar constantes en Go para valores inmutables.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+En Go, las constantes son variables cuyo valor no cambia durante la ejecución del programa. Se definen utilizando la palabra clave `const` seguida de un identificador y un valor.
+
+## Definición básica
+
+```go
+const pi float32 = 3.14
+const pi2 = 3.141592
+```
+
+En este ejemplo, `pi` es una constante que se utiliza para representar el valor de Pi, con un valor de `3.14159`.
+
+<Aside type="caution" title="Importante">
+A diferencia de las variables normales, las constantes no se pueden modificar una vez que se han definido. Intentar cambiar el valor de una constante generará un error de compilación.
+</Aside>
+
+## Tipos de constantes
+
+Las constantes pueden ser de cualquier tipo de dato básico, incluyendo enteros, flotantes, booleanos y cadenas.
+
+```go
+const (
+    nombre = "Gocoder"
+    activo = true
+    version = 1.0
+)
+```
+
+## Constantes numéricas en diferentes bases
+
+También se pueden definir constantes numéricas en diferentes bases, como binario, octal y hexadecimal.
+
+```go
+const (
+    x = 100
+    y = 0b1010  // binario (10 en decimal)
+    z = 0o12    // octal (10 en decimal)
+    w = 0xFF    // hexadecimal (255 en decimal)
+)
+```
+
+<Aside type="tip" title="¿Sabías que?">
+Las constantes en Go no ocupan memoria en tiempo de ejecución. Son evaluadas en tiempo de compilación, lo que hace que tu programa sea más eficiente.
+</Aside>
+
+## Ejemplo completo
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+const (
+    pi = 3.14159
+    e = 2.71828
+)
+
+func main() {
+    radio := 5.0
+    area := pi * radio * radio
+    fmt.Printf("El área del círculo es: %.2f\n", area)
+}
+```
+
+**Salida:**
+```
+El área del círculo es: 78.54
+```
+
+## Resumen
+
+Las constantes en Go son variables cuyo valor no cambia y se definen utilizando la palabra clave `const`. Son útiles para definir valores que no deben ser modificados durante la ejecución del programa, como constantes matemáticas, configuraciones inmutables, o valores de referencia.

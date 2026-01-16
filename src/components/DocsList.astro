@@ -1,0 +1,145 @@
+---
+import { getCollection } from "astro:content";
+import { sidebar } from "../config/sidebar";
+
+// Obtiene todo el contenido de la colección 'docs'
+const docs = await getCollection("docs");
+
+// Filtrar el contenido por subcarpetas usando autogenerate.directory
+const sections = sidebar.map((section) => {
+  return {
+    label: section.label,
+    docs: docs
+      .filter(
+        (doc) =>
+          section.autogenerate &&
+          doc.id.startsWith(section.autogenerate.directory + "/")
+      )
+      .sort((a, b) => {
+        // Ordenar por el número en el nombre del archivo
+        const getNumber = (id: string) => {
+          const match = id.match(/\/(\d+)-/);
+          return match ? parseInt(match[1]) : 0;
+        };
+        return getNumber(a.id) - getNumber(b.id);
+      }),
+  };
+});
+---
+
+<div class="docs-list-container">
+  <ol class="list">
+    {
+      sections.map((section) => (
+        <>
+          <hr class="section-divider" />
+          <li class="list-item">
+            <h3 class="section-title">{section.label}</h3>
+            {section.docs.length > 0 ? (
+              <ol class="sub-list">
+                {section.docs.map((doc) => (
+                  <li class="sub-list-item">
+                    <a
+                      href={`/${doc.id.replace(/\.mdx?$/, "")}/`}
+                      class="doc-link"
+                    >
+                      {doc.data.title || doc.id}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p class="no-docs">No hay documentos en esta sección.</p>
+            )}
+          </li>
+        </>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .docs-list-container {
+    margin: 2rem 0;
+  }
+
+  .list {
+    list-style: none;
+    counter-reset: item;
+    padding: 0;
+    margin: 0;
+  }
+
+  .list-item {
+    counter-increment: item;
+    margin-bottom: 2rem;
+  }
+
+  .section-divider {
+    border: none;
+    border-top: 1px solid var(--sl-color-gray-5);
+    margin: 2rem 0 1.5rem 0;
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--sl-color-gray-1);
+    margin-bottom: 1rem;
+  }
+
+  .sub-list {
+    list-style: none;
+    counter-reset: subitem;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 768px) {
+    .sub-list {
+      grid-template-columns: repeat(2, 1fr);
+      column-gap: 3rem;
+    }
+  }
+
+  @media (min-width: 992px) {
+    .sub-list {
+      grid-template-columns: repeat(3, 1fr);
+      column-gap: 4rem;
+    }
+  }
+
+  .sub-list-item {
+    counter-increment: subitem;
+    display: flex;
+    align-items: baseline;
+  }
+
+  .sub-list-item::before {
+    content: counter(item) "." counter(subitem) " ";
+    margin-right: 0.5rem;
+    color: var(--sl-color-gray-3);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .doc-link {
+    color: var(--sl-color-accent-high);
+    text-decoration: none;
+    transition: color 0.2s ease;
+    line-height: 1.6;
+  }
+
+  .doc-link:hover {
+    color: var(--sl-color-accent);
+    text-decoration: underline;
+  }
+
+  .no-docs {
+    color: var(--sl-color-gray-3);
+    font-style: italic;
+    margin: 0;
+  }
+</style>

@@ -1,0 +1,342 @@
+---
+title: "Proyecto: Adivina el número"
+description: Aplica todo lo aprendido creando un juego interactivo en Go.
+---
+
+import { Aside, Card, CardGrid, Steps } from '@astrojs/starlight/components';
+
+## Adivina el número
+Proyecto práctico de la sección 🎮
+
+<CardGrid>
+  <Card title="Nivel" icon="seti:todo">
+    Intermedio
+  </Card>
+  <Card title="Duración" icon="seti:clock">
+    30-45 minutos
+  </Card>
+  <Card title="Objetivo" icon="approve-check">
+    Crear un juego interactivo que aplique condicionales, bucles y funciones
+  </Card>
+</CardGrid>
+
+### Descripción del proyecto
+
+Desarrolla un programa que permita al usuario jugar el famoso juego "Adivina el número". El programa generará un número aleatorio entre 1 y 100, y el jugador deberá adivinarlo con un número limitado de intentos.
+
+### Requisitos funcionales
+
+<Steps>
+
+1. **Generar número aleatorio**: Entre 1 y 100 que el usuario deberá adivinar
+
+2. **Solicitar entrada del usuario**: Pedir que ingrese un número
+
+3. **Verificar y dar pistas**: 
+   - Si el número es igual: mostrar mensaje de felicitación
+   - Si es mayor: indicar que el número a adivinar es menor
+   - Si es menor: indicar que el número a adivinar es mayor
+
+4. **Limitar intentos**: El usuario tendrá máximo 10 intentos para adivinar
+
+5. **Mostrar intentos restantes**: Indicar cuántos intentos le quedan
+
+6. **Game over**: Si se agotan los intentos sin adivinar, revelar el número
+
+7. **Opción de jugar nuevamente**: Preguntar si desea volver a jugar
+
+</Steps>
+
+### Conceptos que aplicarás
+
+<CardGrid>
+
+<Card title="Generación aleatoria" icon="random">
+Usar `math/rand` para generar números aleatorios
+</Card>
+
+<Card title="Condicionales" icon="setting">
+`if-else` para verificar y comparar números
+</Card>
+
+<Card title="Switch" icon="list-format">
+Para el menú de "jugar nuevamente"
+</Card>
+
+<Card title="Bucles" icon="loop">
+`for` con límite de intentos y `break` para salir
+</Card>
+
+<Card title="Funciones" icon="seti:code-climate">
+Organizar código en funciones reutilizables
+</Card>
+
+</CardGrid>
+
+### Diagrama de flujo
+
+```
+Inicio
+  ↓
+Generar número aleatorio
+  ↓
+¿Intentos < 10?
+  ├─ Sí → Solicitar número
+  │         ↓
+  │       ¿Correcto?
+  │       ├─ Sí → ¡Ganaste! → ¿Jugar de nuevo?
+  │       ├─ Mayor → "El número es menor"
+  │       └─ Menor → "El número es mayor"
+  │         ↓
+  │       Incrementar intentos
+  │         ↓
+  │       (volver a verificar intentos)
+  │
+  └─ No → Game Over → Revelar número → ¿Jugar de nuevo?
+```
+
+### Código del proyecto
+
+```go title="main.go"
+package main
+
+import (
+	"fmt"
+	"math/rand"
+	"time"
+)
+
+func main() {
+	// Inicializar generador de números aleatorios
+	rand.Seed(time.Now().UnixNano())
+	
+	// Mostrar mensaje de bienvenida
+	mostrarBienvenida()
+	
+	// Iniciar el juego
+	jugar()
+}
+
+func mostrarBienvenida() {
+	fmt.Println("╔════════════════════════════════╗")
+	fmt.Println("║   🎮 ADIVINA EL NÚMERO 🎮   ║")
+	fmt.Println("╚════════════════════════════════╝")
+	fmt.Println()
+	fmt.Println("Adivina el número entre 1 y 100")
+	fmt.Println("Tienes 10 intentos. ¡Buena suerte!")
+	fmt.Println()
+}
+
+func jugar() {
+	// Generar número aleatorio entre 1 y 100
+	numeroAleatorio := rand.Intn(100) + 1
+	var numeroIngresado int
+	var intentos int
+	const maxIntentos = 10
+
+	// Bucle principal del juego
+	for intentos < maxIntentos {
+		intentos++
+		intentosRestantes := maxIntentos - intentos + 1
+		
+		fmt.Printf("Intento %d de %d - Ingresa un número: ", intentos, maxIntentos)
+		fmt.Scanln(&numeroIngresado)
+
+		// Verificar el número ingresado
+		if numeroIngresado == numeroAleatorio {
+			fmt.Println()
+			fmt.Println("🎉 ¡FELICIDADES! 🎉")
+			fmt.Printf("¡Adivinaste el número en %d intentos!\n", intentos)
+			fmt.Println()
+			jugarNuevamente()
+			return
+		} else if numeroIngresado < numeroAleatorio {
+			if intentosRestantes > 0 {
+				fmt.Printf("❌ El número es MAYOR. Te quedan %d intentos.\n\n", intentosRestantes)
+			}
+		} else {
+			if intentosRestantes > 0 {
+				fmt.Printf("❌ El número es MENOR. Te quedan %d intentos.\n\n", intentosRestantes)
+			}
+		}
+	}
+
+	// Se acabaron los intentos
+	fmt.Println()
+	fmt.Println("💔 GAME OVER 💔")
+	fmt.Printf("Se acabaron los intentos. El número era: %d\n", numeroAleatorio)
+	fmt.Println()
+	jugarNuevamente()
+}
+
+func jugarNuevamente() {
+	var eleccion string
+	
+	fmt.Print("¿Quieres jugar nuevamente? (s/n): ")
+	fmt.Scanln(&eleccion)
+	fmt.Println()
+
+	switch eleccion {
+	case "s", "S", "si", "Si", "SI":
+		fmt.Println("¡Nuevo juego!")
+		fmt.Println("═══════════════════════════════")
+		fmt.Println()
+		jugar()
+	case "n", "N", "no", "No", "NO":
+		fmt.Println("╔═══════════════════════════════╗")
+		fmt.Println("║  ¡Gracias por jugar! 👋     ║")
+		fmt.Println("╚═══════════════════════════════╝")
+	default:
+		fmt.Println("⚠️  Opción no válida. Inténtalo nuevamente.")
+		jugarNuevamente()
+	}
+}
+```
+
+### Explicación del código
+
+#### 1. Inicialización del generador aleatorio
+
+```go
+rand.Seed(time.Now().UnixNano())
+```
+
+- `time.Now()`: Obtiene el tiempo actual
+- `UnixNano()`: Convierte el tiempo a nanosegundos desde Unix epoch
+- `rand.Seed()`: Inicializa el generador con esta semilla única
+
+<Aside type="tip">
+Sin `rand.Seed()`, el programa generaría la misma secuencia de números "aleatorios" en cada ejecución. Usar el tiempo actual como semilla garantiza números diferentes cada vez.
+</Aside>
+
+#### 2. Generar número aleatorio
+
+```go
+numeroAleatorio := rand.Intn(100) + 1
+```
+
+- `rand.Intn(100)`: Genera un número entre 0 y 99
+- `+ 1`: Ajusta el rango a 1-100
+
+#### 3. Bucle principal del juego
+
+```go
+for intentos < maxIntentos {
+	intentos++
+	// ...
+	
+	if numeroIngresado == numeroAleatorio {
+		// Ganó
+		jugarNuevamente()
+		return
+	}
+}
+```
+
+- El bucle continúa mientras haya intentos disponibles
+- `return` sale de la función después de ganar
+
+#### 4. Función jugarNuevamente
+
+```go
+func jugarNuevamente() {
+	// ...
+	switch eleccion {
+	case "s", "S", "si", "Si", "SI":
+		jugar()  // Llamada recursiva
+	case "n", "N", "no", "No", "NO":
+		// Terminar
+	default:
+		jugarNuevamente()  // Volver a preguntar
+	}
+}
+```
+
+Usa recursión para reiniciar el juego o volver a preguntar si la entrada no es válida.
+
+### Ejemplo de ejecución
+
+```
+╔════════════════════════════════╗
+║   🎮 ADIVINA EL NÚMERO 🎮   ║
+╚════════════════════════════════╝
+
+Adivina el número entre 1 y 100
+Tienes 10 intentos. ¡Buena suerte!
+
+Intento 1 de 10 - Ingresa un número: 50
+❌ El número es MAYOR. Te quedan 9 intentos.
+
+Intento 2 de 10 - Ingresa un número: 75
+❌ El número es MENOR. Te quedan 8 intentos.
+
+Intento 3 de 10 - Ingresa un número: 62
+❌ El número es MENOR. Te quedan 7 intentos.
+
+Intento 4 de 10 - Ingresa un número: 56
+❌ El número es MAYOR. Te quedan 6 intentos.
+
+Intento 5 de 10 - Ingresa un número: 59
+
+🎉 ¡FELICIDADES! 🎉
+¡Adivinaste el número en 5 intentos!
+
+¿Quieres jugar nuevamente? (s/n): n
+
+╔═══════════════════════════════╗
+║  ¡Gracias por jugar! 👋     ║
+╚═══════════════════════════════╝
+```
+
+## Desafíos adicionales
+
+<Aside type="tip" title="🚀 Mejora tu juego">
+
+Una vez que tengas el juego funcionando, intenta estos desafíos:
+
+1. **Dificultad personalizable**: Permitir al usuario elegir el rango (1-50, 1-100, 1-1000)
+
+2. **Sistema de puntuación**: Dar más puntos si adivina con menos intentos
+
+3. **Historial de intentos**: Mostrar todos los números que el usuario ha probado
+
+4. **Modo dos jugadores**: Un jugador elige el número, el otro adivina
+
+5. **Validación robusta**: Verificar que la entrada sea un número válido
+
+6. **Estadísticas**: Llevar registro de partidas jugadas, ganadas y perdidas
+
+7. **Modo experto**: Reducir intentos a 7 pero dar pistas más específicas
+
+</Aside>
+
+## Conceptos clave aplicados
+
+Al completar este proyecto, has trabajado con:
+
+- ✅ Generación de números aleatorios con `math/rand`
+- ✅ Manejo de entrada del usuario con `fmt.Scanln`
+- ✅ Estructuras condicionales `if-else` para comparaciones
+- ✅ Declaración `switch` para menús
+- ✅ Bucle `for` con contador y condición
+- ✅ Uso de `break` para salir de bucles
+- ✅ Funciones para organizar código (`main`, `jugar`, `jugarNuevamente`)
+- ✅ Recursión en funciones
+- ✅ Constantes para valores fijos (`maxIntentos`)
+
+<Aside type="note">
+Este proyecto integra todos los conceptos de control de flujo que has aprendido en esta sección. Es un excelente ejemplo de cómo combinar condicionales, bucles y funciones para crear un programa interactivo completo.
+</Aside>
+
+## Próximos pasos
+
+¡Felicidades por completar el proyecto! Ahora puedes:
+
+1. Experimentar modificando el rango de números
+2. Implementar los desafíos adicionales
+3. Crear variaciones del juego (adivinar palabras, colores, etc.)
+4. Aplicar estos conceptos en tus propios proyectos
+
+<Aside type="tip">
+La mejor forma de aprender programación es practicando. Intenta crear tus propias variaciones de este juego o piensa en otros proyectos simples que puedas construir con lo que has aprendido.
+</Aside>

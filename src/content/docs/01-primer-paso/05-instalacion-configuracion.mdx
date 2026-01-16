@@ -1,0 +1,209 @@
+---
+title: Instalar y configurar Go
+description: Para aprender Go podemos utilizar el Playground de Go, pero cuando empecemos a crear aplicaciones reales con Go, necesitaremos las herramientas de desarrollo de Go y un editor de código o IDE para Go.
+---
+
+Para empezar a programar en Go, necesitaremos instalar el lenguaje de programación Go en nuestra computadora. En este artículo, aprenderás cómo instalar Go en diferentes sistemas operativos y cómo configurar tu entorno de desarrollo para empezar a programar en Go.
+
+import { Aside, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+
+<Aside type="tip" title="Requisitos previos">
+Antes de comenzar, asegúrate de tener:
+
+- Conexión a internet para descargar los archivos
+- Permisos de administrador en tu computadora
+- Al menos 500 MB de espacio libre en disco
+</Aside>
+
+## Instalación de Go
+Para instalar Go en tu computadora, puedes seguir estos pasos según tu sistema operativo, ya sea Linux, Windows o macOS. Estos pasos son segun las instrucciones oficiales de la documentación de Go. Que puedes encontrar en: [https://go.dev/doc/install](https://go.dev/doc/install)
+
+<Tabs syncKey="os">
+<TabItem label="Linux" icon="linux">
+        Para instalar Go en Linux, sigue estos pasos:
+        <Steps>
+            1. Abre una terminal y ejecuta el comando `wget` para descargar el archivo de instalación de Go desde el sitio web oficial de Go (https://golang.org/dl/).
+
+                ```bash
+                wget https://go.dev/dl/go1.25.5.linux-amd64.tar.gz
+                ```
+
+                Este comando descargará el archivo de instalación de Go en tu computadora.
+
+            2. Elimina cualquier instalación anterior de Go en tu computadora con el siguiente comando:
+
+                ```bash
+                sudo rm -rf /usr/local/go
+                ```
+
+                Este comando eliminará cualquier instalación anterior de Go en el directorio `/usr/local`.
+
+            3. Descomprime el archivo de instalación de Go con el siguiente comando:
+
+                ```bash
+                sudo tar -C /usr/local -xzf go1.25.5.linux-amd64.tar.gz
+                ```
+
+                Este comando descomprimirá el archivo de instalación de Go en el directorio `/usr/local`.
+
+                <Aside type="caution" title="Importante">
+                No descomprimas el archivo en un árbol `/usr/local/go` existente. Se sabe que esto produce instalaciones de Go defectuosas.
+                </Aside>
+
+            4. Configura las variables de entorno de Go ejecutando los siguientes comandos. Puedes agregarlos al archivo `$HOME/.bashrc` o `$HOME/.profile` para que se carguen automáticamente al iniciar sesión:
+
+                ```bash
+                export PATH=$PATH:/usr/local/go/bin
+                export GOPATH=$HOME/go
+                export PATH=$PATH:$GOPATH/bin
+                ```
+
+                Estos comandos añadirán el directorio de instalación de Go al `PATH` y configurarán el `GOPATH` para tus proyectos de Go.
+
+                <Aside type="note" title="Entendiendo las variables de entorno">
+
+                **`PATH`**: Variable de entorno que contiene una lista de directorios donde se buscan ejecutables.  
+                **`GOPATH`**: Variable de entorno que especifica la ubicación de tu espacio de trabajo de Go.  
+                **`$GOPATH/bin`**: Directorio donde se instalarán los binarios de Go.
+
+                </Aside>
+
+                <Aside>
+                Es posible que los cambios realizados en un archivo `.profile` no se apliquen hasta la próxima vez que inicies sesión en tu computadora. Para aplicar los cambios de inmediato, simplemente ejecuta los comandos de shell directamente o ejecútalos desde el perfil utilizando un comando como:
+
+                ```bash
+                source $HOME/.profile
+                ```
+                Si los cambios fueron en `.bashrc`:
+
+                ```bash 
+                exec bash
+                ```
+                </Aside>
+
+                
+
+            5. Abre una nueva ventana de terminal y ejecuta el comando `go version` para verificar que Go se ha instalado correctamente.
+
+                ```bash
+                go version
+                ```
+
+                Si el comando muestra la versión de Go instalada en tu computadora, significa que la instalación ha sido exitosa.
+
+            6. ¡Listo! Ahora puedes empezar a programar en Go en tu computadora con Linux.
+
+        </Steps>
+    </TabItem>
+    <TabItem label="Windows" icon="seti:windows">
+        Para instalar Go en Windows, sigue estos pasos:
+        <Steps>
+            1. Descarga el instalador de Go para Windows desde el sitio web oficial de Go (https://golang.org/dl/).
+
+                ![Un imagen de URL descargar](../../../assets/section-1/download-w11.png)
+
+            2. Ejecuta el instalador de Go y sigue las instrucciones de instalación.
+
+                ![Un imagen de welcome](../../../assets/section-1/install-w11-p1.png)
+                
+                Acepta los términos de la licencia y selecciona la ubicación de instalación. Puedes dejar las opciones predeterminadas o personalizarlas según tus preferencias.
+
+                ![Un imagen de License](../../../assets/section-1/install-w11-p2.png)
+
+                Verifica la ruta de instalación y haz clic en el botón "Next" para seguir con el siguiente paso. Luego, haz clic en el botón "Install" para comenzar la instalación de Go en tu computadora.
+
+                ![Un imagen de Folder](../../../assets/section-1/install-w11-p3.png)
+
+                ![Un imagen de Go Install](../../../assets/section-1/install-w11-p4.png)
+                
+                Para finalizar la instalación, haz clic en el botón "Finish".
+
+                ![Un imagen de Finish](../../../assets/section-1/install-w11-p5.png)
+
+            3. Abre una nueva ventana de terminal o línea de comandos y ejecuta el comando `go version` para verificar que Go se ha instalado correctamente.
+
+                ```shell
+                go version
+                ```
+                Si el comando muestra la versión de Go instalada en tu computadora, significa que la instalación ha sido exitosa.
+                ```shell	
+                go version go1.23.2 windows/amd64
+                ```
+
+            4. ¡Listo! Ahora puedes empezar a programar en Go en tu computadora con Windows.
+
+        </Steps>
+    </TabItem>
+    <TabItem label="Mac" icon="apple">
+        Para instalar Go en macOS, sigue estos pasos:
+        <Steps>
+            1. Descarga el archivo de instalación de Go para macOS desde el sitio web oficial de Go (https://golang.org/dl/).
+
+                ![Un imagen de Playground](../../../assets/section-1/mac-01.png)
+
+
+            2. Haz doble clic en el archivo de instalación de Go descargado (`go1.23.2.darwin-amd64.pkg`) para iniciar el instalador de Go. Sigue las instrucciones del instalador para completar la instalación de Go en tu computadora.
+
+                ![Un imagen de Playground](../../../assets/section-1/mac-02.png)
+
+                ![Un imagen de Playground](../../../assets/section-1/mac-03.png)
+
+                ![Un imagen de Playground](../../../assets/section-1/mac-04.png)
+
+            3. Abre una nueva ventana de terminal y ejecuta el comando `go version` para verificar que Go se ha instalado correctamente.
+
+                ```bash
+                go version
+                ```
+
+                Si el comando muestra la versión de Go instalada en tu computadora, significa que la instalación ha sido exitosa.
+
+            4. ¡Listo! Ahora puedes empezar a programar en Go en tu computadora con macOS.
+
+        </Steps>
+    </TabItem>
+</Tabs>
+
+## Configuración de VSCode para Go
+
+Lo más probable es que ya tengas instalado Visual Studio Code en tu computadora. Si no es así, puedes descargarlo desde el [sitio web oficial de Visual Studio Code](https://code.visualstudio.com/). Una vez que tengas Visual Studio Code instalado, puedes configurarlo para trabajar con Go de manera eficiente.
+
+### Instalación de la extensión de Go para Visual Studio Code
+
+Para programar en Go con Visual Studio Code, necesitarás instalar la extensión de Go para Visual Studio Code. Sigue estos pasos:
+
+- [Go extensión para VSCode](https://marketplace.visualstudio.com/items?itemName=golang.Go)
+
+<Steps>
+    1. Abre Visual Studio Code y haz clic en el icono de **extensiones** en la barra lateral izquierda para abrir la vista de extensiones.
+
+    2. Busca **"Go"** en el campo de búsqueda y selecciona la extensión **"Go"** de la lista de resultados (publicada por Go Team at Google).
+
+    3. Haz clic en el botón **"Instalar"** para instalar la extensión de Go en Visual Studio Code.
+
+    4. Una vez que la extensión se haya instalado correctamente, verás un mensaje de confirmación y un botón de **"Recargar"** para reiniciar Visual Studio Code.
+</Steps>
+
+<Aside type="tip" title="Funcionalidades de la extensión">
+
+La extensión de Go proporciona:
+
+- Resaltado de sintaxis
+- Autocompletado inteligente
+- Depuración integrada
+- Formato automático de código
+- Navegación por el código
+- Refactorización
+
+</Aside>
+
+### Extensión personalizada (opcional)
+Si deseas tener mi personalización para programar en Go con Visual Studio Code, puedes instalar la extensión que yo tengo en VSCode. Sigue estos pasos:
+
+- [One Dark Theme](https://marketplace.visualstudio.com/items?itemName=mskelton.one-dark-theme) - Tema oscuro para VSCode.
+- [Fluent Icons](https://marketplace.visualstudio.com/items?itemName=ahmadawais.fluent-icons) - Iconos para barras de herramientas en VSCode.
+- [Flow Icons](https://marketplace.visualstudio.com/items?itemName=thang-nm.flow-icons) - Iconos para carpetas y archivos en VSCode.
+
+Ahora que has instalado la extensión de Go en Visual Studio Code, puedes empezar a programar en Go con todas las funciones y herramientas que ofrece la extensión.
+
+

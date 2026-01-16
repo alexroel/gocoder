@@ -1,0 +1,229 @@
+---
+title: "¿Qué es HTTP?"
+description: Aprende los conceptos básicos del protocolo HTTP y su importancia en el desarrollo web con Go.
+---
+
+Perfecto 👍
+Empezamos esta **Info-Guía** paso a paso, pensada **para principiantes**, con ejemplos claros y lenguaje simple.
+Hoy arrancamos con el **pilar de todo** 👇
+
+---
+
+# 🌐 ¿Qué es HTTP?
+
+![Image](https://hackernoon.imgix.net/images/jot3yv6.jpg)
+
+![Image](https://media.geeksforgeeks.org/wp-content/uploads/20240529150129/HTTP-.gif)
+
+![Image](https://miro.medium.com/1%2AuQgK8zVKmCKvDYmEDucMyg.png)
+
+![Image](https://substackcdn.com/image/fetch/%24s_%21g3db%21%2Cw_1200%2Ch_600%2Cc_fill%2Cf_jpg%2Cq_auto%3Agood%2Cfl_progressive%3Asteep%2Cg_auto/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F4a38175b-11e8-40ae-879c-ab3ce2027089_2008x1252.png)
+
+## 📌 Definición simple
+
+**HTTP** significa **HyperText Transfer Protocol**
+(en español: *Protocolo de Transferencia de Hipertexto*).
+
+👉 Es el **idioma** que usan:
+
+* El **navegador** (Chrome, Firefox, etc.)
+* El **servidor** (Go, Java, Node, etc.)
+
+para **comunicarse por Internet**.
+
+Sin HTTP:
+
+* No existirían páginas web
+* No existirían APIs
+* No existirían apps web ni móviles conectadas a un backend
+
+---
+
+## 🧠 Idea clave (en una frase)
+
+> **HTTP es un protocolo que define cómo un cliente pide información y cómo un servidor responde.**
+
+---
+
+## 👥 ¿Quiénes participan en HTTP?
+
+### 1️⃣ Cliente
+
+* Navegador
+* App móvil
+* Postman / curl
+* Frontend (React, Vue, etc.)
+
+👉 **Hace solicitudes (request)**
+
+### 2️⃣ Servidor
+
+* API en Go
+* Backend en Java / Python / Node
+* Servidor web
+
+👉 **Responde solicitudes (response)**
+
+---
+
+## 🔁 ¿Cómo funciona HTTP? (flujo básico)
+
+1. El **cliente** hace una petición HTTP
+2. La petición viaja por Internet
+3. El **servidor** recibe la petición
+4. El servidor procesa la solicitud
+5. El servidor envía una respuesta
+6. El cliente recibe la respuesta
+
+👉 Todo este ciclo ocurre en **milisegundos**
+
+---
+
+## 📩 HTTP Request (Solicitud)
+
+Una **request HTTP** contiene principalmente:
+
+### 🔹 Método HTTP
+
+Indica **qué acción quiero hacer**:
+
+* `GET` → Obtener datos
+* `POST` → Crear datos
+* `PUT` → Actualizar datos
+* `DELETE` → Eliminar datos
+
+Ejemplo mental:
+
+> “Servidor, **GET** dame la lista de posts”
+
+---
+
+### 🔹 URL / Ruta
+
+Indica **a qué recurso quiero acceder**
+
+Ejemplo:
+
+```
+/posts
+/posts/1
+/users/login
+```
+
+---
+
+### 🔹 Headers
+
+Metadatos de la petición:
+
+* Tipo de contenido (`Content-Type`)
+* Token de autenticación
+* Información del cliente
+
+---
+
+### 🔹 Body (opcional)
+
+Datos enviados al servidor (común en POST / PUT):
+
+```json
+{
+  "title": "Hola HTTP",
+  "content": "Aprendiendo Go"
+}
+```
+
+---
+
+## 📤 HTTP Response (Respuesta)
+
+La **respuesta** del servidor contiene:
+
+### 🔹 Código de estado (Status Code)
+
+Indica **qué pasó** con la solicitud:
+
+* `200 OK` → Todo salió bien
+* `201 Created` → Recurso creado
+* `400 Bad Request` → Error del cliente
+* `401 Unauthorized` → No autorizado
+* `404 Not Found` → No existe
+* `500 Internal Server Error` → Error del servidor
+
+---
+
+### 🔹 Headers
+
+Información sobre la respuesta:
+
+* Tipo de contenido
+* Longitud
+* Cache
+
+---
+
+### 🔹 Body
+
+Los datos que devuelve el servidor:
+
+```json
+{
+  "id": 1,
+  "title": "Hola HTTP"
+}
+```
+
+---
+
+## ⚠️ Característica MUY importante de HTTP
+
+### ❗ HTTP es **STATELESS**
+
+Esto significa:
+
+* Cada request es **independiente**
+* El servidor **no recuerda** solicitudes anteriores
+
+👉 Por eso existen:
+
+* Cookies
+* Tokens (JWT)
+* Sessions
+* Headers de autenticación
+
+*(Esto será clave cuando veamos APIs y auth)*
+
+---
+
+## 🧩 HTTP en la vida real
+
+Cuando escribes en el navegador:
+
+```
+https://api.midominio.com/posts
+```
+
+Lo que pasa realmente es:
+
+```
+Cliente → HTTP Request → Servidor
+Servidor → HTTP Response → Cliente
+```
+
+---
+
+## 🧠 Resumen rápido
+
+* HTTP es el **protocolo base de la Web**
+* Funciona con **request y response**
+* Usa **métodos**, **rutas**, **headers** y **body**
+* Es **stateless**
+* Es la base de:
+
+  * APIs REST
+  * Backend
+  * Microservicios
+  * net/http en Go
+
+
+

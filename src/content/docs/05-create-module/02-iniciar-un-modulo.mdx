@@ -1,0 +1,116 @@
+---
+title: Iniciar un módulo
+description: Crea un módulo en Go que otros desarrolladores puedan utilizar
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import { FileTree } from '@astrojs/starlight/components';
+import { Code } from '@astrojs/starlight/components';
+
+## Iniciar un módulo que otros puedan utilizar
+
+Comienza creando un módulo en Go. En un módulo, se recopilan uno o más paquetes relacionados que contienen un conjunto de funciones discretas y útiles. Por ejemplo, podrías crear un módulo con paquetes que tengan funciones para realizar análisis financieros, de modo que otras personas que escriban aplicaciones financieras puedan utilizar tu trabajo.
+
+:::note[Conceptos clave]
+- El código en Go se agrupa en **paquetes**
+- Los paquetes se agrupan en **módulos**
+- Tu módulo especifica las dependencias necesarias para ejecutar tu código
+- Incluye la versión de Go y otros módulos requeridos
+:::
+
+A medida que agregas o mejoras la funcionalidad de tu módulo, publicas nuevas versiones del mismo. Los desarrolladores que escriben código que llama a funciones de tu módulo pueden importar los paquetes actualizados del módulo y probar con la nueva versión antes de utilizarla en producción.
+
+## Pasos para crear el módulo
+
+<Steps>
+
+1. **Navega a tu directorio principal**
+
+   <Tabs>
+     <TabItem label="Linux/Mac">
+       ```bash
+       cd
+       ```
+     </TabItem>
+     <TabItem label="Windows">
+       ```bash
+       cd %HOMEPATH%
+       ```
+     </TabItem>
+   </Tabs>
+
+2. **Crea el directorio del módulo**
+
+   Crea un directorio llamado `greetings` para el código fuente de tu módulo Go:
+
+   ```bash
+   mkdir greetings
+   cd greetings
+   ```
+
+3. **Inicializa el módulo**
+
+   Ejecuta el comando `go mod init`, indicándole la ruta de tu módulo:
+
+   ```bash
+   go mod init example.com/greetings
+   ```
+
+   :::tip[Rutas de módulos]
+   Si publicas un módulo, la ruta debe ser una ubicación desde la cual tu módulo pueda ser descargado por las herramientas de Go. Esa sería la ubicación de tu repositorio de código.
+   :::
+
+   **Salida esperada:**
+   ```
+   go: creando archivo go.mod: módulo example.com/greetings
+   ```
+
+   :::note[¿Qué es go.mod?]
+   El comando `go mod init` crea un archivo `go.mod` para rastrear las dependencias de tu código. Hasta ahora, el archivo solo incluye el nombre de tu módulo y la versión de Go que admite tu código. A medida que agregues dependencias, el archivo `go.mod` listará las versiones en las que se basa tu código, permitiendo compilaciones reproducibles.
+   :::
+
+4. **Crea el archivo de código**
+
+   En tu editor de texto, crea un archivo llamado `greetings.go` y pega el siguiente código:
+
+   <Code code={`package greetings
+
+    import "fmt"
+
+    // Hello devuelve un saludo para la persona especificada.
+    func Hello(name string) string {
+        // Devuelve un saludo que incluye el nombre en un mensaje.
+        message := fmt.Sprintf("¡Hola, %v! ¡Bienvenido!", name)
+        return message
+    }`} lang="go" title="greetings.go" />
+
+</Steps>
+
+## Estructura final del proyecto
+
+Después de completar estos pasos, tu directorio debería verse así:
+
+<FileTree>
+- home/
+  - greetings/
+    - greetings.go
+    - go.mod
+</FileTree>
+
+## Explicación del código
+
+La función `Hello` es una función que recibe un parámetro `name` de tipo `string` y devuelve un `string`. Esta función se utiliza para generar un saludo personalizado para la persona especificada.
+
+:::note[Detalles de implementación]
+- Se utiliza `fmt.Sprintf` para formatear un mensaje de saludo
+- El verbo de formato `%v` inserta el valor del parámetro `name` en el mensaje
+- El mensaje formateado se asigna a la variable `message`
+- Finalmente, se devuelve el mensaje formateado como resultado de la función
+:::
+
+En resumen, este código importa el paquete `fmt` para utilizar la función `Sprintf` y crea una función `Hello` que genera un saludo personalizado utilizando el nombre proporcionado.
+
+:::tip[Próximo paso]
+En la siguiente sección, aprenderás a llamar a esta función desde otro módulo.
+:::

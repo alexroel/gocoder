@@ -1,0 +1,536 @@
+---
+title: "Proyecto: Gestor de Tareas"
+description: Aplica todo lo aprendido creando un gestor de tareas interactivo en Go.
+---
+
+import { Aside, Card, CardGrid, Steps } from '@astrojs/starlight/components';
+
+## Gestor de Tareas
+Proyecto práctico de la sección 📋
+
+<CardGrid>
+  <Card title="Nivel" icon="seti:todo">
+    Intermedio
+  </Card>
+  <Card title="Duración" icon="seti:clock">
+    45-60 minutos
+  </Card>
+  <Card title="Objetivo" icon="approve-check">
+    Crear una aplicación CLI completa que gestione tareas usando structs, métodos y slices
+  </Card>
+</CardGrid>
+
+### Descripción del proyecto
+
+Desarrolla un programa que permita gestionar una lista de tareas pendientes. El programa debe permitir agregar, editar, marcar como completadas y eliminar tareas a través de un menú interactivo por consola.
+
+### Requisitos funcionales
+
+<Steps>
+
+1. **Estructura Tarea**
+   - Campos: nombre, descripción, estado de completado
+
+2. **Estructura ListaTareas**
+   - Slice de tareas
+   - Métodos para operaciones CRUD
+
+3. **Agregar tarea**
+   - Solicitar nombre y descripción por consola
+   - Agregar al slice de tareas
+
+4. **Marcar como completada**
+   - Seleccionar tarea por índice
+   - Cambiar estado a completado
+
+5. **Editar tarea**
+   - Seleccionar tarea por índice
+   - Modificar nombre y/o descripción
+
+6. **Eliminar tarea**
+   - Seleccionar tarea por índice
+   - Remover del slice
+
+7. **Listar tareas**
+   - Mostrar todas las tareas con su estado
+   - Formato claro y legible
+
+8. **Menú interactivo**
+   - Loop continuo hasta que el usuario decida salir
+   - Validación de opciones
+
+</Steps>
+
+### Conceptos que aplicarás
+
+<CardGrid>
+
+<Card title="Structs" icon="seti:todo">
+Definir tipos personalizados para Tarea y ListaTareas
+</Card>
+
+<Card title="Slices" icon="list-format">
+Almacenar y manipular colección dinámica de tareas
+</Card>
+
+<Card title="Punteros" icon="seti:config">
+Usar receptores por puntero para modificar la lista
+</Card>
+
+<Card title="Métodos" icon="seti:code-climate">
+Agregar comportamiento a los tipos personalizados
+</Card>
+
+<Card title="Control de flujo" icon="setting">
+Switch para el menú, loops para iteración
+</Card>
+
+<Card title="Entrada de datos" icon="document">
+Lectura de consola con bufio y fmt
+</Card>
+
+</CardGrid>
+
+### Diagrama de flujo
+
+```
+Inicio
+  ↓
+Crear ListaTareas vacía
+  ↓
+Mostrar menú de opciones ←─────┐
+  ↓                            │
+¿Opción seleccionada?          │
+  ├─ 1: Agregar tarea ─────────┤
+  ├─ 2: Marcar completada ─────┤
+  ├─ 3: Editar tarea ──────────┤
+  ├─ 4: Eliminar tarea ────────┤
+  ├─ 5: Listar tareas ─────────┤
+  └─ 6: Salir
+       ↓
+     Fin
+```
+
+## Código del proyecto
+
+### Código completo
+
+```go
+package main
+
+import (
+	"bufio"
+	"fmt"
+	"os"
+	"strings"
+)
+
+// Tarea: estructura que representa una tarea individual
+type Tarea struct {
+	nombre      string
+	descripcion string
+	completado  bool
+}
+
+// ListaTareas: estructura para gestionar una colección de tareas
+type ListaTareas struct {
+	tareas []Tarea
+}
+
+// AgregarTarea: método para agregar una nueva tarea a la lista
+func (l *ListaTareas) AgregarTarea(t Tarea) {
+	l.tareas = append(l.tareas, t)
+}
+
+// MarcarCompletado: método para marcar una tarea como completada
+func (l *ListaTareas) MarcarCompletado(index int) {
+	if index >= 0 && index < len(l.tareas) {
+		l.tareas[index].completado = true
+	}
+}
+
+// EditarTarea: método para editar una tarea existente
+func (l *ListaTareas) EditarTarea(index int, t Tarea) {
+	if index >= 0 && index < len(l.tareas) {
+		l.tareas[index] = t
+	}
+}
+
+// EliminarTarea: método para eliminar una tarea de la lista
+func (l *ListaTareas) EliminarTarea(index int) {
+	if index >= 0 && index < len(l.tareas) {
+		l.tareas = append(l.tareas[:index], l.tareas[index+1:]...)
+	}
+}
+
+// ListarTareas: método para mostrar todas las tareas
+func (l *ListaTareas) ListarTareas() {
+	if len(l.tareas) == 0 {
+		fmt.Println("\n📭 No hay tareas en la lista.")
+		return
+	}
+	
+	fmt.Println("\n═══════════════════════════════════════════════════")
+	fmt.Println("                 LISTA DE TAREAS")
+	fmt.Println("═══════════════════════════════════════════════════")
+	
+	for i, t := range l.tareas {
+		estado := "❌"
+		if t.completado {
+			estado = "✅"
+		}
+		
+		fmt.Printf("\n[%d] %s %s\n", i, estado, t.nombre)
+		fmt.Printf("    📝 %s\n", t.descripcion)
+	}
+	
+	fmt.Println("═══════════════════════════════════════════════════")
+}
+
+// CantidadTareas: método para obtener el número total de tareas
+func (l *ListaTareas) CantidadTareas() int {
+	return len(l.tareas)
+}
+
+func main() {
+	// Crear instancia de ListaTareas
+	lista := ListaTareas{}
+	
+	// Crear lector de entrada
+	leer := bufio.NewReader(os.Stdin)
+	
+	// Mostrar mensaje de bienvenida
+	mostrarBienvenida()
+	
+	// Loop principal del programa
+	for {
+		mostrarMenu()
+		
+		var opcion int
+		fmt.Print("Selecciona una opción: ")
+		fmt.Scanln(&opcion)
+		
+		switch opcion {
+		case 1:
+			agregarTarea(&lista, leer)
+		case 2:
+			marcarCompletada(&lista)
+		case 3:
+			editarTarea(&lista, leer)
+		case 4:
+			eliminarTarea(&lista)
+		case 5:
+			lista.ListarTareas()
+		case 6:
+			fmt.Println("\n👋 ¡Gracias por usar el Gestor de Tareas!")
+			fmt.Println("═══════════════════════════════════════════════════")
+			return
+		default:
+			fmt.Println("\n⚠️  Opción inválida. Por favor, selecciona una opción válida.")
+		}
+		
+		fmt.Println("\nPresiona Enter para continuar...")
+		leer.ReadString('\n')
+	}
+}
+
+func mostrarBienvenida() {
+	fmt.Println("╔═══════════════════════════════════════════════════╗")
+	fmt.Println("║                                                   ║")
+	fmt.Println("║          📋 GESTOR DE TAREAS EN GO 📋            ║")
+	fmt.Println("║                                                   ║")
+	fmt.Println("╚═══════════════════════════════════════════════════╝")
+	fmt.Println()
+}
+
+func mostrarMenu() {
+	fmt.Println("\n╔═══════════════════════════════════════════════════╗")
+	fmt.Println("║                   MENÚ PRINCIPAL                  ║")
+	fmt.Println("╠═══════════════════════════════════════════════════╣")
+	fmt.Println("║  1. ➕ Agregar tarea                             ║")
+	fmt.Println("║  2. ✅ Marcar tarea como completada              ║")
+	fmt.Println("║  3. ✏️ Editar tarea                              ║")
+	fmt.Println("║  4. 🗑️ Eliminar tarea                            ║")
+	fmt.Println("║  5. 📋 Listar todas las tareas                   ║")
+	fmt.Println("║  6. 🚪 Salir                                     ║")
+	fmt.Println("╚═══════════════════════════════════════════════════╝")
+}
+
+func agregarTarea(lista *ListaTareas, leer *bufio.Reader) {
+	fmt.Println("\n➕ AGREGAR NUEVA TAREA")
+	fmt.Println("─────────────────────────────────────────────────")
+	
+	var t Tarea
+	
+	fmt.Print("Nombre de la tarea: ")
+	nombre, _ := leer.ReadString('\n')
+	t.nombre = strings.TrimSpace(nombre)
+	
+	if t.nombre == "" {
+		fmt.Println("⚠️  El nombre de la tarea no puede estar vacío.")
+		return
+	}
+	
+	fmt.Print("Descripción de la tarea: ")
+	descripcion, _ := leer.ReadString('\n')
+	t.descripcion = strings.TrimSpace(descripcion)
+	
+	lista.AgregarTarea(t)
+	fmt.Println("✅ Tarea agregada correctamente.")
+}
+
+func marcarCompletada(lista *ListaTareas) {
+	if lista.CantidadTareas() == 0 {
+		fmt.Println("\n⚠️  No hay tareas para marcar como completadas.")
+		return
+	}
+	
+	lista.ListarTareas()
+	
+	fmt.Println("\n✅ MARCAR TAREA COMO COMPLETADA")
+	fmt.Println("─────────────────────────────────────────────────")
+	
+	var index int
+	fmt.Print("Ingresa el número de la tarea: ")
+	fmt.Scanln(&index)
+	
+	if index < 0 || index >= lista.CantidadTareas() {
+		fmt.Println("⚠️  Índice de tarea inválido.")
+		return
+	}
+	
+	lista.MarcarCompletado(index)
+	fmt.Println("✅ Tarea marcada como completada correctamente.")
+}
+
+func editarTarea(lista *ListaTareas, leer *bufio.Reader) {
+	if lista.CantidadTareas() == 0 {
+		fmt.Println("\n⚠️  No hay tareas para editar.")
+		return
+	}
+	
+	lista.ListarTareas()
+	
+	fmt.Println("\n✏️  EDITAR TAREA")
+	fmt.Println("─────────────────────────────────────────────────")
+	
+	var index int
+	fmt.Print("Ingresa el número de la tarea que deseas editar: ")
+	fmt.Scanln(&index)
+	
+	if index < 0 || index >= lista.CantidadTareas() {
+		fmt.Println("⚠️  Índice de tarea inválido.")
+		return
+	}
+	
+	var t Tarea
+	
+	fmt.Print("Nuevo nombre de la tarea: ")
+	nombre, _ := leer.ReadString('\n')
+	t.nombre = strings.TrimSpace(nombre)
+	
+	if t.nombre == "" {
+		fmt.Println("⚠️  El nombre de la tarea no puede estar vacío.")
+		return
+	}
+	
+	fmt.Print("Nueva descripción de la tarea: ")
+	descripcion, _ := leer.ReadString('\n')
+	t.descripcion = strings.TrimSpace(descripcion)
+	
+	lista.EditarTarea(index, t)
+	fmt.Println("✅ Tarea actualizada correctamente.")
+}
+
+func eliminarTarea(lista *ListaTareas) {
+	if lista.CantidadTareas() == 0 {
+		fmt.Println("\n⚠️  No hay tareas para eliminar.")
+		return
+	}
+	
+	lista.ListarTareas()
+	
+	fmt.Println("\n🗑️  ELIMINAR TAREA")
+	fmt.Println("─────────────────────────────────────────────────")
+	
+	var index int
+	fmt.Print("Ingresa el número de la tarea que deseas eliminar: ")
+	fmt.Scanln(&index)
+	
+	if index < 0 || index >= lista.CantidadTareas() {
+		fmt.Println("⚠️  Índice de tarea inválido.")
+		return
+	}
+	
+	lista.EliminarTarea(index)
+	fmt.Println("✅ Tarea eliminada correctamente.")
+}
+```
+
+## Explicación del código
+
+### Estructura Tarea
+
+```go
+type Tarea struct {
+	nombre      string
+	descripcion string
+	completado  bool
+}
+```
+
+- `nombre`: Título breve de la tarea
+- `descripcion`: Detalles adicionales
+- `completado`: Estado de la tarea (true/false)
+
+<Aside type="note">
+Los campos con minúscula son **privados** (no exportados). Solo son accesibles dentro del mismo paquete.
+</Aside>
+
+### Estructura ListaTareas
+
+```go
+type ListaTareas struct {
+	tareas []Tarea
+}
+```
+
+Encapsula el slice de tareas y proporciona métodos para manipularlo.
+
+### Métodos principales
+
+#### AgregarTarea
+
+```go
+func (l *ListaTareas) AgregarTarea(t Tarea) {
+	l.tareas = append(l.tareas, t)
+}
+```
+
+Usa `append()` para agregar una nueva tarea al slice.
+
+#### MarcarCompletado
+
+```go
+func (l *ListaTareas) MarcarCompletado(index int) {
+	if index >= 0 && index < len(l.tareas) {
+		l.tareas[index].completado = true
+	}
+}
+```
+
+Valida el índice y cambia el estado de la tarea.
+
+#### EliminarTarea
+
+```go
+func (l *ListaTareas) EliminarTarea(index int) {
+	if index >= 0 && index < len(l.tareas) {
+		l.tareas = append(l.tareas[:index], l.tareas[index+1:]...)
+	}
+}
+```
+
+Usa slicing para eliminar el elemento en el índice especificado.
+
+### Entrada de datos con bufio
+
+```go
+leer := bufio.NewReader(os.Stdin)
+nombre, _ := leer.ReadString('\n')
+t.nombre = strings.TrimSpace(nombre)
+```
+
+- `bufio.Reader`: Permite leer líneas completas (incluyendo espacios)
+- `ReadString('\n')`: Lee hasta encontrar un salto de línea
+- `strings.TrimSpace()`: Elimina espacios en blanco al inicio y final
+
+<Aside type="tip">
+`bufio.Reader` es mejor que `fmt.Scanln()` para leer texto con espacios.
+</Aside>
+
+## Ejemplo de ejecución
+
+```
+╔═══════════════════════════════════════════════════╗
+║                                                   ║
+║          📋 GESTOR DE TAREAS EN GO 📋           ║
+║                                                   ║
+╚═══════════════════════════════════════════════════╝
+
+╔═══════════════════════════════════════════════════╗
+║                   MENÚ PRINCIPAL                  ║
+╠═══════════════════════════════════════════════════╣
+║  1. ➕ Agregar tarea                             ║
+║  2. ✅ Marcar tarea como completada              ║
+║  3. ✏️  Editar tarea                              ║
+║  4. 🗑️  Eliminar tarea                            ║
+║  5. 📋 Listar todas las tareas                   ║
+║  6. 🚪 Salir                                      ║
+╚═══════════════════════════════════════════════════╝
+Selecciona una opción: 1
+
+➕ AGREGAR NUEVA TAREA
+─────────────────────────────────────────────────
+Nombre de la tarea: Estudiar Go
+Descripción de la tarea: Completar el curso de estructuras de datos
+✅ Tarea agregada correctamente.
+
+Presiona Enter para continuar...
+
+═══════════════════════════════════════════════════
+                 LISTA DE TAREAS
+═══════════════════════════════════════════════════
+
+[0] ❌ Estudiar Go
+    📝 Completar el curso de estructuras de datos
+═══════════════════════════════════════════════════
+```
+
+## Mejoras propuestas
+
+<Aside type="tip" title="🚀 Desafíos adicionales">
+
+Una vez que tengas el proyecto funcionando, intenta estas mejoras:
+
+1. **Persistencia de datos**: Guardar tareas en un archivo JSON
+2. **Fechas**: Agregar fecha de creación y fecha límite
+3. **Prioridades**: Clasificar tareas por prioridad (alta, media, baja)
+4. **Categorías**: Organizar tareas en diferentes categorías
+5. **Búsqueda**: Buscar tareas por nombre o descripción
+6. **Filtros**: Mostrar solo tareas completadas o pendientes
+7. **Estadísticas**: Mostrar total de tareas, completadas, pendientes
+8. **Colores en terminal**: Usar paquete `color` para mejor visualización
+
+</Aside>
+
+## Conceptos clave aplicados
+
+Al completar este proyecto, has trabajado con:
+
+- ✅ **Structs**: `Tarea` y `ListaTareas` para modelar datos
+- ✅ **Slices**: Almacenamiento dinámico de tareas
+- ✅ **Punteros**: Receptores por puntero en métodos
+- ✅ **Métodos**: Comportamiento asociado a tipos
+- ✅ **Entrada de consola**: `bufio.Reader` y `fmt.Scanln`
+- ✅ **Control de flujo**: `switch` para menú, `for` para loop principal
+- ✅ **Validación**: Verificación de índices y datos de entrada
+- ✅ **Manejo de strings**: `strings.TrimSpace()` para limpieza
+
+## Resumen del proyecto
+
+Este proyecto integra todos los conceptos de estructuras de datos vistos en la sección:
+
+- Definición y uso de structs personalizados
+- Manipulación de slices (agregar, eliminar, iterar)
+- Métodos con receptores por puntero
+- Interacción con el usuario por consola
+- Validación y manejo de errores básico
+
+<Aside type="note">
+Este gestor de tareas es un ejemplo práctico de cómo las estructuras de datos y los métodos trabajan juntos para crear aplicaciones funcionales y organizadas.
+</Aside>
+
+---
+
+**¡Felicidades por completar el proyecto! Ahora tienes una base sólida para crear aplicaciones más complejas en Go.** 🎉

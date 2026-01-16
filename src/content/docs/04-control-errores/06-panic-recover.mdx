@@ -1,0 +1,577 @@
+---
+title: "Panic y Recover"
+description: Aprende a manejar situaciones excepcionales con panic y recover.
+---
+
+import { Aside, Card, CardGrid, Code, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+
+## Panic y Recover en Go
+Manejo de situaciones excepcionales 💥
+
+En Go, `panic` y `recover` son mecanismos para situaciones excepcionales que no deben ocurrir en el flujo normal del programa.
+
+<CardGrid>
+<Card title="Panic" icon="error">
+Detiene la ejecución normal y comienza a desenrollar la pila, ejecutando los `defer` en el camino.
+</Card>
+<Card title="Recover" icon="rocket">
+Recupera el control de una goroutine en pánico, solo funciona dentro de una función `defer`.
+</Card>
+</CardGrid>
+
+<Aside type="caution">
+**Importante:** `panic` NO debe usarse como manejo de errores normal. Es solo para situaciones excepcionales donde el programa no puede continuar.
+</Aside>
+
+## ¿Cuándo usar panic?
+
+### Casos apropiados ✅
+
+- **Errores de programación**: índices fuera de rango, punteros nulos
+- **Condiciones imposibles**: "esto nunca debería pasar"
+- **Inicialización fallida**: configuración crítica faltante
+- **Violaciones de invariantes**: estado interno inválido
+
+### Casos inapropiados ❌
+
+- **Validación de entrada de usuario**: usa errores normales
+- **Errores de red**: maneja con `error`
+- **Archivos no encontrados**: retorna error
+- **Operaciones de I/O**: usa manejo de errores estándar
+
+## Sintaxis básica
+
+### Panic
+
+```go
+panic(valor interface{})
+```
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	fmt.Println("Inicio")
+	panic("¡Algo salió muy mal!")
+	fmt.Println("Esto nunca se ejecuta")
+}
+```
+
+**Salida:**
+```
+Inicio
+panic: ¡Algo salió muy mal!
+
+goroutine 1 [running]:
+main.main()
+	/path/to/main.go:7 +0x95
+exit status 2
+```
+
+### Recover
+
+```go
+valor := recover()
+```
+
+<Tabs>
+<TabItem label="Con recover">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	defer func() {
+		if r := recover(); r != nil {
+			fmt.Println("Recuperado de:", r)
+		}
+	}()
+
+	fmt.Println("Inicio")
+	panic("¡Algo salió mal!")
+	fmt.Println("Esto nunca se ejecuta")
+}
+```
+
+**Salida:**
+```
+Inicio
+Recuperado de: ¡Algo salió mal!
+```
+
+</TabItem>
+<TabItem label="Sin recover">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	fmt.Println("Inicio")
+	panic("¡Algo salió mal!")
+	fmt.Println("Esto nunca se ejecuta")
+}
+```
+
+**Salida:**
+```
+Inicio
+panic: ¡Algo salió mal!
+
+goroutine 1 [running]:
+main.main()
+	/path/to/main.go:6 +0x95
+exit status 2
+```
+
+</TabItem>
+</Tabs>
+
+## Ejemplo práctico: División por cero
+
+```go
+package main
+
+import "fmt"
+
+func dividir(a, b int) int {
+	return a / b
+}
+
+func dividirSegura(a, b int) (resultado int, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			err = fmt.Errorf("error en división: %v", r)
+		}
+	}()
+
+	resultado = dividir(a, b)
+	return resultado, nil
+}
+
+func main() {
+	// División normal
+	resultado, err := dividirSegura(10, 2)
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println("Resultado:", resultado) // 5
+	}
+
+	// División por cero
+	resultado, err = dividirSegura(10, 0)
+	if err != nil {
+		fmt.Println("Error:", err) // Error en división: runtime error: integer divide by zero
+	} else {
+		fmt.Println("Resultado:", resultado)
+	}
+}
+```
+
+<Aside type="note">
+En este ejemplo, `dividir(10, 0)` causa un panic por división entre cero, pero `dividirSegura` lo captura con `recover` y lo convierte en un error normal.
+</Aside>
+
+## Patrón: Validación con panic
+
+```go
+package main
+
+import "fmt"
+
+func validarEdad(edad int) {
+	if edad < 0 {
+		panic("la edad no puede ser negativa")
+	}
+	if edad > 150 {
+		panic("la edad es demasiado alta")
+	}
+}
+
+func crearUsuario(nombre string, edad int) (err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			err = fmt.Errorf("validación fallida: %v", r)
+		}
+	}()
+
+	validarEdad(edad)
+	
+	// Crear usuario...
+	fmt.Printf("Usuario creado: %s, %d años\n", nombre, edad)
+	return nil
+}
+
+func main() {
+	// Usuario válido
+	err := crearUsuario("Alex", 25)
+	if err != nil {
+		fmt.Println("Error:", err)
+	}
+
+	// Edad negativa
+	err = crearUsuario("Juan", -5)
+	if err != nil {
+		fmt.Println("Error:", err)
+	}
+
+	// Edad muy alta
+	err = crearUsuario("María", 200)
+	if err != nil {
+		fmt.Println("Error:", err)
+	}
+}
+```
+
+**Salida:**
+```
+Usuario creado: Alex, 25 años
+Error: validación fallida: la edad no puede ser negativa
+Error: validación fallida: la edad es demasiado alta
+```
+
+## Defer, panic y recover juntos
+
+```go
+package main
+
+import "fmt"
+
+func ejemplo() {
+	defer func() {
+		fmt.Println("Defer 1")
+	}()
+
+	defer func() {
+		if r := recover(); r != nil {
+			fmt.Println("Recuperado:", r)
+		}
+		fmt.Println("Defer 2 (con recover)")
+	}()
+
+	defer func() {
+		fmt.Println("Defer 3")
+	}()
+
+	fmt.Println("Antes del panic")
+	panic("¡Ups!")
+	fmt.Println("Después del panic (nunca se ejecuta)")
+}
+
+func main() {
+	ejemplo()
+	fmt.Println("Programa continúa")
+}
+```
+
+**Salida:**
+```
+Antes del panic
+Defer 3
+Recuperado: ¡Ups!
+Defer 2 (con recover)
+Defer 1
+Programa continúa
+```
+
+<Aside type="tip">
+**Orden de ejecución:**
+1. Código normal hasta `panic`
+2. Todos los `defer` en orden LIFO
+3. `recover` captura el panic
+4. El programa continúa después de la función
+</Aside>
+
+## Panic en goroutines
+
+<Aside type="caution">
+Un panic en una goroutine termina solo esa goroutine, pero si es la main, termina todo el programa.
+</Aside>
+
+```go
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+func trabajador(id int) {
+	defer func() {
+		if r := recover(); r != nil {
+			fmt.Printf("Trabajador %d recuperado: %v\n", id, r)
+		}
+	}()
+
+	fmt.Printf("Trabajador %d iniciando\n", id)
+	
+	if id == 2 {
+		panic("trabajador 2 falló")
+	}
+	
+	time.Sleep(1 * time.Second)
+	fmt.Printf("Trabajador %d terminado\n", id)
+}
+
+func main() {
+	for i := 1; i <= 3; i++ {
+		go trabajador(i)
+	}
+
+	time.Sleep(2 * time.Second)
+	fmt.Println("Programa principal termina")
+}
+```
+
+**Salida:**
+```
+Trabajador 1 iniciando
+Trabajador 2 iniciando
+Trabajador 3 iniciando
+Trabajador 2 recuperado: trabajador 2 falló
+Trabajador 1 terminado
+Trabajador 3 terminado
+Programa principal termina
+```
+
+## Ejemplo real: Parser de JSON
+
+```go
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+)
+
+type Config struct {
+	Host string `json:"host"`
+	Port int    `json:"port"`
+}
+
+func cargarConfig(jsonStr string) (config Config, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			err = fmt.Errorf("error al parsear config: %v", r)
+		}
+	}()
+
+	if err := json.Unmarshal([]byte(jsonStr), &config); err != nil {
+		panic(err)
+	}
+
+	// Validaciones críticas
+	if config.Host == "" {
+		panic("host es requerido")
+	}
+	if config.Port <= 0 || config.Port > 65535 {
+		panic("puerto inválido")
+	}
+
+	return config, nil
+}
+
+func main() {
+	// Config válido
+	configJSON := `{"host":"localhost","port":8080}`
+	config, err := cargarConfig(configJSON)
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Printf("Config cargado: %+v\n", config)
+	}
+
+	// JSON inválido
+	badJSON := `{"host":"localhost","port":"invalid"}`
+	config, err = cargarConfig(badJSON)
+	if err != nil {
+		fmt.Println("Error:", err)
+	}
+
+	// Host vacío
+	noHostJSON := `{"port":8080}`
+	config, err = cargarConfig(noHostJSON)
+	if err != nil {
+		fmt.Println("Error:", err)
+	}
+}
+```
+
+## Panic con valores personalizados
+
+Puedes hacer `panic` con cualquier tipo:
+
+```go
+package main
+
+import "fmt"
+
+type ErrorCritico struct {
+	Codigo  int
+	Mensaje string
+}
+
+func (e ErrorCritico) String() string {
+	return fmt.Sprintf("Error %d: %s", e.Codigo, e.Mensaje)
+}
+
+func operacionCritica() {
+	panic(ErrorCritico{
+		Codigo:  500,
+		Mensaje: "Fallo crítico del sistema",
+	})
+}
+
+func main() {
+	defer func() {
+		if r := recover(); r != nil {
+			if err, ok := r.(ErrorCritico); ok {
+				fmt.Printf("Error crítico capturado: %v\n", err)
+			} else {
+				fmt.Printf("Panic desconocido: %v\n", r)
+			}
+		}
+	}()
+
+	operacionCritica()
+}
+```
+
+## Mejores prácticas
+
+<Steps>
+
+1. **Prefiere errores a panic**
+   Usa `panic` solo para situaciones verdaderamente excepcionales
+
+2. **Documenta los panic**
+   Si una función puede hacer panic, documéntalo claramente
+
+3. **Recover en fronteras**
+   Usa `recover` en límites de API, servidores HTTP, goroutines
+
+4. **No uses panic para control de flujo**
+   Los errores son para flujo de control, panic es para fallos catastróficos
+
+5. **Convierte panic a error en bibliotecas**
+   Las bibliotecas no deben propagar panics a los usuarios
+
+</Steps>
+
+### Patrón: Middleware HTTP
+
+```go
+package main
+
+import (
+	"fmt"
+	"net/http"
+)
+
+func recuperarMiddleware(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		defer func() {
+			if r := recover(); r != nil {
+				fmt.Printf("Panic capturado: %v\n", r)
+				http.Error(w, "Error interno del servidor", 500)
+			}
+		}()
+		next(w, r)
+	}
+}
+
+func handler(w http.ResponseWriter, r *http.Request) {
+	// Simular panic
+	panic("¡Algo salió mal!")
+}
+
+func main() {
+	http.HandleFunc("/", recuperarMiddleware(handler))
+	fmt.Println("Servidor en :8080")
+	http.ListenAndServe(":8080", nil)
+}
+```
+
+## Comparación: Error vs Panic
+
+<Tabs>
+<TabItem label="Con Error (preferido)">
+
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+func dividir(a, b float64) (float64, error) {
+	if b == 0 {
+		return 0, errors.New("división por cero")
+	}
+	return a / b, nil
+}
+
+func main() {
+	resultado, err := dividir(10, 0)
+	if err != nil {
+		fmt.Println("Error:", err)
+		// Puedes continuar o reintentar
+		return
+	}
+	fmt.Println("Resultado:", resultado)
+}
+```
+
+</TabItem>
+<TabItem label="Con Panic (solo casos extremos)">
+
+```go
+package main
+
+import "fmt"
+
+func dividir(a, b float64) float64 {
+	if b == 0 {
+		panic("división por cero: estado inválido del programa")
+	}
+	return a / b
+}
+
+func main() {
+	defer func() {
+		if r := recover(); r != nil {
+			fmt.Println("Recuperado:", r)
+			// Programa en estado inconsistente
+			// Mejor terminar o reiniciar
+		}
+	}()
+
+	resultado := dividir(10, 0)
+	fmt.Println("Resultado:", resultado)
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Resumen
+
+Has aprendido sobre `panic` y `recover`:
+
+- ✅ Cuándo usar y NO usar panic
+- ✅ Sintaxis de panic y recover
+- ✅ Relación con defer
+- ✅ Manejo en goroutines
+- ✅ Conversión de panic a error
+- ✅ Patrones de middleware
+- ✅ Mejores prácticas
+
+**Regla de oro:** Prefiere errores. Usa panic solo cuando el programa realmente no puede continuar de forma segura.
+
+En la próxima lección, aprenderemos sobre registro de errores con el paquete `log`.

@@ -1,0 +1,293 @@
+---
+title: "Práctica de sección"
+description: Aplica variables, constantes, operadores y el paquete math para resolver un problema geométrico.
+---
+
+import { Aside, Card, CardGrid, Steps } from '@astrojs/starlight/components';
+
+## Calcular área y perímetro de un triángulo
+Información de la práctica 📝
+
+<CardGrid>
+  <Card title="Nivel" icon="pencil">
+    Principiante
+  </Card>
+  <Card title="Duración" icon="seti:clock">
+    15-20 minutos
+  </Card>
+  <Card title="Objetivo" icon="approve-check">
+    Calcular área y perímetro de un triángulo rectángulo
+  </Card>
+</CardGrid>
+
+### Descripción
+
+En esta práctica crearás un programa que solicita al usuario los dos catetos de un triángulo rectángulo, calcula la hipotenusa usando el teorema de Pitágoras, y finalmente calcula e imprime el área y perímetro del triángulo con precisión de dos decimales.
+
+### Conceptos que aplicarás
+
+- Variables y constantes
+- Entrada de datos con `fmt.Scanln`
+- Operadores aritméticos
+- Funciones del paquete `math` (`Pow`, `Sqrt`)
+- Formato de salida con `fmt.Printf`
+
+## Instrucciones
+
+<Steps>
+
+1. **Declarar las variables necesarias**
+   - Dos variables `float64` para los catetos del triángulo
+   - Una constante para la precisión de decimales (2)
+
+2. **Solicitar entrada del usuario**
+   - Pedir el valor del primer cateto (lado 1)
+   - Pedir el valor del segundo cateto (lado 2)
+
+3. **Realizar los cálculos**
+   - Calcular la hipotenusa usando el teorema de Pitágoras
+   - Calcular el área del triángulo
+   - Calcular el perímetro sumando los tres lados
+
+4. **Mostrar los resultados**
+   - Imprimir el área con 2 decimales
+   - Imprimir el perímetro con 2 decimales
+
+</Steps>
+
+### Notas importantes
+
+<Aside type="note" title="Recuerda">
+- El teorema de Pitágoras: c = √(a² + b²)
+- Área de un triángulo rectángulo: Area = (base × altura) / 2
+- Perímetro: Suma de todos los lados
+- Usa `math.Pow(x, 2)` para elevar al cuadrado
+- Usa `math.Sqrt(x)` para calcular la raíz cuadrada
+</Aside>
+
+### Pistas
+
+<Aside type="tip" title="💡 Pistas para resolver el ejercicio">
+
+**Pista 1: Teorema de Pitágoras**
+```go
+hipotenusa := math.Sqrt(math.Pow(lado1, 2) + math.Pow(lado2, 2))
+```
+
+**Pista 2: Formato con precisión variable**
+```go
+fmt.Printf("%.*f\n", precision, valor)
+```
+El `*` en `%.*f` permite usar una variable para controlar los decimales.
+
+**Pista 3: Área del triángulo**
+En un triángulo rectángulo, los dos catetos son base y altura.
+
+</Aside>
+
+### Ejemplo de entrada y salida esperada
+
+```
+Ingrese lado 1: 3.5
+Ingrese lado 2: 4.2
+
+Área: 7.35
+Perímetro: 12.20
+```
+
+## Preguntas para reflexionar
+
+Antes de ver la solución, intenta responder estas preguntas:
+
+1. **¿Por qué usamos `float64` en lugar de `int` para los lados del triángulo?**
+   
+2. **¿Qué ventaja tiene usar una constante para la precisión de decimales?**
+
+3. **¿Qué pasaría si no usamos `&` en `fmt.Scanln(&lado1)`?**
+
+4. **¿Por qué necesitamos importar el paquete `math`?**
+
+<Aside type="caution">
+Intenta resolver el ejercicio por tu cuenta antes de revisar la solución. La práctica es la mejor forma de aprender.
+</Aside>
+
+## Solución
+
+### Código completo
+
+```go title="main.go"
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+func main() {
+	var lado1, lado2 float64
+	const precision = 2
+
+	fmt.Print("Ingrese lado 1: ")
+	fmt.Scanln(&lado1)
+
+	fmt.Print("Ingrese lado 2: ")
+	fmt.Scanln(&lado2)
+
+	hipotenusa := math.Sqrt(math.Pow(lado1, 2) + math.Pow(lado2, 2))
+	area := (lado1 * lado2) / 2
+	perimetro := lado1 + lado2 + hipotenusa
+
+	fmt.Printf("\nÁrea: %.*f\n", precision, area)
+	fmt.Printf("Perímetro: %.*f\n", precision, perimetro)
+}
+```
+
+### Respuestas a las preguntas
+
+<Aside type="note" title="Respuestas">
+
+**1. ¿Por qué usamos `float64` en lugar de `int`?**
+
+Usamos `float64` porque:
+- Los lados de un triángulo pueden tener valores decimales (como 3.5)
+- La hipotenusa generalmente resulta en un valor decimal
+- Necesitamos precisión en los cálculos geométricos
+
+**2. ¿Qué ventaja tiene usar una constante para la precisión?**
+
+- **Mantenibilidad**: Si queremos cambiar la precisión (por ejemplo, a 3 decimales), solo modificamos un lugar
+- **Legibilidad**: `precision` es más claro que un número mágico `2` repetido
+- **Convención**: Las constantes indican que el valor no debe cambiar
+
+**3. ¿Qué pasaría si no usamos `&` en `fmt.Scanln(&lado1)`?**
+
+El programa no compilaría. `fmt.Scanln` necesita la **dirección de memoria** de la variable (un puntero) para poder modificar su valor. El operador `&` obtiene esa dirección.
+
+**4. ¿Por qué necesitamos importar el paquete `math`?**
+
+El paquete `math` proporciona funciones matemáticas avanzadas que no están disponibles por defecto:
+- `math.Pow()` para potencias
+- `math.Sqrt()` para raíz cuadrada
+- Constantes como `math.Pi`
+
+</Aside>
+
+### Explicación detallada del código
+
+#### 1. Declaración de variables
+
+```go
+var lado1, lado2 float64
+const precision = 2
+```
+
+- `lado1` y `lado2`: Variables de tipo `float64` para almacenar los catetos
+- `precision`: Constante que define cuántos decimales mostraremos (2)
+
+#### 2. Entrada de datos
+
+```go
+fmt.Print("Ingrese lado 1: ")
+fmt.Scanln(&lado1)
+```
+
+- `fmt.Print()`: Muestra el mensaje sin salto de línea
+- `fmt.Scanln(&lado1)`: Lee el valor del usuario y lo almacena en `lado1`
+- El `&` es necesario para pasar la dirección de memoria de la variable
+
+#### 3. Cálculo de la hipotenusa
+
+```go
+hipotenusa := math.Sqrt(math.Pow(lado1, 2) + math.Pow(lado2, 2))
+```
+
+- `math.Pow(lado1, 2)`: Eleva `lado1` al cuadrado (lado1²)
+- `math.Pow(lado2, 2)`: Eleva `lado2` al cuadrado (lado2²)
+- Se suman ambos cuadrados
+- `math.Sqrt()`: Calcula la raíz cuadrada del resultado
+
+**Ejemplo**: Si `lado1 = 3` y `lado2 = 4`:
+- 3² + 4² = 9 + 16 = 25
+- √25 = 5
+
+#### 4. Cálculo del área
+
+```go
+area := (lado1 * lado2) / 2
+```
+
+Fórmula: Area = (base × altura) / 2
+
+En un triángulo rectángulo, los catetos son la base y la altura.
+
+**Ejemplo**: Si `lado1 = 3.5` y `lado2 = 4.2`:
+- Area = (3.5 × 4.2) / 2 = 14.7 / 2 = 7.35
+
+#### 5. Cálculo del perímetro
+
+```go
+perimetro := lado1 + lado2 + hipotenusa
+```
+
+El perímetro es la suma de los tres lados del triángulo.
+
+#### 6. Formato de salida
+
+```go
+fmt.Printf("\nÁrea: %.*f\n", precision, area)
+```
+
+- `\n`: Salto de línea al inicio
+- `%.*f`: Formato para número flotante con precisión variable
+- `precision`: Especifica cuántos decimales mostrar (2)
+- `area`: El valor a imprimir
+
+El formato `%.*f` permite controlar dinámicamente los decimales usando la constante `precision`.
+
+### Salida del programa
+
+```
+Ingrese lado 1: 3.5
+Ingrese lado 2: 4.2
+
+Área: 7.35
+Perímetro: 12.20
+```
+
+## Desafíos adicionales
+
+<Aside type="tip" title="🚀 Mejora tu programa">
+
+Una vez que domines esta solución, intenta estos desafíos:
+
+1. **Validación de entrada**: Verifica que los valores ingresados sean positivos
+   ```go
+   if lado1 <= 0 || lado2 <= 0 {
+       fmt.Println("Error: Los lados deben ser mayores que 0")
+       return
+   }
+   ```
+
+2. **Mostrar también la hipotenusa**: Imprime el valor de la hipotenusa calculada
+
+3. **Calcular ángulos**: Usa funciones trigonométricas para calcular los ángulos del triángulo
+
+4. **Menú interactivo**: Permite al usuario elegir qué calcular (área, perímetro, o ambos)
+
+</Aside>
+
+## Conceptos clave aprendidos
+
+Al completar esta práctica, has trabajado con:
+
+- Declaración de variables (`var`) y constantes (`const`)
+- Tipos de datos numéricos (`float64`)
+- Entrada de usuario con punteros (`&variable`)
+- Operadores aritméticos básicos
+- Funciones del paquete `math`
+- Formato de salida con precisión controlada
+- Aplicación de fórmulas matemáticas (Pitágoras, área, perímetro)
+
+<Aside type="note">
+Este tipo de ejercicio integra múltiples conceptos fundamentales de Go. Practica modificando los valores y experimentando con diferentes cálculos geométricos.
+</Aside>

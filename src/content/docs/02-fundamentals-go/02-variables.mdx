@@ -1,0 +1,127 @@
+---
+title: Declaración de variables
+description: Aprende cómo declarar y usar variables en Go con diferentes sintaxis y estilos.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Vamos a comenzar este módulo examinando cómo se declaran y cómo se usan las variables en Go. Hay varias maneras de declarar una variable. Veremos cada una de ellas y escogerá la que mejor se adapte a sus necesidades o a su estilo.
+
+<Aside type="tip" title="¿Sabías que?">
+Go es un lenguaje de tipado estático, pero también tiene inferencia de tipos, lo que significa que puede deducir automáticamente el tipo de una variable según su valor inicial.
+</Aside>
+
+## Sintaxis básica
+
+Para declarar una variable en Go, se utiliza la sintaxis `var nombreDeVariable tipoDeDato`. Por ejemplo, para declarar una variable de tipo cadena (string) llamada "firstName", se utilizaría el siguiente código:
+
+```go
+var firstName string
+```
+
+Si quiere declarar otra variable, simplemente agregue una instrucción similar a la anterior. Puede declarar más de una variable en una sola línea si son del mismo tipo:
+
+```go
+var firstName, lastName string
+var age int
+```
+
+Otra forma de escribir la instrucción anterior es usar paréntesis después de la palabra clave var, como si tuviera un bloque dedicado para declarar variables:
+
+```go
+var (
+    firstName, lastName string
+    age int
+)
+```
+
+## Variables inicializadas
+
+También es posible inicializar una variable al mismo tiempo que se declara, utilizando la sintaxis `var nombreDeVariable tipoDeDato = valor`. Por ejemplo, para declarar e inicializar una variable de tipo cadena (string) llamada "nombre" con el valor "Juan", se utilizaría el siguiente código:
+
+```go
+var (
+    firstName string = "Alex"
+    lastName  string = "Roel"
+    age       int    = 27
+)
+```
+
+### Inferencia de tipos
+
+Si decide inicializar una variable, no es necesario que especifique su tipo porque Go lo infiere al inicializar la variable con un valor. Por ejemplo, puede declarar e inicializar variables de esta manera:
+
+```go
+var (
+    firstName = "Alex"
+    lastName  = "Roel"
+    age       = 27
+)
+```
+
+En Go, puede declarar e inicializar las variables en una sola línea. Separe cada nombre de variable con una coma y haga lo mismo para cada valor (en el mismo orden), como se muestra a continuación:
+
+```go
+var (
+    firstName, lastName, age = "Alex", "Roel", 27
+)
+```
+
+## Declaraciones de variables cortas
+
+Go también cuenta con la sintaxis de declaraciones de variables cortas `:=`, la cual permite declarar e inicializar una variable en la misma línea de código. Go deduce automáticamente el tipo de dato basado en el valor asignado a la variable.
+
+<Aside type="note">
+La sintaxis `:=` solo se puede usar dentro de funciones. No se puede usar para declarar variables a nivel de paquete.
+</Aside>
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+    firstName, lastName := "Alex", "Roel"
+    age := 27
+    fmt.Println(firstName, lastName, age)
+}
+```
+
+**Salida:**
+```
+Alex Roel 27
+```
+
+<Aside type="caution">
+Las variables declaradas pero no utilizadas en Go generarán un error de compilación. Esto ayuda a mantener el código limpio y eficiente.
+</Aside>
+
+## Resumen de sintaxis
+
+<Aside type="tip" title="Guía rápida de declaración">
+
+```go
+// 1. Declaración básica con tipo explícito
+var nombre string
+var edad int = 25
+
+// 2. Declaración con inferencia de tipos
+var ciudad = "Lima"
+
+// 3. Declaración múltiple
+var (
+    nombre string = "Alex"
+    edad   int    = 27
+)
+
+// 4. Declaración corta (solo dentro de funciones)
+apellido := "Roel"
+altura, peso := 1.75, 70.5
+```
+
+**¿Cuál usar?**
+- Usa `var` para variables a nivel de paquete
+- Usa `:=` para variables locales en funciones
+- Usa `var` con tipo explícito cuando la inferencia no sea clara
+
+</Aside>

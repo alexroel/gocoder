@@ -1,0 +1,133 @@
+---
+title: "Parámetros de tipos y restricciones"
+description: Aprende a declarar parámetros de tipos y restricciones en funciones genéricas de Go.
+---
+
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+## Parámetros de tipos y restricciones
+
+Los **parámetros de tipos** y las **restricciones** son elementos fundamentales que permiten definir y limitar los tipos de datos en funciones genéricas.
+
+### Función sin generics
+
+Primero, veamos una función simple que suma números enteros:
+
+```go
+func Sum(nums ...int) int {
+    var total int
+    for _, num := range nums {
+        total += num
+    }
+    return total
+}
+
+func main() {
+    fmt.Println(Sum(100, 456, 789, 456, 452))
+}
+```
+
+<Aside type="note">
+Esta función solo funciona con `int`. ¿Cómo la hacemos genérica?
+</Aside>
+
+---
+
+## Declaración de parámetros de tipos
+
+Los parámetros de tipos se indican entre **corchetes** `[]` y se colocan antes de los parámetros regulares:
+
+```go
+func Sum[T int](nums ...T) T {
+    var total T
+    for _, num := range nums {
+        total += num
+    }
+    return total
+}
+
+func main() {
+    fmt.Println(Sum[int](100, 456, 789, 456, 452))
+}
+```
+
+<CardGrid>
+
+<Card title="[T int]" icon="puzzle">
+`T` es el parámetro de tipo, `int` es la restricción
+</Card>
+
+<Card title="nums ...T" icon="list-format">
+Los argumentos son del tipo genérico `T`
+</Card>
+
+</CardGrid>
+
+---
+
+## Restricción de unión de elementos
+
+Puedes permitir múltiples tipos usando el operador `|`:
+
+```go
+func Sum[T int | float64](nums ...T) T {
+    var total T
+    for _, num := range nums {
+        total += num
+    }
+    return total
+}
+
+func main() {
+    fmt.Println(Sum(100, 456, 789, 456, 452))  // int
+    fmt.Println(Sum(4.5, 5.5, 7.5))            // float64
+}
+```
+
+<Aside type="tip">
+Go puede **inferir** el tipo automáticamente, por lo que no siempre necesitas especificarlo explícitamente como `Sum[int](...)`.
+</Aside>
+
+---
+
+## Restricción de aproximación (~)
+
+El operador `~` permite tipos **derivados** del tipo base:
+
+```go
+type integer int
+
+func Sum[T ~int | ~float64](nums ...T) T {
+    var total T
+    for _, num := range nums {
+        total += num
+    }
+    return total
+}
+
+func main() {
+    var num1 integer = 100
+    var num2 integer = 300
+
+    fmt.Println(Sum(100, 456, 789))    // int
+    fmt.Println(Sum(4.5, 5.5, 7.5))    // float64
+    fmt.Println(Sum(num1, num2))       // integer (tipo derivado de int)
+}
+```
+
+### Diferencia entre restricciones
+
+| Restricción | Acepta |
+|-------------|--------|
+| `int` | Solo el tipo `int` exacto |
+| `~int` | `int` y cualquier tipo derivado (`type MiInt int`) |
+| `int \| float64` | `int` o `float64` |
+| `~int \| ~float64` | Tipos base o derivados de ambos |
+
+<Aside type="caution">
+Sin el operador `~`, tipos personalizados como `type integer int` no serían aceptados aunque estén basados en `int`.
+</Aside>
+
+---
+
+**¡Veamos cómo crear restricciones personalizadas!** 🚀

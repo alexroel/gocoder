@@ -1,0 +1,120 @@
+---
+title: Mini API REST con Go
+description: Aprende a crear una mini API REST utilizando Go y el paquete net/http.
+---
+
+handler/post_handler.go
+```go
+package handler
+
+import (
+	"encoding/json"
+	"net/http"
+	"strconv"
+)
+
+// =====================
+// Modelo de datos
+// =====================
+type Post struct {
+	ID      int    `json:"id"`
+	Title   string `json:"title"`
+	Content string `json:"content"`
+}
+
+// =====================
+// Memoria
+// =====================
+var posts []Post
+var nextID = 1
+
+// =====================
+// GET /posts
+// =====================
+func getPosts(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(posts)
+}
+
+// =====================
+// POST /posts
+// =====================
+func createPost(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	var post Post
+	if err := json.NewDecoder(r.Body).Decode(&post); err != nil {
+		http.Error(w, "JSON inválido", http.StatusBadRequest)
+		return
+	}
+
+	post.ID = nextID
+	nextID++
+	posts = append(posts, post)
+
+	w.WriteHeader(http.StatusCreated)
+	json.NewEncoder(w).Encode(post)
+}
+
+// =====================
+// GET /posts/{id}
+// =====================
+func getPostByID(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	// Nuevo API de Go 1.22
+	idStr := r.PathValue("id")
+	id, err := strconv.Atoi(idStr)
+	if err != nil {
+		http.Error(w, "ID inválido", http.StatusBadRequest)
+		return
+	}
+
+	for _, post := range posts {
+		if post.ID == id {
+			json.NewEncoder(w).Encode(post)
+			return
+		}
+	}
+
+	http.Error(w, "Post no encontrado", http.StatusNotFound)
+}
+```
+
+```go
+
+package main
+
+import (
+	"log"
+	"net/http"
+)
+
+func main() {
+	mux := http.NewServeMux()
+
+	// Rutas REST con método + path (Go 1.22+)
+	mux.HandleFunc("GET /posts", getPosts)
+	mux.HandleFunc("POST /posts", createPost)
+	mux.HandleFunc("GET /posts/{id}", getPostByID)
+
+	log.Println("Servidor escuchando en http://localhost:8080")
+	log.Fatal(http.ListenAndServe(":8080", mux))
+}
+```
+```bash
+curl -X POST http://localhost:8080/posts \
+-H "Content-Type: application/json" \
+-d '{"title":"Post 1","content":"Contenido"}'
+```
+
+```bash
+curl http://localhost:8080/posts
+```
+
+```bash
+curl http://localhost:8080/posts/1
+```
+
+
+

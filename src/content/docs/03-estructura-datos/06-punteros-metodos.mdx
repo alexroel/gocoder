@@ -1,0 +1,515 @@
+---
+title: "Punteros y Métodos"
+description: Aprende sobre punteros y cómo agregar comportamiento a tipos con métodos en Go.
+---
+
+import { Aside, Card, CardGrid, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+
+## Punteros y Métodos en Go
+Acceso directo a memoria y comportamiento de tipos 🎯
+
+Los **punteros** en Go permiten referenciar la ubicación de memoria de una variable, mientras que los **métodos** permiten definir funciones asociadas a tipos específicos. Juntos, son herramientas poderosas para trabajar eficientemente con datos.
+
+<Aside type="tip">
+Los punteros son esenciales para modificar datos sin copiarlos, y los métodos permiten dar comportamiento a tus tipos personalizados, similar a las clases en otros lenguajes.
+</Aside>
+
+## Punteros
+
+Un puntero es una variable que almacena la dirección de memoria de otra variable.
+
+### Operadores de punteros
+
+<CardGrid>
+
+<Card title="& (dirección)" icon="seti:config">
+Obtiene la dirección de memoria de una variable
+</Card>
+
+<Card title="* (desreferencia)" icon="list-format">
+Accede al valor en la dirección apuntada
+</Card>
+
+</CardGrid>
+
+### Sintaxis básica
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    // Variable normal
+    x := 10
+    fmt.Println("Valor de x:", x)
+    fmt.Println("Dirección de x:", &x)
+    
+    // Puntero a x
+    var p *int = &x
+    fmt.Println("Valor del puntero p:", p)
+    fmt.Println("Valor apuntado por p:", *p)
+    
+    // Modificar a través del puntero
+    *p = 20
+    fmt.Println("Nuevo valor de x:", x)
+}
+```
+
+**Salida:**
+```
+Valor de x: 10
+Dirección de x: 0xc00001a0a0
+Valor del puntero p: 0xc00001a0a0
+Valor apuntado por p: 10
+Nuevo valor de x: 20
+```
+
+### Declaración de punteros
+
+```go
+var p *int       // Puntero a int (valor nil)
+var nombre *string    // Puntero a string
+var persona *Persona  // Puntero a struct Persona
+```
+
+<Aside type="caution">
+Un puntero sin inicializar tiene el valor `nil`. Intentar desreferenciar un puntero nil causa un **panic**.
+</Aside>
+
+### Punteros nil
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    var p *int
+    
+    fmt.Println("Puntero:", p)        // <nil>
+    fmt.Println("Es nil?:", p == nil) // true
+    
+    // ❌ Esto causa panic
+    // fmt.Println(*p)
+    
+    // ✅ Verificar antes de usar
+    if p != nil {
+        fmt.Println("Valor:", *p)
+    } else {
+        fmt.Println("Puntero es nil")
+    }
+}
+```
+
+### Punteros con new()
+
+La función `new()` crea un puntero a un valor inicializado con el valor cero:
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    // new() asigna memoria y retorna puntero
+    p := new(int)
+    fmt.Println("Valor:", *p) // 0
+    
+    *p = 42
+    fmt.Println("Nuevo valor:", *p) // 42
+}
+```
+
+### Pasar por valor vs por referencia
+
+<Tabs>
+<TabItem label="Por valor (copia)">
+
+```go
+package main
+
+import "fmt"
+
+func modificarValor(x int) {
+    x = 100
+    fmt.Println("Dentro de función:", x)
+}
+
+func main() {
+    num := 42
+    modificarValor(num)
+    fmt.Println("Fuera de función:", num) // 42 (sin cambio)
+}
+```
+
+</TabItem>
+<TabItem label="Por referencia (puntero)">
+
+```go
+package main
+
+import "fmt"
+
+func modificarPuntero(p *int) {
+    *p = 100
+    fmt.Println("Dentro de función:", *p)
+}
+
+func main() {
+    num := 42
+    modificarPuntero(&num)
+    fmt.Println("Fuera de función:", num) // 100 (modificado)
+}
+```
+
+</TabItem>
+</Tabs>
+
+### Ejemplo práctico: Swap
+
+```go
+package main
+
+import "fmt"
+
+func intercambiar(a, b *int) {
+    *a, *b = *b, *a
+}
+
+func main() {
+    x, y := 10, 20
+    fmt.Printf("Antes: x=%d, y=%d\n", x, y)
+    
+    intercambiar(&x, &y)
+    fmt.Printf("Después: x=%d, y=%d\n", x, y)
+}
+```
+
+## Métodos
+
+Los métodos son funciones asociadas a un tipo específico. Se definen con un **receptor** entre `func` y el nombre del método.
+
+### Sintaxis
+
+```go
+func (receptor TipoReceptor) nombreMetodo(parametros) tipoRetorno {
+    // cuerpo del método
+}
+```
+
+### Ejemplo básico
+
+```go
+package main
+
+import "fmt"
+
+type Persona struct {
+    Nombre string
+    Edad   int
+}
+
+// Método con receptor por valor
+func (p Persona) Saludar() {
+    fmt.Printf("Hola, soy %s y tengo %d años\n", p.Nombre, p.Edad)
+}
+
+func main() {
+    persona := Persona{Nombre: "Ana", Edad: 25}
+    persona.Saludar()
+}
+```
+
+### Receptores por valor vs por puntero
+
+<Tabs>
+<TabItem label="Receptor por valor">
+
+```go
+package main
+
+import "fmt"
+
+type Contador struct {
+    Valor int
+}
+
+// Receptor por valor (recibe copia)
+func (c Contador) Incrementar() {
+    c.Valor++ // Modifica la copia, no el original
+}
+
+func main() {
+    contador := Contador{Valor: 0}
+    contador.Incrementar()
+    fmt.Println(contador.Valor) // 0 (sin cambio)
+}
+```
+
+</TabItem>
+<TabItem label="Receptor por puntero">
+
+```go
+package main
+
+import "fmt"
+
+type Contador struct {
+    Valor int
+}
+
+// Receptor por puntero (puede modificar original)
+func (c *Contador) Incrementar() {
+    c.Valor++ // Modifica el original
+}
+
+func main() {
+    contador := Contador{Valor: 0}
+    contador.Incrementar()
+    fmt.Println(contador.Valor) // 1 (modificado)
+}
+```
+
+</TabItem>
+</Tabs>
+
+<Aside type="tip">
+**Cuándo usar cada tipo de receptor:**
+
+- **Por valor**: Cuando el método solo lee datos o el tipo es pequeño
+- **Por puntero**: Cuando el método modifica el receptor o el tipo es grande
+</Aside>
+
+### Métodos con parámetros y retornos
+
+```go
+package main
+
+import "fmt"
+
+type Rectangulo struct {
+    Ancho, Alto float64
+}
+
+func (r Rectangulo) Area() float64 {
+    return r.Ancho * r.Alto
+}
+
+func (r Rectangulo) Perimetro() float64 {
+    return 2 * (r.Ancho + r.Alto)
+}
+
+func (r *Rectangulo) Escalar(factor float64) {
+    r.Ancho *= factor
+    r.Alto *= factor
+}
+
+func main() {
+    rect := Rectangulo{Ancho: 10, Alto: 5}
+    
+    fmt.Println("Área:", rect.Area())
+    fmt.Println("Perímetro:", rect.Perimetro())
+    
+    rect.Escalar(2)
+    fmt.Printf("Después de escalar: %+v\n", rect)
+    fmt.Println("Nueva área:", rect.Area())
+}
+```
+
+## Ejemplo completo: Cuenta bancaria
+
+```go
+package main
+
+import (
+    "fmt"
+    "errors"
+)
+
+type CuentaBancaria struct {
+    Titular string
+    Saldo   float64
+}
+
+func (c *CuentaBancaria) Depositar(cantidad float64) error {
+    if cantidad <= 0 {
+        return errors.New("la cantidad debe ser positiva")
+    }
+    c.Saldo += cantidad
+    return nil
+}
+
+func (c *CuentaBancaria) Retirar(cantidad float64) error {
+    if cantidad <= 0 {
+        return errors.New("la cantidad debe ser positiva")
+    }
+    if cantidad > c.Saldo {
+        return errors.New("saldo insuficiente")
+    }
+    c.Saldo -= cantidad
+    return nil
+}
+
+func (c CuentaBancaria) ConsultarSaldo() float64 {
+    return c.Saldo
+}
+
+func (c CuentaBancaria) MostrarInfo() {
+    fmt.Printf("Titular: %s\nSaldo: $%.2f\n", c.Titular, c.Saldo)
+}
+
+func main() {
+    cuenta := CuentaBancaria{
+        Titular: "Ana García",
+        Saldo:   1000.00,
+    }
+    
+    cuenta.MostrarInfo()
+    fmt.Println()
+    
+    // Depositar
+    if err := cuenta.Depositar(500); err != nil {
+        fmt.Println("Error:", err)
+    } else {
+        fmt.Println("Depósito exitoso")
+    }
+    
+    // Retirar
+    if err := cuenta.Retirar(300); err != nil {
+        fmt.Println("Error:", err)
+    } else {
+        fmt.Println("Retiro exitoso")
+    }
+    
+    fmt.Println()
+    cuenta.MostrarInfo()
+}
+```
+
+## Métodos en tipos personalizados
+
+Puedes definir métodos en cualquier tipo que definas en tu paquete:
+
+```go
+package main
+
+import (
+    "fmt"
+    "strings"
+)
+
+type MiString string
+
+func (ms MiString) Mayusculas() string {
+    return strings.ToUpper(string(ms))
+}
+
+func (ms MiString) Longitud() int {
+    return len(ms)
+}
+
+func (ms MiString) Contiene(substr string) bool {
+    return strings.Contains(string(ms), substr)
+}
+
+func main() {
+    texto := MiString("Hola Mundo en Go")
+    
+    fmt.Println("Original:", texto)
+    fmt.Println("Mayúsculas:", texto.Mayusculas())
+    fmt.Println("Longitud:", texto.Longitud())
+    fmt.Println("Contiene 'Go':", texto.Contiene("Go"))
+}
+```
+
+## Encadenamiento de métodos
+
+Los métodos que retornan el receptor permiten encadenamiento:
+
+```go
+package main
+
+import "fmt"
+
+type Constructor struct {
+    texto string
+}
+
+func (c *Constructor) Agregar(s string) *Constructor {
+    c.texto += s
+    return c
+}
+
+func (c *Constructor) Salto() *Constructor {
+    c.texto += "\n"
+    return c
+}
+
+func (c Constructor) Construir() string {
+    return c.texto
+}
+
+func main() {
+    resultado := (&Constructor{}).
+        Agregar("Hola").
+        Salto().
+        Agregar("Mundo").
+        Construir()
+    
+    fmt.Println(resultado)
+}
+```
+
+## Comparación: Funciones vs Métodos
+
+<div style="overflow-x: auto;">
+
+| Aspecto | Función | Método |
+|---------|---------|--------|
+| **Definición** | Independiente | Asociado a un tipo |
+| **Llamada** | `funcion(args)` | `objeto.metodo(args)` |
+| **Receptor** | No tiene | Tiene receptor |
+| **Organización** | Global o paquete | Agrupado por tipo |
+| **Encapsulación** | Menor | Mayor |
+
+</div>
+
+## Mejores prácticas
+
+<Steps>
+
+1. **Usa punteros para modificar el receptor**
+   Si el método cambia el estado, usa receptor por puntero
+
+2. **Consistencia en receptores**
+   Si un método usa puntero, todos deberían usar puntero
+
+3. **Nombres cortos para receptores**
+   Usa 1-2 letras: `(p *Persona)`, `(c *Cuenta)`
+
+4. **Métodos pequeños y enfocados**
+   Cada método debe hacer una cosa bien
+
+5. **Documenta métodos públicos**
+   Agrega comentarios que empiecen con el nombre del método
+
+6. **Verifica punteros nil**
+   En métodos con receptor por puntero, considera verificar nil
+
+</Steps>
+
+## Resumen
+
+Has aprendido sobre punteros y métodos:
+
+- ✅ Declarar y usar punteros con `&` y `*`
+- ✅ Diferencias entre pasar por valor y por referencia
+- ✅ Crear y usar `new()` para punteros
+- ✅ Definir métodos con receptores
+- ✅ Usar receptores por valor vs por puntero
+- ✅ Implementar ejemplos prácticos con métodos
+- ✅ Aplicar métodos a tipos personalizados
+- ✅ Seguir mejores prácticas
+
+En la próxima lección, aprenderemos sobre **interfaces**, que nos permiten definir comportamientos que diferentes tipos pueden implementar.

@@ -1,0 +1,475 @@
+---
+title: "Resumen: Control de Errores"
+description: Repaso completo de los conceptos de manejo de errores en Go.
+---
+
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+## Resumen de Control de Errores ✨
+
+Has completado la sección de Control de Errores en Go. Aquí está todo lo que aprendiste:
+
+## Conceptos clave
+
+<CardGrid>
+<Card title="1. Filosofía de Go" icon="star">
+Los errores son valores, no excepciones. Se manejan explícitamente con `if err != nil`.
+</Card>
+
+<Card title="2. Error Interface" icon="document">
+```go
+type error interface {
+    Error() string
+}
+```
+Simple pero poderoso.
+</Card>
+
+<Card title="3. Error Wrapping" icon="puzzle">
+`fmt.Errorf` con `%w` para agregar contexto mientras preservas el error original.
+</Card>
+
+<Card title="4. Defer" icon="star">
+Ejecuta código al final de una función, ideal para limpieza de recursos.
+</Card>
+
+<Card title="5. Panic y Recover" icon="warning">
+Para situaciones excepcionales. `panic` detiene la ejecución, `recover` la captura.
+</Card>
+
+<Card title="6. Logging" icon="open-book">
+Paquete `log` para registrar eventos, errores y depuración.
+</Card>
+</CardGrid>
+
+## Manejo básico de errores
+
+### Patrón fundamental
+
+```go
+resultado, err := operacion()
+if err != nil {
+    // Manejar el error
+    return err
+}
+// Usar resultado
+```
+
+<Aside type="tip">
+Este patrón explícito hace que el flujo de errores sea obvio y controlado.
+</Aside>
+
+### Creación de errores
+
+```go
+// Simple
+err := errors.New("algo salió mal")
+
+// Con formato
+err := fmt.Errorf("usuario %s no encontrado", username)
+
+// Con wrapping
+err := fmt.Errorf("error al procesar: %w", originalErr)
+```
+
+## Errores personalizados
+
+### Tipo de error simple
+
+```go
+var ErrNotFound = errors.New("no encontrado")
+
+// Comparación
+if errors.Is(err, ErrNotFound) {
+    // Manejar caso específico
+}
+```
+
+### Tipo de error con datos
+
+```go
+type ValidationError struct {
+    Field   string
+    Message string
+}
+
+func (e ValidationError) Error() string {
+    return fmt.Sprintf("%s: %s", e.Field, e.Message)
+}
+```
+
+## Error wrapping
+
+### Agregar contexto
+
+```go
+func leerArchivo(nombre string) error {
+    file, err := os.Open(nombre)
+    if err != nil {
+        return fmt.Errorf("error al abrir %s: %w", nombre, err)
+    }
+    defer file.Close()
+    // ...
+}
+```
+
+### Desenrollar errores
+
+```go
+// Verificar tipo específico
+if errors.Is(err, os.ErrNotExist) {
+    // Archivo no existe
+}
+
+// Extraer error específico
+var pathErr *os.PathError
+if errors.As(err, &pathErr) {
+    fmt.Println("Path:", pathErr.Path)
+}
+```
+
+## Defer en detalle
+
+### Casos de uso comunes
+
+```go
+// 1. Cerrar archivos
+file, err := os.Open("file.txt")
+if err != nil {
+    return err
+}
+defer file.Close()
+
+// 2. Unlock de mutex
+mu.Lock()
+defer mu.Unlock()
+
+// 3. Medir tiempo
+inicio := time.Now()
+defer func() {
+    fmt.Println("Duración:", time.Since(inicio))
+}()
+
+// 4. Recuperar de panic
+defer func() {
+    if r := recover(); r != nil {
+        fmt.Println("Recuperado:", r)
+    }
+}()
+```
+
+### Orden de ejecución (LIFO)
+
+```go
+defer fmt.Println("Primero")   // Se ejecuta tercero
+defer fmt.Println("Segundo")   // Se ejecuta segundo
+defer fmt.Println("Tercero")   // Se ejecuta primero
+```
+
+## Panic y Recover
+
+### Cuándo usar panic ✅
+
+- Errores de programación (bugs)
+- Condiciones "imposibles"
+- Inicialización fallida crítica
+- Violaciones de invariantes
+
+### Cuándo NO usar panic ❌
+
+- Validación de entrada de usuario
+- Errores de red o I/O
+- Archivos no encontrados
+- Cualquier error esperado
+
+### Patrón básico
+
+```go
+func operacionRiesgosa() (err error) {
+    defer func() {
+        if r := recover(); r != nil {
+            err = fmt.Errorf("error recuperado: %v", r)
+        }
+    }()
+    
+    // Código que puede hacer panic
+    panic("¡oh no!")
+}
+```
+
+## Logging efectivo
+
+### Niveles de log
+
+```go
+log.Print("INFO: Operación normal")
+log.Printf("WARN: Uso de memoria: %d%%", uso)
+log.Fatal("ERROR: Fallo crítico") // Termina el programa
+log.Panic("PANIC: Estado inválido") // Hace panic
+```
+
+### Logger personalizado
+
+```go
+var (
+    infoLogger  = log.New(os.Stdout, "[INFO]  ", log.Ldate|log.Ltime)
+    errorLogger = log.New(os.Stderr, "[ERROR] ", log.Ldate|log.Ltime|log.Lshortfile)
+)
+
+infoLogger.Println("Todo bien")
+errorLogger.Println("Algo falló")
+```
+
+### Logging en archivos
+
+```go
+file, err := os.OpenFile("app.log", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0666)
+if err != nil {
+    log.Fatal(err)
+}
+defer file.Close()
+
+log.SetOutput(file)
+log.Println("Este mensaje va al archivo")
+```
+
+## Mejores prácticas
+
+### 1. Siempre verifica los errores
+
+```go
+// ❌ Malo
+resultado, _ := operacion()
+
+// ✅ Bueno
+resultado, err := operacion()
+if err != nil {
+    return fmt.Errorf("error en operación: %w", err)
+}
+```
+
+### 2. Proporciona contexto
+
+```go
+// ❌ Malo
+return err
+
+// ✅ Bueno
+return fmt.Errorf("error al procesar usuario %s: %w", userID, err)
+```
+
+### 3. No ignores errores en defer
+
+```go
+// ❌ Malo
+defer file.Close()
+
+// ✅ Bueno (si el error importa)
+defer func() {
+    if cerrarErr := file.Close(); cerrarErr != nil {
+        log.Printf("Error al cerrar archivo: %v", cerrarErr)
+    }
+}()
+```
+
+### 4. Usa errores sentinela
+
+```go
+// Define errores reutilizables
+var (
+    ErrNotFound     = errors.New("no encontrado")
+    ErrUnauthorized = errors.New("no autorizado")
+    ErrInvalidInput = errors.New("entrada inválida")
+)
+
+// Úsalos consistentemente
+if errors.Is(err, ErrNotFound) {
+    // Manejar caso específico
+}
+```
+
+### 5. No uses panic para flujo de control
+
+```go
+// ❌ Malo
+func dividir(a, b int) int {
+    if b == 0 {
+        panic("división por cero")
+    }
+    return a / b
+}
+
+// ✅ Bueno
+func dividir(a, b int) (int, error) {
+    if b == 0 {
+        return 0, errors.New("división por cero")
+    }
+    return a / b, nil
+}
+```
+
+## Patrones comunes
+
+### 1. Validación con error acumulado
+
+```go
+type ValidationErrors []error
+
+func (v ValidationErrors) Error() string {
+    var msgs []string
+    for _, err := range v {
+        msgs = append(msgs, err.Error())
+    }
+    return strings.Join(msgs, "; ")
+}
+
+func validarUsuario(u Usuario) error {
+    var errs ValidationErrors
+    
+    if u.Nombre == "" {
+        errs = append(errs, errors.New("nombre requerido"))
+    }
+    if u.Email == "" {
+        errs = append(errs, errors.New("email requerido"))
+    }
+    
+    if len(errs) > 0 {
+        return errs
+    }
+    return nil
+}
+```
+
+### 2. Retry con backoff
+
+```go
+func operacionConReintentos(maxIntentos int) error {
+    var ultimoErr error
+    
+    for i := 0; i < maxIntentos; i++ {
+        if err := operacion(); err != nil {
+            ultimoErr = err
+            time.Sleep(time.Second * time.Duration(i+1))
+            continue
+        }
+        return nil // Éxito
+    }
+    
+    return fmt.Errorf("falló después de %d intentos: %w", maxIntentos, ultimoErr)
+}
+```
+
+### 3. Cleanup con defer múltiple
+
+```go
+func procesarRecursos() error {
+    r1, err := abrirRecurso1()
+    if err != nil {
+        return err
+    }
+    defer r1.Close()
+    
+    r2, err := abrirRecurso2()
+    if err != nil {
+        return err
+    }
+    defer r2.Close()
+    
+    r3, err := abrirRecurso3()
+    if err != nil {
+        return err
+    }
+    defer r3.Close()
+    
+    // Usar recursos
+    // Los defer se ejecutan en orden: r3, r2, r1
+    return nil
+}
+```
+
+## Comparación con otros lenguajes
+
+### Go vs Java/Python/JavaScript
+
+<Aside type="note">
+**Go:**
+- Errores como valores
+- Explícito: `if err != nil`
+- No hay excepciones (try/catch)
+- Defer para cleanup
+
+**Java/Python/JavaScript:**
+- Excepciones con try/catch
+- Implícito: puede olvidarse manejar
+- Stack unwinding automático
+- Finally/context managers para cleanup
+</Aside>
+
+## Proyecto final integrado
+
+El Gestor de Contactos integró todos estos conceptos:
+
+- ✅ Errores personalizados (`ErrContactoNoEncontrado`, etc.)
+- ✅ Error wrapping con contexto
+- ✅ Defer para cerrar archivos
+- ✅ Logging de operaciones
+- ✅ Validación robusta
+- ✅ Rollback de transacciones
+- ✅ Panic recovery en inicialización
+- ✅ Persistencia con manejo de errores
+
+## Próximos pasos
+
+Has dominado el manejo de errores en Go. Ahora puedes:
+
+<CardGrid>
+<Card title="Aplicar en proyectos reales" icon="rocket">
+Usa estos patrones en tus aplicaciones
+</Card>
+
+<Card title="Explorar bibliotecas" icon="open-book">
+- `github.com/pkg/errors` - Error wrapping avanzado
+- `go.uber.org/zap` - Logging de alto rendimiento
+- `github.com/sirupsen/logrus` - Logging estructurado
+</Card>
+
+<Card title="Profundizar" icon="star">
+- Manejo de errores en goroutines
+- Context para cancelación
+- Errores en APIs HTTP
+- Testing de errores
+</Card>
+</CardGrid>
+
+## Checklist de conocimientos ✅
+
+- ✅ Entiendo la filosofía de errores como valores
+- ✅ Puedo crear errores simples y personalizados
+- ✅ Sé usar error wrapping con `%w`
+- ✅ Domino `errors.Is` y `errors.As`
+- ✅ Uso `defer` correctamente para cleanup
+- ✅ Entiendo cuándo usar y NO usar panic
+- ✅ Puedo implementar recover de forma segura
+- ✅ Configuro logging apropiadamente
+- ✅ Aplico mejores prácticas consistentemente
+- ✅ Completé el proyecto de Gestor de Contactos
+
+<Aside type="tip">
+**¡Felicidades! 🎉**
+
+Has completado la sección de Control de Errores. Ahora tienes las habilidades para escribir código Go robusto y confiable que maneja errores de forma profesional.
+
+**Siguiente sección:** Concurrencia con Goroutines y Channels
+</Aside>
+
+---
+
+**Puntos clave para recordar:**
+
+1. **Los errores son valores** - Manéjalos explícitamente
+2. **Defer es tu amigo** - Úsalo para cleanup
+3. **Panic es la excepción** - Reservalo para lo excepcional
+4. **Log todo importante** - Tu yo del futuro te lo agradecerá
+5. **Agrega contexto** - Wrap errores con información útil
+
+**Sigue practicando y construyendo proyectos reales. ¡Éxito en tu viaje con Go! 🚀**

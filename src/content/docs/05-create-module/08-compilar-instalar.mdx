@@ -1,0 +1,143 @@
+---
+title: Compilar e instalar la aplicación
+description: Aprende a compilar e instalar tu aplicación Go
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+## Compilar e instalar la aplicación
+
+En este tema, aprenderás dos comandos nuevos de Go. Si bien el comando `go run` es útil para compilar y ejecutar un programa cuando estás realizando cambios frecuentes, no genera un ejecutable binario.
+
+:::note[Comandos de compilación]
+Este tema introduce dos comandos adicionales para compilar código:
+
+- **`go build`**: Compila los paquetes, junto con sus dependencias, pero no instala los resultados
+- **`go install`**: Compila e instala los paquetes
+:::
+
+## Compilar la aplicación
+
+<Steps>
+
+1. **Compila el código**
+
+   Desde la línea de comandos en el directorio `hello`, ejecuta:
+
+   ```bash
+   go build
+   ```
+
+   Esto genera un ejecutable binario en el directorio actual.
+
+2. **Ejecuta el ejecutable**
+
+   <Tabs>
+     <TabItem label="Linux/Mac">
+       ```bash
+       ./hello
+       ```
+     </TabItem>
+     <TabItem label="Windows">
+       ```bash
+       hello.exe
+       ```
+     </TabItem>
+   </Tabs>
+
+   :::note[Nota]
+   Tu resultado puede diferir dependiendo de si cambiaste tu código en `greetings.go` después de probarlo.
+   :::
+
+</Steps>
+
+:::caution[Limitación actual]
+Has compilado la aplicación en un ejecutable, pero para ejecutarla actualmente, tu indicador debe estar en el directorio del ejecutable o debes especificar la ruta del ejecutable.
+
+**Solución**: Instalar el ejecutable para poder ejecutarlo desde cualquier lugar.
+:::
+
+## Instalar la aplicación
+
+<Steps>
+
+1. **Descubre la ruta de instalación**
+
+   Ejecuta el siguiente comando para ver dónde Go instalará el paquete:
+
+   ```bash
+   go list -f '{{.Target}}'
+   ```
+
+   **Ejemplo de salida:**
+   ```
+   /home/gopher/bin/hello
+   ```
+
+   Esto significa que los binarios se instalan en `/home/gopher/bin`.
+
+2. **Agrega la ruta al PATH**
+
+   <Tabs>
+     <TabItem label="Linux/Mac">
+       ```bash
+       export PATH=$PATH:/ruta/a/tu/directorio/de/instalación
+       ```
+     </TabItem>
+     <TabItem label="Windows">
+       ```bash
+       set PATH=%PATH%;C:\ruta\a\tu\directorio\de\instalación
+       ```
+     </TabItem>
+   </Tabs>
+
+   :::tip[Alternativa con GOBIN]
+   Si ya tienes un directorio como `$HOME/bin` en tu PATH y deseas instalar tus programas Go allí, puedes cambiar el destino de instalación:
+
+   **Linux/Mac:**
+   ```bash
+   go env -w GOBIN=/ruta/a/tu/bin
+   ```
+
+   **Windows:**
+   ```bash
+   go env -w GOBIN=C:\ruta\a\tu\bin
+   ```
+   :::
+
+3. **Instala el paquete**
+
+   Una vez que hayas actualizado el PATH, ejecuta:
+
+   ```bash
+   go install
+   ```
+
+   Esto compila e instala el paquete en el directorio configurado.
+
+4. **Ejecuta desde cualquier lugar**
+
+   Abre una nueva línea de comandos en cualquier directorio y ejecuta:
+
+   ```bash
+   hello
+   ```
+
+   ¡Tu aplicación ahora está disponible globalmente! 🎉
+
+</Steps>
+
+## Resumen
+
+:::note[Conceptos aprendidos]
+- ✅ **`go build`**: Compila código en ejecutables
+- ✅ **`go install`**: Compila e instala paquetes
+- ✅ **`go list`**: Descubre rutas de instalación
+- ✅ **PATH**: Configuración para ejecutar binarios globalmente
+- ✅ **GOBIN**: Variable de entorno para personalizar ubicación de instalación
+:::
+
+:::tip[Próximo paso]
+En el siguiente tema, aprenderás a desplegar tu módulo en GitHub para compartirlo con otros desarrolladores.
+:::

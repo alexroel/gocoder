@@ -1,0 +1,151 @@
+---
+title: "Uso de concurrencia"
+description: Aprende a implementar concurrencia en Go con ejemplos prácticos de verificación de APIs.
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+## Uso de concurrencia
+
+Vamos a explorar un ejemplo práctico: una aplicación que verifica el estado de diferentes APIs mediante solicitudes HTTP.
+
+### Aplicación sin concurrencia
+
+Primero, veamos cómo sería el programa **sin** concurrencia:
+
+```go
+package main
+
+import (
+	"fmt"
+	"net/http"
+	"time"
+)
+
+func main() {
+	start := time.Now()
+
+	apis := []string{
+		"https://management.azure.com",
+		"https://dev.azure.com",
+		"https://api.github.com",
+		"https://outlook.office.com/",
+		"https://api.somewhereintheinternet.com/",
+		"https://graph.microsoft.com",
+	}
+
+	// Recorrer los apis
+	for _, api := range apis {
+		checkAPI(api)
+	}
+
+	elapsed := time.Since(start)
+	fmt.Printf("¡Listo! ¡Tomó %v segundos!\n", elapsed.Seconds())
+}
+
+// Función que verifica los APIS
+func checkAPI(api string) {
+	_, err := http.Get(api)
+	if err != nil {
+		fmt.Printf("ERROR: ¡%s está caído!\n", api)
+		return
+	}
+
+	fmt.Printf("SUCCESS: ¡%s está en funcionamiento!\n", api)
+}
+```
+
+### Análisis del código
+
+<CardGrid>
+
+<Card title="Registro de tiempo" icon="seti:clock">
+Usamos `time.Now()` para registrar el inicio y `time.Since()` para calcular el tiempo transcurrido
+</Card>
+
+<Card title="Lista de APIs" icon="list-format">
+Definimos un slice con las URLs de las APIs a verificar
+</Card>
+
+<Card title="Verificación secuencial" icon="right-arrow">
+El bucle `for` recorre cada API de forma secuencial
+</Card>
+
+<Card title="Solicitud HTTP" icon="external">
+`http.Get()` realiza la solicitud y verifica si hay errores
+</Card>
+
+</CardGrid>
+
+:::caution
+Esta aplicación **no utiliza concurrencia**, lo que significa que las solicitudes HTTP se realizan de forma secuencial, una después de la otra. El programa esperará a que cada solicitud se complete antes de pasar a la siguiente.
+:::
+
+---
+
+## Agregando concurrencia
+
+Para crear una goroutine, es necesario usar la palabra clave `go` antes de llamar a una función:
+
+```go
+// Recorrer los apis con concurrencia
+for _, api := range apis {
+    go checkAPI(api)
+}
+```
+
+### ¿Qué sucede al ejecutar?
+
+Vuelva a ejecutar el programa y observe lo que sucede. Parece que el programa ya no comprueba las API, ¿verdad? Es posible que vea algo parecido a:
+
+```bash
+¡Listo! ¡Tomó 2.7371e-05 segundos!
+```
+
+:::warning
+¡Muy rápido! ¿Qué ha ocurrido? El mensaje final indica que el programa ha finalizado porque Go ha creado una goroutine para cada sitio dentro del bucle e inmediatamente ha pasado a la siguiente línea.
+:::
+
+Aunque no parece que la función `checkAPI` se esté ejecutando, realmente **sí lo está haciendo**. Simplemente no tuvo tiempo de finalizarse.
+
+### Solución temporal: Sleep
+
+Observe lo que ocurre si incluye un temporizador de suspensión justo después del bucle:
+
+```go
+// Recorrer los apis
+for _, api := range apis {
+    go checkAPI(api)
+}
+
+time.Sleep(5 * time.Second)
+```
+
+Ahora, cuando vuelva a ejecutar el programa, podría ver una salida similar a:
+
+```bash
+ERROR: ¡https://api.somewhereintheinternet.com/ está caído!
+SUCCESS: ¡https://api.github.com está en funcionamiento!
+SUCCESS: ¡https://dev.azure.com está en funcionamiento!
+SUCCESS: ¡https://management.azure.com está en funcionamiento!
+SUCCESS: ¡https://outlook.office.com/ está en funcionamiento!
+SUCCESS: ¡https://graph.microsoft.com está en funcionamiento!
+¡Listo! ¡Tomó 5.002491318 segundos!
+```
+
+:::note
+Parece que funciona, ¿verdad? En realidad, **no exactamente**. ¿Qué ocurre si desea agregar un nuevo sitio a la lista? Quizás tres segundos no son suficientes. ¿Cómo podría saberlo? No puede. Debe haber una manera mejor, y eso es lo que analizaremos en la sección siguiente cuando hablemos de los **canales**.
+:::
+
+### Problemas con Sleep
+
+| Problema | Descripción |
+|----------|-------------|
+| **Tiempo arbitrario** | No sabemos cuánto tiempo esperar realmente |
+| **Desperdicio de recursos** | Si termina antes, esperamos innecesariamente |
+| **No escalable** | Más APIs significan tiempo impredecible |
+| **Sin retroalimentación** | No sabemos cuándo realmente terminaron todas |
+
+---
+
+**¡En la siguiente sección, aprenderemos a usar canales para resolver estos problemas!** 🚀

@@ -1,0 +1,289 @@
+---
+title: "Ejemplo Práctico"
+description: Implementación práctica del manejo de errores en una aplicación real.
+---
+
+import { Aside, Card, CardGrid, Steps } from '@astrojs/starlight/components';
+
+## Ejemplo Práctico de Manejo de Errores
+Búsqueda de alimentos con emojis 🍕
+
+Este ejemplo ilustra el manejo de errores en Go de manera práctica. Muestra cómo controlar y gestionar errores efectivamente durante la ejecución de un programa.
+
+<Aside type="tip">
+El objetivo es realizar una búsqueda en una colección de alimentos representados por emojis. La búsqueda se realiza utilizando un identificador numérico. Si se encuentra el alimento, se muestra el emoji correspondiente; de lo contrario, se informa que no se encontró.
+</Aside>
+
+## Código completo
+
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+	"strconv"
+)
+
+// errNotFound representa el error de elemento no encontrado
+var errNotFound = errors.New("no encontrado")
+
+// food es un mapa que contiene alimentos representados por emojis
+var food = map[int]string{
+	1: "🍕",
+	2: "🍔",
+	3: "🍟",
+	4: "🌭",
+	5: "🍿",
+}
+
+func main() {
+	// Realizar búsquedas con diferentes claves
+	ejemplos := []string{"1", "34", "abc", "2"}
+	
+	for _, clave := range ejemplos {
+		fmt.Printf("\n--- Buscando clave: '%s' ---\n", clave)
+		encontrado, err := buscar(clave)
+		
+		// Verificar tipo específico de error
+		if errors.Is(err, errNotFound) {
+			fmt.Println("✅ Se manejó correctamente: elemento no encontrado")
+			continue
+		}
+		
+		// Manejar otros errores
+		if err != nil {
+			fmt.Println("❌ Error:", err)
+			continue
+		}
+		
+		// Éxito
+		fmt.Println("🎉 Encontrado:", encontrado)
+	}
+}
+
+// buscar realiza una búsqueda de un emoji de comida utilizando una clave
+func buscar(clave string) (string, error) {
+	// Convertir la clave a un número entero
+	num, err := strconv.Atoi(clave)
+	if err != nil {
+		return "", fmt.Errorf("strconv.Atoi(): %w", err)
+	}
+
+	// Encontrar el emoji de comida correspondiente al número
+	emoji, err := encontrarComida(num)
+	if err != nil {
+		return "", fmt.Errorf("encontrarComida(): %w", err)
+	}
+
+	return emoji, nil
+}
+
+// encontrarComida busca el emoji de comida correspondiente a un identificador
+func encontrarComida(id int) (string, error) {
+	// Verificar si el identificador existe en el mapa de alimentos
+	valor, existe := food[id]
+	if !existe {
+		return "", errNotFound
+	}
+
+	return valor, nil
+}
+```
+
+## Análisis del código
+
+### 1. Variable de error global
+
+```go
+var errNotFound = errors.New("no encontrado")
+```
+
+<Aside type="note">
+Definir errores como variables globales permite compararlos con `errors.Is()` y reutilizarlos en toda la aplicación.
+</Aside>
+
+### 2. Función buscar
+
+```go
+func buscar(clave string) (string, error) {
+	num, err := strconv.Atoi(clave)
+	if err != nil {
+		return "", fmt.Errorf("strconv.Atoi(): %w", err)
+	}
+	
+	emoji, err := encontrarComida(num)
+	if err != nil {
+		return "", fmt.Errorf("encontrarComida(): %w", err)
+	}
+	
+	return emoji, nil
+}
+```
+
+**Características clave:**
+- Convierte string a int con manejo de errores
+- Envuelve errores con contexto usando `%w`
+- Propaga errores hacia arriba con información adicional
+
+### 3. Función encontrarComida
+
+```go
+func encontrarComida(id int) (string, error) {
+	valor, existe := food[id]
+	if !existe {
+		return "", errNotFound
+	}
+	return valor, nil
+}
+```
+
+**Características clave:**
+- Usa el patrón "comma ok" para verificar existencia en map
+- Retorna error específico cuando no encuentra el elemento
+- Retorna nil cuando tiene éxito
+
+### 4. Manejo en main
+
+```go
+encontrado, err := buscar(clave)
+
+if errors.Is(err, errNotFound) {
+	fmt.Println("Se manejó correctamente: elemento no encontrado")
+	continue
+}
+
+if err != nil {
+	fmt.Println("Error:", err)
+	continue
+}
+
+fmt.Println("Encontrado:", encontrado)
+```
+
+**Características clave:**
+- `errors.Is()` para verificar error específico
+- Manejo diferenciado según tipo de error
+- Continúa ejecución después de manejar errores
+
+## Salida del programa
+
+```
+--- Buscando clave: '1' ---
+🎉 Encontrado: 🍕
+
+--- Buscando clave: '34' ---
+✅ Se manejó correctamente: elemento no encontrado
+
+--- Buscando clave: 'abc' ---
+❌ Error: strconv.Atoi(): strconv.Atoi: parsing "abc": invalid syntax
+
+--- Buscando clave: '2' ---
+🎉 Encontrado: 🍔
+```
+
+## Técnicas aplicadas
+
+<CardGrid>
+
+<Card title="Errores personalizados" icon="seti:config">
+Variable global `errNotFound` para identificar tipo de error
+</Card>
+
+<Card title="Error wrapping" icon="puzzle">
+Uso de `%w` para envolver errores con contexto
+</Card>
+
+<Card title="errors.Is()" icon="approve-check">
+Verificación de errores específicos en la cadena
+</Card>
+
+<Card title="Mensajes descriptivos" icon="document">
+Cada nivel agrega contexto sobre dónde ocurrió el error
+</Card>
+
+</CardGrid>
+
+## Mejoras sugeridas
+
+### 1. Agregar más contexto
+
+```go
+func buscar(clave string) (string, error) {
+	num, err := strconv.Atoi(clave)
+	if err != nil {
+		return "", fmt.Errorf("clave '%s' no es un número válido: %w", clave, err)
+	}
+	
+	emoji, err := encontrarComida(num)
+	if err != nil {
+		return "", fmt.Errorf("no se encontró comida con ID %d: %w", num, err)
+	}
+	
+	return emoji, nil
+}
+```
+
+### 2. Error personalizado con información
+
+```go
+type BusquedaError struct {
+	Clave  string
+	ID     int
+	Motivo string
+}
+
+func (e *BusquedaError) Error() string {
+	return fmt.Sprintf("búsqueda falló: clave=%s, id=%d, motivo=%s", 
+		e.Clave, e.ID, e.Motivo)
+}
+```
+
+### 3. Logging de errores
+
+```go
+import "log"
+
+func buscar(clave string) (string, error) {
+	num, err := strconv.Atoi(clave)
+	if err != nil {
+		log.Printf("Error de conversión para clave '%s': %v", clave, err)
+		return "", fmt.Errorf("strconv.Atoi(): %w", err)
+	}
+	// ...
+}
+```
+
+## Mejores prácticas demostradas
+
+<Steps>
+
+1. **Retorno temprano en errores**
+   Cada error se maneja inmediatamente y retorna
+
+2. **Agregar contexto al propagar**
+   Cada nivel agrega información sobre qué estaba haciendo
+
+3. **Usar errores específicos**
+   `errNotFound` permite identificar el tipo de error
+
+4. **Separación de responsabilidades**
+   Cada función tiene una responsabilidad clara
+
+5. **Manejo diferenciado**
+   Diferentes tipos de errores se manejan apropiadamente
+
+</Steps>
+
+## Resumen
+
+Este ejemplo demuestra:
+
+- ✅ Definición de errores personalizados
+- ✅ Envolver errores con contexto
+- ✅ Verificar errores específicos con `errors.Is()`
+- ✅ Propagación adecuada de errores
+- ✅ Manejo diferenciado según tipo de error
+- ✅ Mensajes de error descriptivos
+
+En la próxima lección, aprenderemos sobre `defer` para asegurar limpieza de recursos.

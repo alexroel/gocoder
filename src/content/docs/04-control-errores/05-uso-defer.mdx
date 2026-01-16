@@ -1,0 +1,480 @@
+---
+title: "Uso de Defer"
+description: Aprende a usar defer para asegurar la ejecución de código de limpieza.
+---
+
+import { Aside, Card, CardGrid, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+
+## Defer en Go
+Ejecución diferida garantizada 🕐
+
+La palabra clave `defer` se utiliza para posponer la ejecución de una función hasta que la función que la contiene haya finalizado. Esto garantiza que ciertas operaciones se realicen siempre, independientemente de cómo salga la función.
+
+<Aside type="tip">
+`defer` es especialmente útil para tareas de limpieza como cerrar archivos, liberar recursos, o desbloquear mutexes. El código diferido se ejecuta **siempre**, incluso si hay un error o panic.
+</Aside>
+
+## Sintaxis básica
+
+```go
+defer funcion()
+```
+
+La función diferida se ejecuta cuando la función contenedora retorna.
+
+### Ejemplo simple
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	defer fmt.Println(3)
+	fmt.Println(1)
+	fmt.Println(2)
+}
+```
+
+**Salida:**
+```
+1
+2
+3
+```
+
+<Aside type="note">
+La línea `fmt.Println(3)` se pospone hasta que `main()` finalice, por lo que se imprime al final.
+</Aside>
+
+## Orden de ejecución (LIFO)
+
+Los `defer` se ejecutan en orden **LIFO** (Last In, First Out - último en entrar, primero en salir):
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	defer fmt.Println("Primero")
+	defer fmt.Println("Segundo")
+	defer fmt.Println("Tercero")
+	fmt.Println("Inicio")
+}
+```
+
+**Salida:**
+```
+Inicio
+Tercero
+Segundo
+Primero
+```
+
+<Aside type="caution">
+Los `defer` se agregan a una pila y se ejecutan en orden inverso. El último `defer` declarado es el primero en ejecutarse.
+</Aside>
+
+## Casos de uso comunes
+
+### 1. Cerrar archivos
+
+<Tabs>
+<TabItem label="Con defer">
+
+```go
+package main
+
+import (
+	"fmt"
+	"os"
+)
+
+func main() {
+	file, err := os.Create("hola.txt")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	defer file.Close() // ✅ Se cierra siempre
+
+	_, err = file.Write([]byte("Hola, Alex Roel"))
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	
+	fmt.Println("Archivo escrito exitosamente")
+}
+```
+
+</TabItem>
+<TabItem label="Sin defer (problemático)">
+
+```go
+package main
+
+import (
+	"fmt"
+	"os"
+)
+
+func main() {
+	file, err := os.Create("hola.txt")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+
+	_, err = file.Write([]byte("Hola, Alex Roel"))
+	if err != nil {
+		fmt.Println(err)
+		// ❌ ¡El archivo no se cierra si hay error!
+		return
+	}
+	
+	file.Close() // Solo se cierra si no hay error
+	fmt.Println("Archivo escrito exitosamente")
+}
+```
+
+</TabItem>
+</Tabs>
+
+### 2. Cerrar conexiones de base de datos
+
+```go
+package main
+
+import (
+	"database/sql"
+	"fmt"
+)
+
+func consultarUsuario(db *sql.DB, id int) error {
+	// Preparar consulta
+	stmt, err := db.Prepare("SELECT name, email FROM users WHERE id = ?")
+	if err != nil {
+		return err
+	}
+	defer stmt.Close() // ✅ Siempre se cierra
+
+	// Ejecutar consulta
+	var name, email string
+	err = stmt.QueryRow(id).Scan(&name, &email)
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("Usuario: %s <%s>\n", name, email)
+	return nil
+}
+```
+
+### 3. Medir tiempo de ejecución
+
+```go
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+func medirTiempo() {
+	inicio := time.Now()
+	defer func() {
+		duracion := time.Since(inicio)
+		fmt.Printf("Tiempo de ejecución: %v\n", duracion)
+	}()
+
+	// Simular trabajo
+	time.Sleep(2 * time.Second)
+	fmt.Println("Trabajo completado")
+}
+
+func main() {
+	medirTiempo()
+}
+```
+
+**Salida:**
+```
+Trabajo completado
+Tiempo de ejecución: 2.001234s
+```
+
+### 4. Unlock de mutex
+
+```go
+package main
+
+import (
+	"fmt"
+	"sync"
+)
+
+type Contador struct {
+	mu    sync.Mutex
+	valor int
+}
+
+func (c *Contador) Incrementar() {
+	c.mu.Lock()
+	defer c.mu.Unlock() // ✅ Siempre se desbloquea
+
+	c.valor++
+	// Si hay panic aquí, el mutex se desbloquea igual
+}
+
+func main() {
+	c := &Contador{}
+	c.Incrementar()
+	fmt.Println("Contador:", c.valor)
+}
+```
+
+## Defer con funciones anónimas
+
+Puedes usar `defer` con funciones anónimas para capturar variables:
+
+```go
+package main
+
+import "fmt"
+
+func ejemplo() {
+	x := 10
+	
+	defer func() {
+		fmt.Println("Valor final de x:", x)
+	}()
+	
+	x = 20
+	x = 30
+	fmt.Println("Durante la función:", x)
+}
+
+func main() {
+	ejemplo()
+}
+```
+
+**Salida:**
+```
+Durante la función: 30
+Valor final de x: 30
+```
+
+<Aside type="tip">
+La función anónima en `defer` captura la variable `x` por referencia, por lo que ve el valor final.
+</Aside>
+
+### Captura de valor vs referencia
+
+```go
+package main
+
+import "fmt"
+
+func conValor() {
+	x := 10
+	
+	// Captura el valor actual (10)
+	defer fmt.Println("Valor capturado:", x)
+	
+	x = 20
+	fmt.Println("Valor actual:", x)
+}
+
+func conReferencia() {
+	x := 10
+	
+	// Captura la referencia
+	defer func() {
+		fmt.Println("Valor con referencia:", x)
+	}()
+	
+	x = 20
+	fmt.Println("Valor actual:", x)
+}
+
+func main() {
+	fmt.Println("--- Con valor ---")
+	conValor()
+	
+	fmt.Println("\n--- Con referencia ---")
+	conReferencia()
+}
+```
+
+**Salida:**
+```
+--- Con valor ---
+Valor actual: 20
+Valor capturado: 10
+
+--- Con referencia ---
+Valor actual: 20
+Valor con referencia: 20
+```
+
+## Defer con retornos nombrados
+
+`defer` puede modificar los valores de retorno nombrados:
+
+```go
+package main
+
+import "fmt"
+
+func ejemplo() (resultado string) {
+	defer func() {
+		resultado = "modificado por defer"
+	}()
+	
+	return "valor original"
+}
+
+func main() {
+	fmt.Println(ejemplo()) // modificado por defer
+}
+```
+
+### Ejemplo práctico: Manejar error en defer
+
+```go
+package main
+
+import (
+	"fmt"
+	"os"
+)
+
+func escribirArchivo(nombre, contenido string) (err error) {
+	file, err := os.Create(nombre)
+	if err != nil {
+		return err
+	}
+	
+	defer func() {
+		cerrarErr := file.Close()
+		if err == nil {
+			err = cerrarErr
+		}
+	}()
+	
+	_, err = file.WriteString(contenido)
+	return err
+}
+
+func main() {
+	err := escribirArchivo("test.txt", "Hola Mundo")
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println("Archivo escrito correctamente")
+	}
+}
+```
+
+## Orden de defer múltiples
+
+```go
+package main
+
+import "fmt"
+
+func procesarRecursos() error {
+	recurso1, err := abrirRecurso1()
+	if err != nil {
+		return err
+	}
+	defer cerrarRecurso1(recurso1)
+	
+	recurso2, err := abrirRecurso2()
+	if err != nil {
+		return err
+	}
+	defer cerrarRecurso2(recurso2)
+	
+	recurso3, err := abrirRecurso3()
+	if err != nil {
+		return err
+	}
+	defer cerrarRecurso3(recurso3)
+	
+	// Usar recursos...
+	// Los defers se ejecutan en orden: 3, 2, 1
+	return nil
+}
+```
+
+<Aside type="note">
+Los recursos se cierran en orden inverso a su apertura, lo cual es generalmente lo correcto.
+</Aside>
+
+## Mejores prácticas
+
+<Steps>
+
+1. **Coloca defer inmediatamente después de adquirir el recurso**
+   Evita olvidar liberar recursos
+
+2. **Un defer por recurso**
+   No agropes múltiples operaciones en un solo defer
+
+3. **Verifica errores antes de defer**
+   No hagas defer si la operación inicial falló
+
+4. **Usa funciones anónimas para lógica compleja**
+   Permite manejar errores y realizar operaciones adicionales
+
+5. **Ten cuidado con defer en loops**
+   Los defers se acumulan; considera extraer a una función
+
+</Steps>
+
+<Aside type="caution">
+**Problema común en loops:**
+
+```go
+// ❌ Malo: acumula defers
+for _, archivo := range archivos {
+	f, _ := os.Open(archivo)
+	defer f.Close() // Se acumulan todos
+	// procesar...
+}
+
+// ✅ Bueno: usa función auxiliar
+for _, archivo := range archivos {
+	procesarArchivo(archivo)
+}
+
+func procesarArchivo(nombre string) error {
+	f, err := os.Open(nombre)
+	if err != nil {
+		return err
+	}
+	defer f.Close() // Se ejecuta al final de cada iteración
+	// procesar...
+	return nil
+}
+```
+</Aside>
+
+## Resumen
+
+Has aprendido sobre `defer`:
+
+- ✅ Sintaxis y orden de ejecución (LIFO)
+- ✅ Cerrar archivos y recursos
+- ✅ Unlock de mutexes
+- ✅ Medición de tiempo
+- ✅ Funciones anónimas con defer
+- ✅ Captura de valores vs referencias
+- ✅ Modificar retornos nombrados
+- ✅ Mejores prácticas y anti-patrones
+
+En la próxima lección, aprenderemos sobre `panic` y `recover` para situaciones excepcionales.

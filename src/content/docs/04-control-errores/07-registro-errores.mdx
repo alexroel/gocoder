@@ -1,0 +1,575 @@
+---
+title: "Registro de Errores"
+description: Aprende a registrar errores y eventos usando el paquete log.
+---
+
+import { Aside, Card, CardGrid, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+
+## Registro con el paquete log
+Logging profesional en Go 📝
+
+El paquete `log` de la biblioteca estándar proporciona funcionalidades simples pero efectivas para registrar mensajes, errores y eventos en tus aplicaciones.
+
+<Aside type="tip">
+El registro (logging) es esencial para:
+- **Depuración**: Encontrar problemas en producción
+- **Monitoreo**: Rastrear el comportamiento de la aplicación
+- **Auditoría**: Registrar eventos importantes
+- **Análisis**: Entender patrones de uso
+</Aside>
+
+## Funciones básicas
+
+### Print, Println, Printf
+
+```go
+package main
+
+import "log"
+
+func main() {
+	log.Print("Mensaje sin salto de línea")
+	log.Println("Mensaje con salto de línea")
+	log.Printf("Usuario %s inició sesión a las %s\n", "Alex", "10:30")
+}
+```
+
+**Salida:**
+```
+2024/01/15 10:30:00 Mensaje sin salto de línea
+2024/01/15 10:30:00 Mensaje con salto de línea
+2024/01/15 10:30:00 Usuario Alex inició sesión a las 10:30
+```
+
+<Aside type="note">
+Por defecto, `log` incluye la fecha y hora en cada mensaje.
+</Aside>
+
+### Fatal - Registrar y terminar
+
+```go
+package main
+
+import (
+	"log"
+	"os"
+)
+
+func main() {
+	file, err := os.Open("config.json")
+	if err != nil {
+		log.Fatal("No se pudo abrir el archivo:", err)
+		// Equivalente a:
+		// log.Print("No se pudo abrir el archivo:", err)
+		// os.Exit(1)
+	}
+	defer file.Close()
+	
+	log.Println("Archivo abierto correctamente")
+}
+```
+
+<Aside type="caution">
+`log.Fatal` llama a `os.Exit(1)` después de registrar el mensaje, por lo que **no se ejecutan los `defer`**. Úsalo solo en `main()` o en funciones de inicialización.
+</Aside>
+
+### Panic - Registrar y hacer panic
+
+```go
+package main
+
+import "log"
+
+func inicializar() {
+	if !configuracionValida() {
+		log.Panic("Configuración inválida")
+		// Equivalente a:
+		// log.Print("Configuración inválida")
+		// panic("Configuración inválida")
+	}
+}
+
+func configuracionValida() bool {
+	return false
+}
+
+func main() {
+	defer func() {
+		if r := recover(); r != nil {
+			log.Println("Recuperado de panic:", r)
+		}
+	}()
+	
+	inicializar()
+}
+```
+
+## Configuración del logger
+
+### SetPrefix - Agregar prefijo
+
+```go
+package main
+
+import "log"
+
+func main() {
+	log.SetPrefix("[INFO] ")
+	log.Println("Aplicación iniciada")
+	
+	log.SetPrefix("[ERROR] ")
+	log.Println("Falló la conexión a la base de datos")
+}
+```
+
+**Salida:**
+```
+[INFO] 2024/01/15 10:30:00 Aplicación iniciada
+[ERROR] 2024/01/15 10:30:00 Falló la conexión a la base de datos
+```
+
+### SetFlags - Configurar formato
+
+```go
+package main
+
+import (
+	"log"
+)
+
+func main() {
+	// Formato por defecto
+	log.Println("Con formato por defecto")
+	
+	// Sin fecha ni hora
+	log.SetFlags(0)
+	log.Println("Sin fecha ni hora")
+	
+	// Con fecha, hora y archivo
+	log.SetFlags(log.Ldate | log.Ltime | log.Lshortfile)
+	log.Println("Con archivo y línea")
+	
+	// Con microsegundos
+	log.SetFlags(log.Ldate | log.Ltime | log.Lmicroseconds)
+	log.Println("Con microsegundos")
+}
+```
+
+**Salida:**
+```
+2024/01/15 10:30:00 Con formato por defecto
+Sin fecha ni hora
+2024/01/15 10:30:00 main.go:17: Con archivo y línea
+2024/01/15 10:30:00.123456 Con microsegundos
+```
+
+### Flags disponibles
+
+<CardGrid>
+<Card title="Ldate" icon="document">
+`2009/01/23` - Fecha local
+</Card>
+<Card title="Ltime" icon="star">
+`01:23:23` - Hora local
+</Card>
+<Card title="Lmicroseconds" icon="information">
+`01:23:23.123123` - Microsegundos
+</Card>
+<Card title="Llongfile" icon="open-book">
+`/path/file.go:123` - Ruta completa
+</Card>
+<Card title="Lshortfile" icon="document">
+`file.go:123` - Nombre de archivo
+</Card>
+<Card title="LUTC" icon="star">
+Usar UTC en lugar de zona local
+</Card>
+<Card title="Lmsgprefix" icon="information">
+Mover el prefijo antes del mensaje
+</Card>
+<Card title="LstdFlags" icon="open-book">
+`Ldate | Ltime` - Configuración estándar
+</Card>
+</CardGrid>
+
+## Logger personalizado
+
+### Crear logger propio
+
+```go
+package main
+
+import (
+	"log"
+	"os"
+)
+
+var (
+	infoLogger  *log.Logger
+	warnLogger  *log.Logger
+	errorLogger *log.Logger
+)
+
+func init() {
+	infoLogger = log.New(os.Stdout, "[INFO]  ", log.Ldate|log.Ltime)
+	warnLogger = log.New(os.Stdout, "[WARN]  ", log.Ldate|log.Ltime)
+	errorLogger = log.New(os.Stderr, "[ERROR] ", log.Ldate|log.Ltime|log.Lshortfile)
+}
+
+func main() {
+	infoLogger.Println("Aplicación iniciada")
+	warnLogger.Println("Memoria casi llena")
+	errorLogger.Println("Falló la conexión")
+}
+```
+
+**Salida:**
+```
+[INFO]  2024/01/15 10:30:00 Aplicación iniciada
+[WARN]  2024/01/15 10:30:00 Memoria casi llena
+[ERROR] 2024/01/15 10:30:00 main.go:21: Falló la conexión
+```
+
+## Registrar en archivos
+
+### Ejemplo básico
+
+```go
+package main
+
+import (
+	"log"
+	"os"
+)
+
+func main() {
+	// Abrir o crear archivo
+	file, err := os.OpenFile("app.log", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0666)
+	if err != nil {
+		log.Fatal("Error al abrir archivo de log:", err)
+	}
+	defer file.Close()
+
+	// Configurar log para escribir en el archivo
+	log.SetOutput(file)
+	log.SetPrefix("[APP] ")
+	log.SetFlags(log.Ldate | log.Ltime | log.Lshortfile)
+
+	log.Println("Aplicación iniciada")
+	log.Println("Procesando datos...")
+	log.Println("Aplicación finalizada")
+}
+```
+
+### Flags de os.OpenFile
+
+<Tabs>
+<TabItem label="Flags comunes">
+
+```go
+os.O_CREATE   // Crear archivo si no existe
+os.O_WRONLY   // Solo escritura
+os.O_APPEND   // Agregar al final
+os.O_RDONLY   // Solo lectura
+os.O_RDWR     // Lectura y escritura
+os.O_TRUNC    // Truncar al abrir
+```
+
+</TabItem>
+<TabItem label="Permisos">
+
+```go
+0666  // rw-rw-rw- (lectura y escritura para todos)
+0644  // rw-r--r-- (lectura y escritura para dueño, solo lectura para otros)
+0600  // rw------- (lectura y escritura solo para dueño)
+```
+
+</TabItem>
+</Tabs>
+
+### Múltiples destinos
+
+```go
+package main
+
+import (
+	"io"
+	"log"
+	"os"
+)
+
+func main() {
+	// Abrir archivo
+	file, err := os.OpenFile("app.log", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0666)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer file.Close()
+
+	// Escribir en archivo y consola
+	multiWriter := io.MultiWriter(os.Stdout, file)
+	log.SetOutput(multiWriter)
+	log.SetPrefix("[APP] ")
+
+	log.Println("Este mensaje aparece en ambos lugares")
+}
+```
+
+## Sistema de logging completo
+
+```go
+package main
+
+import (
+	"fmt"
+	"log"
+	"os"
+)
+
+type Logger struct {
+	info  *log.Logger
+	warn  *log.Logger
+	error *log.Logger
+	debug *log.Logger
+}
+
+func NewLogger(logFile string) (*Logger, error) {
+	// Abrir archivo de log
+	file, err := os.OpenFile(logFile, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0666)
+	if err != nil {
+		return nil, err
+	}
+
+	// Crear MultiWriter para escribir en archivo y consola
+	multiWriter := io.MultiWriter(os.Stdout, file)
+
+	return &Logger{
+		info:  log.New(multiWriter, "[INFO]  ", log.Ldate|log.Ltime),
+		warn:  log.New(multiWriter, "[WARN]  ", log.Ldate|log.Ltime),
+		error: log.New(multiWriter, "[ERROR] ", log.Ldate|log.Ltime|log.Lshortfile),
+		debug: log.New(multiWriter, "[DEBUG] ", log.Ldate|log.Ltime|log.Lshortfile),
+	}, nil
+}
+
+func (l *Logger) Info(msg string) {
+	l.info.Println(msg)
+}
+
+func (l *Logger) Warn(msg string) {
+	l.warn.Println(msg)
+}
+
+func (l *Logger) Error(msg string) {
+	l.error.Println(msg)
+}
+
+func (l *Logger) Debug(msg string) {
+	l.debug.Println(msg)
+}
+
+func main() {
+	logger, err := NewLogger("app.log")
+	if err != nil {
+		fmt.Println("Error al crear logger:", err)
+		return
+	}
+
+	logger.Info("Aplicación iniciada")
+	logger.Debug("Variable x = 42")
+	logger.Warn("Uso de memoria: 80%")
+	logger.Error("Falló la conexión a la base de datos")
+}
+```
+
+## Ejemplo práctico: API con logging
+
+```go
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"log"
+	"net/http"
+	"os"
+	"time"
+)
+
+var logger *log.Logger
+
+func init() {
+	file, err := os.OpenFile("api.log", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0666)
+	if err != nil {
+		log.Fatal(err)
+	}
+	logger = log.New(file, "[API] ", log.Ldate|log.Ltime|log.Lshortfile)
+}
+
+func loggingMiddleware(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		inicio := time.Now()
+		
+		logger.Printf("%s %s %s", r.Method, r.URL.Path, r.RemoteAddr)
+		
+		next(w, r)
+		
+		duracion := time.Since(inicio)
+		logger.Printf("Completado en %v", duracion)
+	}
+}
+
+func usuariosHandler(w http.ResponseWriter, r *http.Request) {
+	usuarios := []string{"Alex", "Juan", "María"}
+	
+	w.Header().Set("Content-Type", "application/json")
+	if err := json.NewEncoder(w).Encode(usuarios); err != nil {
+		logger.Println("Error al codificar JSON:", err)
+		http.Error(w, "Error interno", 500)
+		return
+	}
+	
+	logger.Println("Usuarios devueltos exitosamente")
+}
+
+func main() {
+	http.HandleFunc("/usuarios", loggingMiddleware(usuariosHandler))
+	
+	logger.Println("Servidor iniciado en :8080")
+	if err := http.ListenAndServe(":8080", nil); err != nil {
+		logger.Fatal("Error al iniciar servidor:", err)
+	}
+}
+```
+
+## Rotación de logs
+
+Para archivos de log grandes, es común rotar los logs:
+
+```go
+package main
+
+import (
+	"fmt"
+	"log"
+	"os"
+	"time"
+)
+
+func rotarLog(nombreBase string) (*os.File, error) {
+	timestamp := time.Now().Format("2006-01-02")
+	nombreArchivo := fmt.Sprintf("%s-%s.log", nombreBase, timestamp)
+	
+	file, err := os.OpenFile(nombreArchivo, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0666)
+	if err != nil {
+		return nil, err
+	}
+	
+	return file, nil
+}
+
+func main() {
+	file, err := rotarLog("app")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer file.Close()
+	
+	log.SetOutput(file)
+	log.Println("Mensaje en log rotado")
+}
+```
+
+<Aside type="tip">
+Para rotación avanzada de logs, considera usar paquetes externos como:
+- `gopkg.in/natefinch/lumberjack.v2` - Rotación automática por tamaño
+- `github.com/sirupsen/logrus` - Logger estructurado con hooks
+- `go.uber.org/zap` - Logger de alto rendimiento
+</Aside>
+
+## Mejores prácticas
+
+<Steps>
+
+1. **Usa niveles de log apropiados**
+   - DEBUG: Información detallada de depuración
+   - INFO: Eventos informativos generales
+   - WARN: Situaciones potencialmente problemáticas
+   - ERROR: Errores que no detienen la aplicación
+   - FATAL: Errores que requieren terminar la aplicación
+
+2. **Incluye contexto relevante**
+   ```go
+   logger.Printf("Error al procesar usuario %s: %v", userID, err)
+   ```
+
+3. **No registres información sensible**
+   Evita passwords, tokens, números de tarjeta, etc.
+
+4. **Configura rotación en producción**
+   Los archivos de log crecen indefinidamente
+
+5. **Usa logging estructurado para producción**
+   Facilita el análisis y búsqueda de logs
+
+</Steps>
+
+## Logging estructurado básico
+
+```go
+package main
+
+import (
+	"encoding/json"
+	"log"
+	"os"
+	"time"
+)
+
+type LogEntry struct {
+	Time    string `json:"time"`
+	Level   string `json:"level"`
+	Message string `json:"message"`
+	Extra   map[string]interface{} `json:"extra,omitempty"`
+}
+
+func logJSON(level, message string, extra map[string]interface{}) {
+	entry := LogEntry{
+		Time:    time.Now().Format(time.RFC3339),
+		Level:   level,
+		Message: message,
+		Extra:   extra,
+	}
+	
+	jsonData, _ := json.Marshal(entry)
+	log.Println(string(jsonData))
+}
+
+func main() {
+	logJSON("INFO", "Usuario inició sesión", map[string]interface{}{
+		"user_id": 123,
+		"ip":      "192.168.1.1",
+	})
+	
+	logJSON("ERROR", "Fallo en conexión", map[string]interface{}{
+		"database": "usuarios",
+		"error":    "timeout",
+	})
+}
+```
+
+## Resumen
+
+Has aprendido sobre logging en Go:
+
+- ✅ Funciones básicas: Print, Println, Printf
+- ✅ Fatal y Panic para situaciones críticas
+- ✅ Configuración con SetPrefix y SetFlags
+- ✅ Crear loggers personalizados
+- ✅ Registrar en archivos
+- ✅ Múltiples destinos de log
+- ✅ Sistema de logging completo
+- ✅ Middleware de logging
+- ✅ Rotación de logs
+- ✅ Mejores prácticas
+
+En la próxima lección, pondrás en práctica todo lo aprendido con un proyecto completo: un Gestor de Contactos.

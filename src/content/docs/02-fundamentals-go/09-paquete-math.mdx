@@ -1,0 +1,434 @@
+---
+title: Paquete Math
+description: Descubre las funciones matemáticas avanzadas del paquete math en Go.
+---
+
+import { Aside, TabItem, Tabs } from '@astrojs/starlight/components';
+
+El paquete `math` proporciona funciones matemáticas avanzadas para cálculos complejos. Incluye operaciones trigonométricas, logaritmos, exponenciales, funciones de redondeo y mucho más.
+
+<Aside type="tip" title="Importancia">
+El paquete `math` es esencial para aplicaciones científicas, ingeniería, gráficos, análisis de datos y cualquier programa que requiera cálculos matemáticos complejos.
+</Aside>
+
+## Constantes matemáticas
+
+El paquete `math` incluye constantes matemáticas fundamentales:
+
+```go title="main.go"
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+func main() {
+	fmt.Println("Pi (π):", math.Pi)    // 3.141592653589793
+	fmt.Println("E (e):", math.E)      // 2.718281828459045
+	fmt.Println("Phi (φ):", math.Phi)  // 1.618033988749895
+	
+	// También hay límites de valores
+	fmt.Println("MaxFloat64:", math.MaxFloat64)
+	fmt.Println("SmallestNonzeroFloat64:", math.SmallestNonzeroFloat64)
+}
+```
+
+**Salida:**
+```
+Pi (π): 3.141592653589793
+E (e): 2.718281828459045
+Phi (φ): 1.618033988749895
+MaxFloat64: 1.7976931348623157e+308
+SmallestNonzeroFloat64: 5e-324
+```
+
+## Funciones de potencia y raíces
+
+| Función | Descripción | Ejemplo |
+|---------|-------------|---------|
+| `math.Pow(x, y)` | x elevado a la potencia y | `math.Pow(2, 3)` = 8 |
+| `math.Sqrt(x)` | Raíz cuadrada de x | `math.Sqrt(64)` = 8 |
+| `math.Cbrt(x)` | Raíz cúbica de x | `math.Cbrt(27)` = 3 |
+| `math.Pow10(n)` | 10 elevado a la potencia n | `math.Pow10(2)` = 100 |
+
+```go title="main.go"
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+func main() {
+	fmt.Println("2³ =", math.Pow(2, 3))      // 8
+	fmt.Println("√64 =", math.Sqrt(64))      // 8
+	fmt.Println("∛27 =", math.Cbrt(27))      // 3
+	fmt.Println("10² =", math.Pow10(2))      // 100
+	
+	// Potencia fraccionaria
+	fmt.Println("16^0.5 =", math.Pow(16, 0.5))  // 4 (raíz cuadrada)
+}
+```
+
+**Salida:**
+```
+2³ = 8
+√64 = 8
+∛27 = 3
+10² = 100
+16^0.5 = 4
+```
+
+<Aside type="note">
+`math.Sqrt()` es más eficiente que `math.Pow(x, 0.5)` para calcular raíces cuadradas. Siempre usa la función específica cuando esté disponible.
+</Aside>
+
+## Funciones de redondeo
+
+Las funciones de redondeo son útiles para controlar la precisión de los números flotantes:
+
+| Función | Descripción | Ejemplo |
+|---------|-------------|---------|
+| `math.Round(x)` | Redondea al entero más cercano | `math.Round(3.6)` = 4 |
+| `math.Floor(x)` | Redondea hacia abajo | `math.Floor(3.9)` = 3 |
+| `math.Ceil(x)` | Redondea hacia arriba | `math.Ceil(3.1)` = 4 |
+| `math.Trunc(x)` | Elimina la parte decimal | `math.Trunc(3.9)` = 3 |
+
+```go title="main.go"
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+func main() {
+	x := 3.6
+	y := -3.6
+	
+	fmt.Println("=== Número positivo (3.6) ===")
+	fmt.Println("Round:", math.Round(x))  // 4
+	fmt.Println("Floor:", math.Floor(x))  // 3
+	fmt.Println("Ceil:", math.Ceil(x))    // 4
+	fmt.Println("Trunc:", math.Trunc(x))  // 3
+	
+	fmt.Println("\n=== Número negativo (-3.6) ===")
+	fmt.Println("Round:", math.Round(y))  // -4
+	fmt.Println("Floor:", math.Floor(y))  // -4
+	fmt.Println("Ceil:", math.Ceil(y))    // -3
+	fmt.Println("Trunc:", math.Trunc(y))  // -3
+}
+```
+
+**Salida:**
+```
+=== Número positivo (3.6) ===
+Round: 4
+Floor: 3
+Ceil: 4
+Trunc: 3
+
+=== Número negativo (-3.6) ===
+Round: -4
+Floor: -4
+Ceil: -3
+Trunc: -3
+```
+
+<Aside type="tip" title="¿Cuál usar?">
+- **Round**: Para redondeo matemático estándar (0.5 redondea hacia arriba)
+- **Floor**: Para redondear siempre hacia abajo (útil en divisiones)
+- **Ceil**: Para redondear siempre hacia arriba (útil para calcular páginas)
+- **Trunc**: Para simplemente eliminar decimales (similar a casting a int)
+</Aside>
+
+## Funciones de valor absoluto y comparación
+
+| Función | Descripción | Ejemplo |
+|---------|-------------|---------|
+| `math.Abs(x)` | Valor absoluto | `math.Abs(-5)` = 5 |
+| `math.Max(x, y)` | Mayor de dos valores | `math.Max(10, 20)` = 20 |
+| `math.Min(x, y)` | Menor de dos valores | `math.Min(10, 20)` = 10 |
+
+```go title="main.go"
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+func main() {
+	fmt.Println("Abs(-5):", math.Abs(-5))          // 5
+	fmt.Println("Abs(5):", math.Abs(5))            // 5
+	fmt.Println("Max(10, 20):", math.Max(10, 20))  // 20
+	fmt.Println("Min(10, 20):", math.Min(10, 20))  // 10
+	
+	// Calcular distancia entre dos puntos en una dimensión
+	distancia := math.Abs(10 - 25)
+	fmt.Println("Distancia:", distancia)  // 15
+}
+```
+
+**Salida:**
+```
+Abs(-5): 5
+Abs(5): 5
+Max(10, 20): 20
+Min(10, 20): 10
+Distancia: 15
+```
+
+## Funciones trigonométricas
+
+<Tabs>
+  <TabItem label="Funciones básicas">
+    Las funciones trigonométricas trabajan con radianes, no grados.
+
+    ```go title="main.go"
+    package main
+
+    import (
+        "fmt"
+        "math"
+    )
+
+    func main() {
+        // Trabajar con radianes
+        fmt.Println("Sin(π/2):", math.Sin(math.Pi/2))  // 1 (seno de 90°)
+        fmt.Println("Cos(0):", math.Cos(0))            // 1 (coseno de 0°)
+        fmt.Println("Tan(π/4):", math.Tan(math.Pi/4))  // 1 (tangente de 45°)
+    }
+    ```
+
+    **Salida:**
+    ```
+    Sin(π/2): 1
+    Cos(0): 1
+    Tan(π/4): 1
+    ```
+  </TabItem>
+  
+  <TabItem label="Funciones inversas">
+    Las funciones inversas devuelven ángulos en radianes.
+
+    ```go title="main.go"
+    package main
+
+    import (
+        "fmt"
+        "math"
+    )
+
+    func main() {
+        fmt.Println("Asin(1):", math.Asin(1))    // π/2 (arcoseno)
+        fmt.Println("Acos(1):", math.Acos(1))    // 0 (arcocoseno)
+        fmt.Println("Atan(1):", math.Atan(1))    // π/4 (arcotangente)
+    }
+    ```
+
+    **Salida:**
+    ```
+    Asin(1): 1.5707963267948966
+    Acos(1): 0
+    Atan(1): 0.7853981633974483
+    ```
+  </TabItem>
+  
+  <TabItem label="Conversión grados/radianes">
+    ```go title="main.go"
+    package main
+
+    import (
+        "fmt"
+        "math"
+    )
+
+    func gradosARadianes(grados float64) float64 {
+        return grados * math.Pi / 180
+    }
+
+    func radianesAGrados(radianes float64) float64 {
+        return radianes * 180 / math.Pi
+    }
+
+    func main() {
+        angulo := 45.0
+        radianes := gradosARadianes(angulo)
+        
+        fmt.Printf("%v° = %v radianes\n", angulo, radianes)
+        fmt.Printf("Sin(45°) = %v\n", math.Sin(radianes))
+        
+        anguloResultado := radianesAGrados(math.Pi)
+        fmt.Printf("π radianes = %v°\n", anguloResultado)
+    }
+    ```
+
+    **Salida:**
+    ```
+    45° = 0.7853981633974483 radianes
+    Sin(45°) = 0.7071067811865475
+    π radianes = 180°
+    ```
+  </TabItem>
+</Tabs>
+
+## Funciones exponenciales y logarítmicas
+
+| Función | Descripción | Ejemplo |
+|---------|-------------|---------|
+| `math.Exp(x)` | e elevado a x | `math.Exp(1)` ≈ 2.718 |
+| `math.Log(x)` | Logaritmo natural (base e) | `math.Log(math.E)` = 1 |
+| `math.Log10(x)` | Logaritmo base 10 | `math.Log10(100)` = 2 |
+| `math.Log2(x)` | Logaritmo base 2 | `math.Log2(8)` = 3 |
+
+```go title="main.go"
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+func main() {
+	fmt.Println("e¹:", math.Exp(1))              // 2.718281828459045
+	fmt.Println("e²:", math.Exp(2))              // 7.3890560989306495
+	
+	fmt.Println("ln(e):", math.Log(math.E))      // 1
+	fmt.Println("log₁₀(100):", math.Log10(100))  // 2
+	fmt.Println("log₂(8):", math.Log2(8))        // 3
+	fmt.Println("log₂(1024):", math.Log2(1024))  // 10
+}
+```
+
+**Salida:**
+```
+e¹: 2.718281828459045
+e²: 7.3890560989306495
+ln(e): 1
+log₁₀(100): 2
+log₂(8): 3
+log₂(1024): 10
+```
+
+## Funciones especiales
+
+| Función | Descripción |
+|---------|-------------|
+| `math.Mod(x, y)` | Módulo de punto flotante |
+| `math.Remainder(x, y)` | Resto IEEE 754 |
+| `math.Hypot(x, y)` | Hipotenusa: √(x²+y²) |
+| `math.Copysign(x, y)` | x con el signo de y |
+
+```go title="main.go"
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+func main() {
+	// Módulo con flotantes
+	fmt.Println("Mod(7.5, 2):", math.Mod(7.5, 2))  // 1.5
+	
+	// Calcular hipotenusa directamente
+	cateto1 := 3.0
+	cateto2 := 4.0
+	hipotenusa := math.Hypot(cateto1, cateto2)
+	fmt.Println("Hipotenusa:", hipotenusa)  // 5
+	
+	// Copiar signo
+	fmt.Println("Copysign(5, -1):", math.Copysign(5, -1))    // -5
+	fmt.Println("Copysign(-5, 1):", math.Copysign(-5, 1))    // 5
+}
+```
+
+**Salida:**
+```
+Mod(7.5, 2): 1.5
+Hipotenusa: 5
+Copysign(5, -1): -5
+Copysign(-5, 1): 5
+```
+
+<Aside type="tip" title="math.Hypot">
+`math.Hypot()` es más preciso y eficiente que calcular `math.Sqrt(x*x + y*y)` manualmente, especialmente con números muy grandes o muy pequeños.
+</Aside>
+
+## Ejemplo completo: Calculadora científica
+
+```go title="main.go"
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+func main() {
+	var opcion int
+	var num1, num2 float64
+	
+	fmt.Println("=== Calculadora Científica ===")
+	fmt.Println("1. Raíz cuadrada")
+	fmt.Println("2. Potencia")
+	fmt.Println("3. Seno")
+	fmt.Println("4. Logaritmo natural")
+	fmt.Print("Seleccione una opción: ")
+	fmt.Scanln(&opcion)
+	
+	switch opcion {
+	case 1:
+		fmt.Print("Ingrese un número: ")
+		fmt.Scanln(&num1)
+		fmt.Printf("√%.2f = %.4f\n", num1, math.Sqrt(num1))
+		
+	case 2:
+		fmt.Print("Ingrese la base: ")
+		fmt.Scanln(&num1)
+		fmt.Print("Ingrese el exponente: ")
+		fmt.Scanln(&num2)
+		fmt.Printf("%.2f^%.2f = %.4f\n", num1, num2, math.Pow(num1, num2))
+		
+	case 3:
+		fmt.Print("Ingrese el ángulo en grados: ")
+		fmt.Scanln(&num1)
+		radianes := num1 * math.Pi / 180
+		fmt.Printf("Sin(%.2f°) = %.4f\n", num1, math.Sin(radianes))
+		
+	case 4:
+		fmt.Print("Ingrese un número: ")
+		fmt.Scanln(&num1)
+		fmt.Printf("ln(%.2f) = %.4f\n", num1, math.Log(num1))
+		
+	default:
+		fmt.Println("Opción inválida")
+	}
+}
+```
+
+<Aside type="caution" title="Importante">
+El paquete `math` trabaja exclusivamente con `float64`. Si tienes otros tipos numéricos, necesitarás convertirlos:
+```go
+var x int = 16
+resultado := math.Sqrt(float64(x))
+```
+</Aside>
+
+## Resumen
+
+El paquete `math` proporciona:
+
+- ✅ Constantes matemáticas fundamentales (π, e, φ)
+- ✅ Funciones de potencia y raíces
+- ✅ Funciones de redondeo (Round, Floor, Ceil, Trunc)
+- ✅ Funciones de comparación (Abs, Max, Min)
+- ✅ Funciones trigonométricas completas
+- ✅ Funciones exponenciales y logarítmicas
+- ✅ Funciones especiales (Hypot, Mod, etc.)
+
+<Aside type="note">
+El paquete `math` es fundamental para cualquier aplicación que requiera cálculos matemáticos precisos. Explora la [documentación oficial](https://pkg.go.dev/math) para descubrir más funciones especializadas.
+</Aside>

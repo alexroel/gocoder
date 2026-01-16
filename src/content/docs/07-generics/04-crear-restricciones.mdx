@@ -1,0 +1,137 @@
+---
+title: "Crear restricciones"
+description: Aprende a crear restricciones personalizadas para funciones genéricas en Go.
+---
+
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+## Crear restricciones
+
+Al crear restricciones en funciones genéricas, puedes especificar los requisitos que deben cumplir los tipos de datos utilizados. Las restricciones ayudan a evitar errores y asegurar un comportamiento correcto en tiempo de compilación.
+
+### Restricciones como interfaces
+
+Puedes definir una **interfaz** que actúe como restricción:
+
+```go
+type integer int
+
+type Integer interface {
+    ~int | ~float64 | ~float32
+}
+
+func Sum[T Integer](nums ...T) T {
+    var total T
+    for _, num := range nums {
+        total += num
+    }
+    return total
+}
+
+func main() {
+    var num1 integer = 100
+    var num2 integer = 300
+
+    fmt.Println(Sum(100, 456, 789, 456, 452))
+    fmt.Println(Sum[float32](4.5, 5.5, 7.5))
+    fmt.Println(Sum(num1, num2))
+}
+```
+
+<CardGrid>
+
+<Card title="Interface como restricción" icon="puzzle">
+La interfaz `Integer` define qué tipos son válidos
+</Card>
+
+<Card title="Reutilizable" icon="rocket">
+La misma restricción puede usarse en múltiples funciones
+</Card>
+
+</CardGrid>
+
+---
+
+## Usando el paquete `constraints`
+
+Go proporciona restricciones predefinidas en el paquete `golang.org/x/exp/constraints`:
+
+```go
+import (
+    "fmt"
+    "golang.org/x/exp/constraints"
+)
+
+type integer int
+
+func Sum[T constraints.Integer | constraints.Float](nums ...T) T {
+    var total T
+    for _, num := range nums {
+        total += num
+    }
+    return total
+}
+
+func main() {
+    var num1 integer = 100
+    var num2 integer = 300
+
+    fmt.Println(Sum(100, 456, 789, 456, 452))
+    fmt.Println(Sum[float32](4.5, 5.5, 7.5))
+    fmt.Println(Sum(num1, num2))
+}
+```
+
+### Restricciones predefinidas
+
+<div style="overflow-x: auto;">
+
+| Restricción | Tipos incluidos |
+|-------------|-----------------|
+| `constraints.Integer` | Todos los tipos enteros (int, int8, int16, int32, int64, uint...) |
+| `constraints.Float` | float32, float64 |
+| `constraints.Signed` | Enteros con signo |
+| `constraints.Unsigned` | Enteros sin signo |
+| `constraints.Ordered` | Tipos que soportan `<`, `>`, `<=`, `>=` |
+| `constraints.Complex` | complex64, complex128 |
+
+</div>
+
+<Aside type="tip">
+Para usar el paquete `constraints`, instálalo con:
+```bash
+go get golang.org/x/exp/constraints
+```
+</Aside>
+
+---
+
+## Combinando restricciones
+
+Puedes combinar múltiples restricciones usando `|`:
+
+```go
+func Process[T constraints.Integer | constraints.Float](value T) T {
+    return value * 2
+}
+```
+
+O crear tu propia restricción que combine otras:
+
+```go
+type Number interface {
+    constraints.Integer | constraints.Float
+}
+
+func Process[T Number](value T) T {
+    return value * 2
+}
+```
+
+<Aside type="note">
+Las interfaces de restricción solo pueden contener uniones de tipos y/o métodos. Son un tipo especial de interfaz que solo puede usarse como restricción de tipo.
+</Aside>
+
+---
+
+**¡Veamos cómo usar restricciones con operadores!** 🚀

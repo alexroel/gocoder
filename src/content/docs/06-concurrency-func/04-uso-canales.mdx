@@ -1,0 +1,229 @@
+---
+title: "Uso de canales"
+description: Aprende a usar canales para comunicación y sincronización entre goroutines en Go.
+---
+
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+## Uso de canales
+
+En Go, los canales son una característica fundamental para la comunicación y sincronización entre goroutines dentro de un programa concurrente. Un canal es una estructura que permite enviar y recibir valores entre goroutines, actuando como un conducto a través del cual fluye la información.
+
+### Crear un canal
+
+Para crear un canal en Go, se utiliza la función `make()` con la siguiente sintaxis:
+
+```go
+canal := make(chan tipoDato)
+```
+
+Donde `tipoDato` especifica el tipo de datos que se enviarán a través del canal. Puede ser cualquier tipo de datos válido en Go, como `int`, `string`, `struct`, etc.
+
+### Enviar y recibir datos
+
+Una vez creado el canal, se pueden enviar y recibir datos utilizando la notación de flecha `<-`:
+
+```go
+// Crear un canal de tipo entero
+canal := make(chan int)
+
+// Enviar un valor a través del canal
+canal <- 10
+
+// Recibir un valor del canal
+valor := <-canal
+```
+
+<CardGrid>
+
+<Card title="Enviar" icon="right-arrow">
+`canal <- valor` - Coloca un valor en el canal
+</Card>
+
+<Card title="Recibir" icon="left-arrow">
+`valor := <-canal` - Extrae un valor del canal
+</Card>
+
+</CardGrid>
+
+---
+
+## Canales y concurrencia
+
+Vamos a refactorizar nuestro programa de verificación de APIs para usar canales en lugar de `time.Sleep()`.
+
+### Paso 1: Crear el canal
+
+En la función `main`, creamos un canal de tipo string:
+
+```go
+// Crear un canal de tipo string
+ch := make(chan string)
+```
+
+Y quitamos la línea de suspensión `time.Sleep(5 * time.Second)`.
+
+### Paso 2: Refactorizar checkAPI
+
+En lugar de imprimir el resultado, ahora **enviamos el mensaje por el canal**:
+
+```go
+// Función que verifica los APIS
+func checkAPI(api string, ch chan string) {
+	_, err := http.Get(api)
+	if err != nil {
+		ch <- fmt.Sprintf("ERROR: ¡%s está caído!\n", api)
+		return
+	}
+
+	ch <- fmt.Sprintf("SUCCESS: ¡%s está en funcionamiento!\n", api)
+}
+```
+
+<Aside type="note">
+Usamos `fmt.Sprintf` porque no queremos imprimir texto directamente, simplemente enviar texto con formato por el canal. También observe que usamos el operador `<-` después de la variable de canal para enviar datos.
+</Aside>
+
+### Paso 3: Enviar y recibir
+
+Ahora debemos cambiar la función `main` para enviar la variable de canal y recibir los datos:
+
+```go
+// Recorrer los apis
+for _, api := range apis {
+    go checkAPI(api, ch)
+}
+
+// Leer datos de canal
+fmt.Println(<-ch)
+```
+
+<Aside type="caution">
+Observe cómo usamos el operador `<-` antes del canal para indicar que queremos **leer datos** del canal.
+</Aside>
+
+Cuando vuelva a ejecutar el programa, verá una salida similar a:
+
+```bash
+ERROR: ¡https://api.somewhereintheinternet.com/ está caído!
+
+¡Listo! ¡Tomó 0.009662042 segundos!
+```
+
+Al menos funciona sin una llamada a una función de suspensión, ¿no? Pero todavía no hace lo que queremos. Vemos la salida solo de **una** de las goroutines, pero creamos cinco.
+
+---
+
+## Canales no almacenados en búfer
+
+Cuando se crea un canal mediante la función `make()`, se crea un canal **no almacenado en búfer**, que es el comportamiento predeterminado.
+
+<Aside type="caution">
+Los canales no almacenados en búfer **bloquean** la operación de envío hasta que algún componente esté listo para recibir los datos. El envío y la recepción son operaciones de bloqueo.
+</Aside>
+
+### ¿Por qué solo vemos un resultado?
+
+Podemos entender que `fmt.Print(<-ch)` **bloquea** el programa porque está leyendo de un canal y espera a que lleguen algunos datos. En cuanto hay algunos, continúa con la línea siguiente y el programa finaliza.
+
+¿Qué ha ocurrido con el resto de las goroutines? Todavía se están ejecutando, pero ya no hay ninguna escuchando. Y dado que el programa terminó pronto, algunas goroutines no pudieron enviar datos.
+
+### Agregando más lecturas
+
+Vamos a agregar otra línea `fmt.Print(<-ch)`:
+
+```go
+ch := make(chan string)
+
+// Recorrer los apis
+for _, api := range apis {
+    go checkAPI(api, ch)
+}
+
+fmt.Print(<-ch)
+fmt.Print(<-ch)
+```
+
+Ahora verá la salida de **dos** API:
+
+```bash
+ERROR: ¡https://api.somewhereintheinternet.com/ está caído!
+SUCCESS: ¡https://api.github.com está en funcionamiento!
+¡Listo! ¡Tomó 0.48367305 segundos!
+```
+
+### ¿Qué pasa si leemos de más?
+
+Si intenta leer más datos de los que hay goroutines enviando:
+
+```go
+ch := make(chan string)
+
+for _, api := range apis {
+    go checkAPI(api, ch)
+}
+
+fmt.Print(<-ch)
+fmt.Print(<-ch)
+fmt.Print(<-ch)
+fmt.Print(<-ch)
+fmt.Print(<-ch)
+fmt.Print(<-ch)
+
+fmt.Print(<-ch)  // Esta línea extra causa problemas
+```
+
+El programa se **bloqueará** porque está esperando recibir datos que nunca llegarán:
+
+```bash
+ERROR: ¡https://api.somewhereintheinternet.com/ está caído!
+SUCCESS: ¡https://api.github.com está en funcionamiento!
+SUCCESS: ¡https://management.azure.com está en funcionamiento!
+SUCCESS: ¡https://dev.azure.com está en funcionamiento!
+SUCCESS: ¡https://graph.microsoft.com está en funcionamiento!
+SUCCESS: ¡https://outlook.office.com/ está en funcionamiento!
+# El programa se queda esperando...
+```
+
+<Aside type="caution">
+Tendrá que cerrar el programa con un comando como `Ctrl+C`. La última línea de impresión lo está bloqueando porque está esperando recibir datos.
+</Aside>
+
+---
+
+## La solución correcta
+
+Para corregir este problema, usamos un bucle `for` que reciba exactamente la cantidad de datos que sabemos que se enviará:
+
+```go
+for i := 0; i < len(apis); i++ {
+    fmt.Print(<-ch)
+}
+```
+
+### Resultado final
+
+El programa ahora está haciendo lo que se supone que debe hacer:
+
+- ✅ No usa una función de suspensión
+- ✅ Usa canales para sincronización
+- ✅ Lee todos los resultados correctamente
+- ✅ Es mucho más rápido (~1.3 segundos vs ~5 segundos)
+
+```bash
+ERROR: ¡https://api.somewhereintheinternet.com/ está caído!
+SUCCESS: ¡https://api.github.com está en funcionamiento!
+SUCCESS: ¡https://management.azure.com está en funcionamiento!
+SUCCESS: ¡https://dev.azure.com está en funcionamiento!
+SUCCESS: ¡https://graph.microsoft.com está en funcionamiento!
+SUCCESS: ¡https://outlook.office.com/ está en funcionamiento!
+¡Listo! ¡Tomó 1.357984 segundos!
+```
+
+<Aside type="tip">
+¡Excelente! Ahora entiendes cómo los canales permiten coordinar goroutines de manera efectiva sin depender de tiempos de espera arbitrarios.
+</Aside>
+
+---
+
+**¡Pasemos al resumen de todo lo aprendido!** 🚀

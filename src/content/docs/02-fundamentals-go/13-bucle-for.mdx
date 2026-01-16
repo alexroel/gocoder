@@ -1,0 +1,432 @@
+---
+title: Bucle For
+description: Domina el único bucle en Go y sus diferentes variantes para iterar y repetir código.
+---
+
+import { Aside, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+
+En Go, `for` es la **única** estructura de bucle disponible. Sin embargo, es muy versátil y puede usarse de diferentes maneras para lograr distintas funcionalidades.
+
+<Aside type="tip">
+A diferencia de otros lenguajes que tienen `while`, `do-while` y `for`, Go simplifica todo en un solo bucle `for` que puede cumplir todas estas funciones.
+</Aside>
+
+## Bucle for clásico
+
+La sintaxis clásica de `for` en Go incluye tres componentes:
+
+```go
+for inicialización; condición; post {
+	// código que se repetirá
+}
+```
+
+### Ejemplo básico
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	for i := 1; i <= 5; i++ {
+		fmt.Println("Iteración:", i)
+	}
+}
+```
+
+**Salida:**
+```
+Iteración: 1
+Iteración: 2
+Iteración: 3
+Iteración: 4
+Iteración: 5
+```
+
+<Steps>
+
+1. **Inicialización**: `i := 1` - Se ejecuta una sola vez al inicio
+2. **Condición**: `i <= 5` - Se evalúa antes de cada iteración
+3. **Post**: `i++` - Se ejecuta después de cada iteración
+4. **Cuerpo**: El código dentro de `{}` se ejecuta en cada iteración
+
+</Steps>
+
+## Bucle for estilo while
+
+Puedes omitir la inicialización y el post para crear un bucle tipo `while`:
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	i := 1
+	
+	for i <= 5 {
+		fmt.Println("Número:", i)
+		i++
+	}
+}
+```
+
+**Salida:**
+```
+Número: 1
+Número: 2
+Número: 3
+Número: 4
+Número: 5
+```
+
+<Aside type="note">
+Esta variante es útil cuando la inicialización y actualización de la variable no siguen un patrón simple o cuando la variable ya está declarada.
+</Aside>
+
+## Bucle infinito
+
+Omite todos los componentes para crear un bucle infinito:
+
+```go title="main.go"
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+func main() {
+	contador := 0
+	
+	for {
+		fmt.Println("Iteración:", contador)
+		contador++
+		
+		// Salir del bucle después de 3 iteraciones
+		if contador >= 3 {
+			break
+		}
+		
+		time.Sleep(1 * time.Second)
+	}
+	
+	fmt.Println("Bucle terminado")
+}
+```
+
+<Aside type="caution">
+Los bucles infinitos deben tener una forma de terminar (usando `break` o `return`), o el programa se ejecutará indefinidamente.
+</Aside>
+
+## Break: Salir del bucle
+
+La palabra clave `break` termina la ejecución del bucle inmediatamente:
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	for i := 1; i <= 10; i++ {
+		if i == 6 {
+			fmt.Println("Encontré el 6, saliendo...")
+			break
+		}
+		fmt.Println(i)
+	}
+	fmt.Println("Después del bucle")
+}
+```
+
+**Salida:**
+```
+1
+2
+3
+4
+5
+Encontré el 6, saliendo...
+Después del bucle
+```
+
+## Continue: Saltar iteración
+
+La palabra clave `continue` salta el resto de la iteración actual y continúa con la siguiente:
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	for i := 1; i <= 10; i++ {
+		// Saltar números pares
+		if i%2 == 0 {
+			continue
+		}
+		fmt.Println("Número impar:", i)
+	}
+}
+```
+
+**Salida:**
+```
+Número impar: 1
+Número impar: 3
+Número impar: 5
+Número impar: 7
+Número impar: 9
+```
+
+## Comparación: Break vs Continue
+
+<Tabs>
+  <TabItem label="Con Break">
+    ```go title="main.go"
+    package main
+
+    import "fmt"
+
+    func main() {
+        for i := 1; i <= 10; i++ {
+            if i == 5 {
+                break // Sale completamente del bucle
+            }
+            fmt.Println(i)
+        }
+    }
+    ```
+    
+    **Salida:**
+    ```
+    1
+    2
+    3
+    4
+    ```
+  </TabItem>
+  
+  <TabItem label="Con Continue">
+    ```go title="main.go"
+    package main
+
+    import "fmt"
+
+    func main() {
+        for i := 1; i <= 10; i++ {
+            if i == 5 {
+                continue // Salta solo esta iteración
+            }
+            fmt.Println(i)
+        }
+    }
+    ```
+    
+    **Salida:**
+    ```
+    1
+    2
+    3
+    4
+    6
+    7
+    8
+    9
+    10
+    ```
+  </TabItem>
+</Tabs>
+
+## Bucles anidados
+
+Puedes anidar bucles `for` dentro de otros:
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	for i := 1; i <= 3; i++ {
+		for j := 1; j <= 3; j++ {
+			fmt.Printf("i=%d, j=%d\n", i, j)
+		}
+		fmt.Println("---")
+	}
+}
+```
+
+**Salida:**
+```
+i=1, j=1
+i=1, j=2
+i=1, j=3
+---
+i=2, j=1
+i=2, j=2
+i=2, j=3
+---
+i=3, j=1
+i=3, j=2
+i=3, j=3
+---
+```
+
+## Ejemplos prácticos
+
+### Ejemplo 1: Números primos
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	var limite int
+	fmt.Print("Ingresa un número límite: ")
+	fmt.Scanln(&limite)
+
+	fmt.Println("\nNúmeros primos hasta", limite, ":")
+
+	for num := 2; num <= limite; num++ {
+		esPrimo := true
+
+		for i := 2; i < num; i++ {
+			if num%i == 0 {
+				esPrimo = false
+				break
+			}
+		}
+
+		if esPrimo {
+			fmt.Print(num, " ")
+		}
+	}
+	fmt.Println()
+}
+```
+
+### Ejemplo 5: Pirámide de asteriscos
+
+```go title="main.go"
+package main
+
+import "fmt"
+
+func main() {
+	var altura int
+	fmt.Print("Ingresa la altura de la pirámide: ")
+	fmt.Scanln(&altura)
+
+	for i := 1; i <= altura; i++ {
+		// Imprimir espacios
+		for j := 1; j <= altura-i; j++ {
+			fmt.Print(" ")
+		}
+		// Imprimir asteriscos
+		for k := 1; k <= 2*i-1; k++ {
+			fmt.Print("*")
+		}
+		fmt.Println()
+	}
+}
+```
+
+**Salida (con altura 5):**
+```
+    *
+   ***
+  *****
+ *******
+*********
+```
+
+## Patrones comunes con for
+
+### Contar hacia atrás
+
+```go
+for i := 10; i >= 1; i-- {
+	fmt.Println(i)
+}
+fmt.Println("¡Despegue! 🚀")
+```
+
+### Incrementos personalizados
+
+```go
+// Incremento de 2 en 2
+for i := 0; i <= 10; i += 2 {
+	fmt.Println(i) // 0, 2, 4, 6, 8, 10
+}
+```
+
+### Buscar en un rango
+
+```go
+encontrado := false
+for i := 1; i <= 100; i++ {
+	if i == 42 {
+		encontrado = true
+		fmt.Println("¡Encontré el 42!")
+		break
+	}
+}
+```
+
+## Buenas prácticas
+
+<Aside type="tip" title="Recomendaciones">
+
+1. **Nombres de variables**: Usa `i`, `j`, `k` para bucles simples, nombres descriptivos para bucles complejos
+   ```go
+   // Simple
+   for i := 0; i < 10; i++ { }
+   
+   // Complejo
+   for indiceUsuario := 0; indiceUsuario < len(usuarios); indiceUsuario++ { }
+   ```
+
+2. **Evita modificar el contador dentro del bucle**
+   ```go
+   // Mal
+   for i := 0; i < 10; i++ {
+       i += 2 // Confuso
+   }
+   
+   // Bien
+   for i := 0; i < 10; i += 3 {
+       // Claro
+   }
+   ```
+
+3. **Usa `break` para salir temprano**
+   ```go
+   for i := 0; i < 1000; i++ {
+       if condicionEncontrada {
+           break // No seguir buscando innecesariamente
+       }
+   }
+   ```
+
+4. **Limita la profundidad de anidación**
+   - Más de 3 niveles de anidación dificulta la lectura
+   - Considera extraer bucles internos a funciones
+
+</Aside>
+
+## Resumen
+
+- ✅ `for` es el único tipo de bucle en Go
+- ✅ Puede usarse como `for` clásico, `while`, o bucle infinito
+- ✅ `break` termina el bucle completamente
+- ✅ `continue` salta a la siguiente iteración
+- ✅ Los componentes de `for` son opcionales
+- ✅ Perfecto para iterar, contar, buscar y validar
+
+<Aside type="note">
+El bucle `for` es fundamental para repetir acciones en programación. Dominar sus diferentes variantes te permitirá resolver una amplia gama de problemas algorítmicos.
+</Aside>

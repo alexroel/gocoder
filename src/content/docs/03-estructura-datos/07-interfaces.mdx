@@ -1,0 +1,520 @@
+---
+title: "Interfaces"
+description: Aprende sobre interfaces en Go y cómo usarlas para escribir código flexible y reutilizable.
+---
+
+import { Aside, Card, CardGrid, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+
+## Interfaces en Go
+Contratos de comportamiento 🔌
+
+Las **interfaces** en Go definen un conjunto de métodos que un tipo debe implementar. Permiten escribir código más genérico, flexible y desacoplado, sin especificar los tipos concretos.
+
+<Aside type="tip">
+Las interfaces en Go son implícitas: un tipo implementa una interfaz automáticamente al tener todos sus métodos. No necesitas declarar explícitamente que un tipo implementa una interfaz.
+</Aside>
+
+### Características clave
+
+<CardGrid>
+
+<Card title="Implícitas" icon="approve-check">
+No se declara explícitamente la implementación
+</Card>
+
+<Card title="Abstractas" icon="seti:config">
+Definen "qué" sin especificar "cómo"
+</Card>
+
+<Card title="Polimorfismo" icon="puzzle">
+Diferentes tipos pueden implementar la misma interfaz
+</Card>
+
+<Card title="Composición" icon="list-format">
+Las interfaces se pueden componer entre sí
+</Card>
+
+</CardGrid>
+
+## Definición de interfaces
+
+Una interfaz se define con la palabra clave `type` e `interface`:
+
+```go
+type NombreInterfaz interface {
+    Metodo1(parametros) tipoRetorno
+    Metodo2(parametros) tipoRetorno
+    ...
+}
+```
+
+### Ejemplo básico
+
+```go
+package main
+
+import "fmt"
+
+// Definir interfaz
+type Figura interface {
+    Area() float64
+    Perimetro() float64
+}
+
+// Implementar para Rectangulo
+type Rectangulo struct {
+    Ancho, Alto float64
+}
+
+func (r Rectangulo) Area() float64 {
+    return r.Ancho * r.Alto
+}
+
+func (r Rectangulo) Perimetro() float64 {
+    return 2 * (r.Ancho + r.Alto)
+}
+
+// Implementar para Circulo
+type Circulo struct {
+    Radio float64
+}
+
+func (c Circulo) Area() float64 {
+    return 3.14159 * c.Radio * c.Radio
+}
+
+func (c Circulo) Perimetro() float64 {
+    return 2 * 3.14159 * c.Radio
+}
+
+func main() {
+    var fig Figura
+    
+    fig = Rectangulo{Ancho: 10, Alto: 5}
+    fmt.Printf("Rectángulo - Área: %.2f, Perímetro: %.2f\n", 
+        fig.Area(), fig.Perimetro())
+    
+    fig = Circulo{Radio: 7}
+    fmt.Printf("Círculo - Área: %.2f, Perímetro: %.2f\n", 
+        fig.Area(), fig.Perimetro())
+}
+```
+
+<Aside type="note">
+Tanto `Rectangulo` como `Circulo` implementan automáticamente la interfaz `Figura` al tener los métodos `Area()` y `Perimetro()`.
+</Aside>
+
+## Interfaz vacía (interface{})
+
+La interfaz vacía `interface{}` no requiere ningún método, por lo que **todos los tipos** la implementan:
+
+```go
+package main
+
+import "fmt"
+
+func imprimirCualquierCosa(v interface{}) {
+    fmt.Println(v)
+}
+
+func main() {
+    imprimirCualquierCosa(42)
+    imprimirCualquierCosa("Hola")
+    imprimirCualquierCosa(true)
+    imprimirCualquierCosa([]int{1, 2, 3})
+}
+```
+
+<Aside type="tip">
+En Go 1.18+, puedes usar `any` como alias de `interface{}`:
+
+```go
+func imprimir(v any) {
+    fmt.Println(v)
+}
+```
+</Aside>
+
+## Type assertion
+
+Para obtener el valor concreto de una interfaz, usa **type assertion**:
+
+```go
+valor := interfaz.(TipoConcreto)
+```
+
+<Tabs>
+<TabItem label="Con verificación">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    var i interface{} = "Hola"
+    
+    // Type assertion segura
+    s, ok := i.(string)
+    if ok {
+        fmt.Println("Es string:", s)
+    } else {
+        fmt.Println("No es string")
+    }
+    
+    // Intentar con tipo incorrecto
+    n, ok := i.(int)
+    if ok {
+        fmt.Println("Es int:", n)
+    } else {
+        fmt.Println("No es int")
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Sin verificación (peligroso)">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    var i interface{} = "Hola"
+    
+    // ✅ Funciona
+    s := i.(string)
+    fmt.Println(s)
+    
+    // ❌ Causa panic
+    // n := i.(int)
+    // fmt.Println(n)
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Type switch
+
+Cuando necesitas verificar múltiples tipos, usa **type switch**:
+
+```go
+package main
+
+import "fmt"
+
+func describir(i interface{}) {
+    switch v := i.(type) {
+    case int:
+        fmt.Printf("Es entero: %d\n", v)
+    case string:
+        fmt.Printf("Es string: %s (longitud: %d)\n", v, len(v))
+    case bool:
+        fmt.Printf("Es booleano: %t\n", v)
+    case []int:
+        fmt.Printf("Es slice de enteros: %v\n", v)
+    default:
+        fmt.Printf("Tipo desconocido: %T\n", v)
+    }
+}
+
+func main() {
+    describir(42)
+    describir("Hola Go")
+    describir(true)
+    describir([]int{1, 2, 3})
+    describir(3.14)
+}
+```
+
+## Interfaces comunes en Go
+
+### fmt.Stringer
+
+Define cómo se imprime un tipo:
+
+```go
+package main
+
+import "fmt"
+
+type Persona struct {
+    Nombre string
+    Edad   int
+}
+
+// Implementar fmt.Stringer
+func (p Persona) String() string {
+    return fmt.Sprintf("%s (%d años)", p.Nombre, p.Edad)
+}
+
+func main() {
+    p := Persona{Nombre: "Ana", Edad: 25}
+    fmt.Println(p) // Ana (25 años)
+}
+```
+
+### error
+
+La interfaz de errores más importante:
+
+```go
+type error interface {
+    Error() string
+}
+```
+
+```go
+package main
+
+import "fmt"
+
+type MiError struct {
+    Codigo  int
+    Mensaje string
+}
+
+func (e MiError) Error() string {
+    return fmt.Sprintf("Error %d: %s", e.Codigo, e.Mensaje)
+}
+
+func dividir(a, b float64) (float64, error) {
+    if b == 0 {
+        return 0, MiError{
+            Codigo:  400,
+            Mensaje: "División por cero no permitida",
+        }
+    }
+    return a / b, nil
+}
+
+func main() {
+    resultado, err := dividir(10, 0)
+    if err != nil {
+        fmt.Println("Error:", err)
+    } else {
+        fmt.Println("Resultado:", resultado)
+    }
+}
+```
+
+## Composición de interfaces
+
+Las interfaces pueden componerse de otras interfaces:
+
+```go
+package main
+
+import "fmt"
+
+type Lector interface {
+    Leer() string
+}
+
+type Escritor interface {
+    Escribir(datos string)
+}
+
+// Interfaz compuesta
+type LectorEscritor interface {
+    Lector
+    Escritor
+}
+
+type Archivo struct {
+    contenido string
+}
+
+func (a *Archivo) Leer() string {
+    return a.contenido
+}
+
+func (a *Archivo) Escribir(datos string) {
+    a.contenido = datos
+}
+
+func main() {
+    var le LectorEscritor = &Archivo{}
+    
+    le.Escribir("Hola desde el archivo")
+    fmt.Println(le.Leer())
+}
+```
+
+## Ejemplo práctico: Sistema de notificaciones
+
+```go
+package main
+
+import "fmt"
+
+// Interfaz para notificadores
+type Notificador interface {
+    Enviar(mensaje string) error
+}
+
+// Email
+type Email struct {
+    Destinatario string
+}
+
+func (e Email) Enviar(mensaje string) error {
+    fmt.Printf("📧 Email a %s: %s\n", e.Destinatario, mensaje)
+    return nil
+}
+
+// SMS
+type SMS struct {
+    Telefono string
+}
+
+func (s SMS) Enviar(mensaje string) error {
+    fmt.Printf("📱 SMS a %s: %s\n", s.Telefono, mensaje)
+    return nil
+}
+
+// Push Notification
+type Push struct {
+    DeviceID string
+}
+
+func (p Push) Enviar(mensaje string) error {
+    fmt.Printf("🔔 Push a %s: %s\n", p.DeviceID, mensaje)
+    return nil
+}
+
+// Función que usa la interfaz
+func notificarUsuario(n Notificador, mensaje string) {
+    if err := n.Enviar(mensaje); err != nil {
+        fmt.Println("Error al notificar:", err)
+    }
+}
+
+func main() {
+    mensaje := "Tu pedido ha sido enviado"
+    
+    // Enviar por diferentes canales
+    notificarUsuario(Email{Destinatario: "user@example.com"}, mensaje)
+    notificarUsuario(SMS{Telefono: "+52 123 456 7890"}, mensaje)
+    notificarUsuario(Push{DeviceID: "device123"}, mensaje)
+}
+```
+
+## Slice de interfaces
+
+Puedes crear slices que contengan diferentes tipos que implementan la misma interfaz:
+
+```go
+package main
+
+import "fmt"
+
+type Animal interface {
+    Sonido() string
+}
+
+type Perro struct{}
+func (p Perro) Sonido() string { return "Guau!" }
+
+type Gato struct{}
+func (g Gato) Sonido() string { return "Miau!" }
+
+type Vaca struct{}
+func (v Vaca) Sonido() string { return "Muuu!" }
+
+func main() {
+    animales := []Animal{
+        Perro{},
+        Gato{},
+        Vaca{},
+    }
+    
+    fmt.Println("Sonidos de los animales:")
+    for _, animal := range animales {
+        fmt.Println("-", animal.Sonido())
+    }
+}
+```
+
+## Interfaces y punteros
+
+Un método con receptor por puntero solo satisface la interfaz cuando se usa un puntero:
+
+```go
+package main
+
+import "fmt"
+
+type Contador interface {
+    Incrementar()
+    Valor() int
+}
+
+type MiContador struct {
+    valor int
+}
+
+// Receptor por puntero
+func (c *MiContador) Incrementar() {
+    c.valor++
+}
+
+func (c *MiContador) Valor() int {
+    return c.valor
+}
+
+func main() {
+    // ✅ Funciona con puntero
+    var c Contador = &MiContador{}
+    c.Incrementar()
+    fmt.Println("Valor:", c.Valor())
+    
+    // ❌ No compila con valor
+    // var c2 Contador = MiContador{}
+}
+```
+
+<Aside type="note">
+Si tu interfaz tiene métodos con receptor por puntero, necesitas usar punteros del tipo concreto para satisfacer la interfaz.
+</Aside>
+
+## Mejores prácticas
+
+<Steps>
+
+1. **Interfaces pequeñas**
+   Prefiere interfaces con 1-3 métodos (más composables)
+
+2. **Acepta interfaces, retorna structs**
+   Las funciones deben aceptar interfaces pero retornar tipos concretos
+
+3. **Define interfaces donde se usan**
+   No en el paquete que las implementa
+
+4. **Nombres con sufijo -er**
+   `Reader`, `Writer`, `Closer`, `Notificador`, etc.
+
+5. **No fuerces interfaces innecesarias**
+   Solo cuando necesites polimorfismo o abstracción
+
+6. **Documenta la interfaz**
+   Explica qué comportamiento representa
+
+</Steps>
+
+## Resumen
+
+Has aprendido sobre interfaces en Go:
+
+- ✅ Definir interfaces con conjuntos de métodos
+- ✅ Implementación implícita de interfaces
+- ✅ Usar la interfaz vacía `interface{}` / `any`
+- ✅ Type assertion y type switch
+- ✅ Interfaces comunes (`fmt.Stringer`, `error`)
+- ✅ Composición de interfaces
+- ✅ Aplicar interfaces en ejemplos prácticos
+- ✅ Entender cuándo usar interfaces
+
+Las interfaces son fundamentales para escribir código flexible en Go. En la próxima lección, aplicarás todo lo aprendido en un **proyecto completo de gestor de tareas**.

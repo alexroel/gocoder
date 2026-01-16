@@ -1,0 +1,102 @@
+---
+title: "Introducción"
+description: Aprende sobre Generics en Go para escribir código flexible, reutilizable y seguro.
+---
+
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+## Generics en Go
+Código flexible y reutilizable con seguridad de tipos 🎯
+
+<Aside type="tip">
+¡Bienvenido a la sección de Generics en Go! Exploraremos una de las funcionalidades más emocionantes y esperadas del lenguaje. Los Generics permiten crear funciones y estructuras que trabajan con diferentes tipos de datos de manera segura y eficiente.
+</Aside>
+
+### ¿Qué aprenderás?
+
+<CardGrid>
+
+<Card title="Parámetros de tipos" icon="puzzle">
+Marcadores que permiten crear funciones y estructuras genéricas
+</Card>
+
+<Card title="Restricciones" icon="seti:lock">
+Condiciones para garantizar propiedades de los tipos utilizados
+</Card>
+
+<Card title="Operadores genéricos" icon="rocket">
+Usar operadores aritméticos y de comparación con tipos genéricos
+</Card>
+
+<Card title="Estructuras genéricas" icon="document">
+Estructuras que trabajan con múltiples tipos de datos
+</Card>
+
+</CardGrid>
+
+### ¿Por qué Generics?
+
+Sin Generics, tendrías que escribir funciones separadas para cada tipo:
+
+```go
+func SumaInt(a, b int) int { return a + b }
+func SumaFloat(a, b float64) float64 { return a + b }
+```
+
+Con Generics, escribes una sola función:
+
+```go
+func Suma[T int | float64](a, b T) T { return a + b }
+```
+
+<Aside type="note">
+Los Generics nos permiten escribir código **DRY** (Don't Repeat Yourself), evitando duplicación mientras mantenemos la seguridad de tipos en tiempo de compilación.
+</Aside>
+
+### Contenido de la sección
+
+<CardGrid>
+  <Card title="1. Introducción" icon="open-book">
+    Visión general de Generics en Go
+  </Card>
+  <Card title="2. Uso de any" icon="puzzle">
+    Funciones genéricas con el tipo `any`
+  </Card>
+  <Card title="3. Parámetros y restricciones" icon="seti:lock">
+    Declaración de parámetros de tipos
+  </Card>
+  <Card title="4. Crear restricciones" icon="document">
+    Interfaces como restricciones personalizadas
+  </Card>
+  <Card title="5. Restricciones y operadores" icon="rocket">
+    Operadores con tipos genéricos
+  </Card>
+  <Card title="6. Estructuras genéricas" icon="list-format">
+    Structs con parámetros de tipos
+  </Card>
+  <Card title="7. Resumen" icon="star">
+    Recapitulación de Generics
+  </Card>
+</CardGrid>
+
+### Preparación
+
+<CardGrid>
+
+<Card title="Go 1.18+" icon="seti:config">
+Generics requiere Go 1.18 o superior
+</Card>
+
+<Card title="Conceptos previos" icon="open-book">
+Funciones, interfaces y tipos en Go
+</Card>
+
+</CardGrid>
+
+<Aside type="tip">
+¡Estás a punto de descubrir una poderosa herramienta que mejorará tu capacidad para escribir código flexible, reutilizable y seguro en Go!
+</Aside>
+
+---
+
+**¡Comencemos explorando el uso de `any`!** 🚀
